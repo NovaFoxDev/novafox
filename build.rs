@@ -14,11 +14,11 @@ fn main() {
     #[cfg(windows)]
     {
         let mut res = winresource::WindowsResource::new();
-        res.set_icon("assets/axiom.ico")
-            .set("FileDescription", "Axiom")
-            .set("ProductName", "Axiom")
-            .set("CompanyName", "Axiom")
-            .set("LegalCopyright", "Axiom contributors");
+        res.set_icon("assets/mybrowser.ico")
+            .set("FileDescription", "MyBrowser")
+            .set("ProductName", "MyBrowser")
+            .set("CompanyName", "MyBrowser")
+            .set("LegalCopyright", "MyBrowser contributors");
         if let Some(n) = beta {
             let part = |name: &str| -> u64 {
                 std::env::var(name)

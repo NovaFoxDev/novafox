@@ -1,9 +1,9 @@
 [package]
-name = "axiom"
-version = "0.8.5"
+name = "mybrowser"
+version = "1.0.0"
 edition = "2024"
-description = "Лёгкий десктопный браузер на Rust: минимум памяти, DuckDuckGo и панель Google AI Mode"
-repository = "https://github.com/mylifeitsbest/axiom"
+description = "Легкий десктопний браузер на Rust: мінімум пам'яті, DuckDuckGo та панель Google AI Mode"
+repository = "https://github.com/veterpustyni514-alt/mybrowser"
 readme = "README.md"
 license = "MIT"
 publish = false
@@ -97,38 +97,38 @@ miniz_oxide = "0.9.1"
 [target.'cfg(windows)'.build-dependencies]
 winresource = "0.1.34"
 
-# Пакет для Debian, Ubuntu и Kali: `cargo deb --no-build` после `cargo build --release`.
-# Имя `axiom-browser`: в Debian уже есть пакет `axiom` (система компьютерной алгебры).
+# Пакет для Debian, Ubuntu і Kali: `cargo deb --no-build` після `cargo build --release`.
+# Ім'я `mybrowser`: в Debian вже є пакет `axiom` (система комп'ютерної алгебри).
 [package.metadata.deb]
-name = "axiom-browser"
-# Наш первый .deb (0.2.0) назывался `axiom`; система алгебры с версией 2021xxxx под условие не попадает.
-replaces = "axiom (<< 0.2.1)"
-breaks = "axiom (<< 0.2.1)"
-maintainer = "Axiom contributors <192708983+mylifeitsbest@users.noreply.github.com>"
-copyright = "2026, Axiom contributors"
+name = "mybrowser"
+# Наш перший .deb (1.0.0) називається `mybrowser`; система алгебри з версією 2021xxxx під умову не потрапляє.
+replaces = "mybrowser (<< 1.0.1)"
+breaks = "mybrowser (<< 1.0.1)"
+maintainer = "MyBrowser contributors <mybrowser@users.noreply.github.com>"
+copyright = "2026, MyBrowser contributors"
 section = "web"
 priority = "optional"
 depends = "$auto, xdg-utils, curl, gstreamer1.0-plugins-good"
-# Кодеки mp4 (H.264/AAC): без них видео — чёрный прямоугольник. В Ubuntu — universe.
-# secret-tool для системной связки ключей менеджера паролей.
+# Кодеки mp4 (H.264/AAC): без них відео — чорний прямокутник. В Ubuntu — universe.
+# secret-tool для системного сховища ключів менеджера паролів.
 recommends = "gstreamer1.0-libav, libsecret-tools"
 extended-description = """\
-Лёгкий браузер на Rust и системном WebView (WebKitGTK). Двойной поиск: \
-DuckDuckGo во вкладке и Google AI Mode в боковой панели, прокси только для \
-панели ИИ, спящие вкладки и тонкая настройка внешнего вида."""
+Легкий браузер на Rust і системному WebView (WebKitGTK). Подвійний пошук: \
+DuckDuckGo у вкладці та Google AI Mode в бічній панелі, проксі тільки для \
+панелі ІІ, спящі вкладки і тонка налаштування вигляду."""
 assets = [
-    ["target/release/axiom", "usr/bin/axiom-browser", "755"],
+    ["target/release/mybrowser", "usr/bin/mybrowser", "755"],
     ["packaging/linux/axiom-browser.desktop", "usr/share/applications/", "644"],
-    ["assets/logo.svg", "usr/share/icons/hicolor/scalable/apps/axiom-browser.svg", "644"],
-    ["assets/linux/axiom-16.png", "usr/share/icons/hicolor/16x16/apps/axiom-browser.png", "644"],
-    ["assets/linux/axiom-24.png", "usr/share/icons/hicolor/24x24/apps/axiom-browser.png", "644"],
-    ["assets/linux/axiom-32.png", "usr/share/icons/hicolor/32x32/apps/axiom-browser.png", "644"],
-    ["assets/linux/axiom-48.png", "usr/share/icons/hicolor/48x48/apps/axiom-browser.png", "644"],
-    ["assets/linux/axiom-64.png", "usr/share/icons/hicolor/64x64/apps/axiom-browser.png", "644"],
-    ["assets/linux/axiom-128.png", "usr/share/icons/hicolor/128x128/apps/axiom-browser.png", "644"],
-    ["assets/linux/axiom-256.png", "usr/share/icons/hicolor/256x256/apps/axiom-browser.png", "644"],
-    ["assets/linux/axiom-512.png", "usr/share/icons/hicolor/512x512/apps/axiom-browser.png", "644"],
-    ["LICENSES/byedpi.txt", "usr/share/doc/axiom-browser/byedpi-LICENSE", "644"],
+    ["assets/logo.svg", "usr/share/icons/hicolor/scalable/apps/mybrowser.svg", "644"],
+    ["assets/linux/axiom-16.png", "usr/share/icons/hicolor/16x16/apps/mybrowser.png", "644"],
+    ["assets/linux/axiom-24.png", "usr/share/icons/hicolor/24x24/apps/mybrowser.png", "644"],
+    ["assets/linux/axiom-32.png", "usr/share/icons/hicolor/32x32/apps/mybrowser.png", "644"],
+    ["assets/linux/axiom-48.png", "usr/share/icons/hicolor/48x48/apps/mybrowser.png", "644"],
+    ["assets/linux/axiom-64.png", "usr/share/icons/hicolor/64x64/apps/mybrowser.png", "644"],
+    ["assets/linux/axiom-128.png", "usr/share/icons/hicolor/128x128/apps/mybrowser.png", "644"],
+    ["assets/linux/axiom-256.png", "usr/share/icons/hicolor/256x256/apps/mybrowser.png", "644"],
+    ["assets/linux/axiom-512.png", "usr/share/icons/hicolor/512x512/apps/mybrowser.png", "644"],
+    ["LICENSES/byedpi.txt", "usr/share/doc/mybrowser/byedpi-LICENSE", "644"],
 ]
 
 [lints.clippy]
