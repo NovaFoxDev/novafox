@@ -1,5 +1,5 @@
 [Unit]
-Description=Caddy (HTTPS для axiom-stats)
+Description=Caddy (HTTPS для novafox-stats)
 After=network.target
 
 [Service]

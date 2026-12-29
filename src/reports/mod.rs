@@ -1,9 +1,9 @@
 //! Отчёты об ошибках для разработчика.
 //!
-//! - Журнал: stderr процесса уходит в `axiom.log` в профиле (см. [`journal`]).
+//! - Журнал: stderr процесса уходит в `novafox.log` в профиле (см. [`journal`]).
 //! - Вылет: паника сразу записывает отчёт (сообщение, место, стек), а жёсткий вылет
 //!   (сбой в нативном коде, снятый процесс) виден при следующем запуске по оставшейся
-//!   метке `axiom.running` — тогда в отчёт идёт конец журнала прошлого запуска.
+//!   метке `novafox.running` — тогда в отчёт идёт конец журнала прошлого запуска.
 //! - Падение процесса страницы или интерфейса (см. [`watch`]).
 //! - «Сообщить о проблеме» в настройках — его отправляет сам человек, можно с файлами
 //!   (снимки экрана, фото, видео, текст; см. [`files`]).
@@ -52,8 +52,8 @@ pub use self::watch::{Source, watch};
 use crate::events::UserEvent;
 use files::Attached;
 
-/// Метка «Axiom запущен»: остаётся на диске, только если процесс не закрылся сам.
-const MARKER: &str = "axiom.running";
+/// Метка «NovaFox запущен»: остаётся на диске, только если процесс не закрылся сам.
+const MARKER: &str = "novafox.running";
 /// Папка с неотправленными отчётами.
 const DIR: &str = "reports";
 /// Сервер принимает не больше 64 КБ.
@@ -71,7 +71,7 @@ const MAX_AGE: Duration = Duration::from_secs(30 * 24 * 60 * 60);
 const MAX_RENDERER: u32 = 5;
 /// Одно и то же падение приходит каждому webview процесса: отчёт — раз в минуту.
 const SAME_FAILURE: Duration = Duration::from_secs(60);
-/// Сколько ждать с отчётом о падении процесса: не закрывается ли Axiom (см. [`closing`]).
+/// Сколько ждать с отчётом о падении процесса: не закрывается ли NovaFox (см. [`closing`]).
 pub const CLOSE_GRACE: Duration = Duration::from_secs(2);
 /// Первая отправка — не сразу при старте; повтор после неудачи — раз в час.
 const WARMUP: Duration = Duration::from_secs(30);
@@ -158,8 +158,8 @@ fn read_marker(root: &Path) -> Option<Marker> {
         .map(|bytes| serde_json::from_slice::<Marker>(&bytes).unwrap_or_default())
 }
 
-/// Сколько запусков подряд Axiom закрылся аварийно в тяжёлом режиме отрисовки.
-/// Читается до GTK, ещё до проверки, не открыт ли Axiom: метку открытой копии примет
+/// Сколько запусков подряд NovaFox закрылся аварийно в тяжёлом режиме отрисовки.
+/// Читается до GTK, ещё до проверки, не открыт ли NovaFox: метку открытой копии примет
 /// за вылет, но такой запуск только передаёт адреса и закрывается.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub fn heavy_crashes(root: &Path) -> u32 {
@@ -168,7 +168,7 @@ pub fn heavy_crashes(root: &Path) -> u32 {
 
 struct State {
     root: PathBuf,
-    /// Строка о системе: версия Axiom, ОС, движок.
+    /// Строка о системе: версия NovaFox, ОС, движок.
     about: String,
     private: scrub::Private,
     wake: mpsc::Sender<()>,
@@ -179,7 +179,7 @@ static STATE: OnceLock<State> = OnceLock::new();
 static AUTO: AtomicU8 = AtomicU8::new(0);
 static RENDERER_REPORTS: AtomicU32 = AtomicU32::new(0);
 static LAST_FAILURE: Mutex<Option<(Instant, String)>> = Mutex::new(None);
-/// Axiom закрывается (см. [`closing`]): падения процессов движка — уже не сбой.
+/// NovaFox закрывается (см. [`closing`]): падения процессов движка — уже не сбой.
 static CLOSING: AtomicBool = AtomicBool::new(false);
 /// Отчёты отправляет один поток за раз (см. [`send_pending`]).
 static SENDING: Mutex<()> = Mutex::new(());
@@ -200,7 +200,7 @@ pub fn crashed_before() -> bool {
 
 pub fn start(root: &Path, heavy: bool) {
     // Метка осталась — прошлый запуск не закрылся сам. Журнал читаем до того,
-    // как его продолжит (или отложит в `axiom.log.1`) этот запуск.
+    // как его продолжит (или отложит в `novafox.log.1`) этот запуск.
     let previous = read_marker(root);
     CRASHED_BEFORE.store(previous.is_some(), Ordering::Relaxed);
     let previous_log = previous
@@ -212,12 +212,12 @@ pub fn start(root: &Path, heavy: bool) {
     journal::open(root);
 
     let system = system();
-    // В журнал и, если Axiom запущен из терминала, на экран.
+    // В журнал и, если NovaFox запущен из терминала, на экран.
     eprintln!("система: {system}");
     let (wake, rx) = mpsc::channel();
     let state = State {
         root: root.to_path_buf(),
-        about: format!("Axiom {} · {system}", crate::update::current_string()),
+        about: format!("NovaFox {} · {system}", crate::update::current_string()),
         private: scrub::Private::current(),
         wake,
     };
@@ -231,18 +231,18 @@ pub fn start(root: &Path, heavy: bool) {
             0 => String::new(),
             at => format!(" (был запущен {})", journal::utc(at)),
         };
-        eprintln!("прошлый запуск Axiom завершился аварийно{started}");
+        eprintln!("прошлый запуск NovaFox завершился аварийно{started}");
         let version = if marker.version.is_empty() {
             crate::update::current_string().to_string()
         } else {
             marker.version
         };
         let text = format!(
-            "Axiom закрылся аварийно: вылет в нативном коде, зависание и снятие процесса \
+            "NovaFox закрылся аварийно: вылет в нативном коде, зависание и снятие процесса \
              или выключение компьютера без завершения программ{started}. \
              Ниже — конец журнала того запуска."
         );
-        // Linux: чей это вылет — Axiom или процесса WebKit — и его стек, если вылет
+        // Linux: чей это вылет — NovaFox или процесса WebKit — и его стек, если вылет
         // принял systemd-coredump. `coredumpctl` бывает небыстрым — не на пути к окну.
         #[cfg(target_os = "linux")]
         {
@@ -265,10 +265,10 @@ pub fn start(root: &Path, heavy: bool) {
     spawn_sender(rx);
     // Только для проверки отчётов (debug-сборка): паника в фоновом потоке через 5 с.
     #[cfg(debug_assertions)]
-    if std::env::var_os("AXIOM_TEST_PANIC").is_some() {
+    if std::env::var_os("NOVAFOX_TEST_PANIC").is_some() {
         let _ = thread::Builder::new().name("test-panic".into()).spawn(|| {
             thread::sleep(Duration::from_secs(5));
-            panic!("проверка отчёта о панике (AXIOM_TEST_PANIC)");
+            panic!("проверка отчёта о панике (NOVAFOX_TEST_PANIC)");
         });
     }
 }
@@ -280,9 +280,9 @@ pub fn tick() {
     }
 }
 
-/// Axiom начал закрываться: процессы движка, что умрут с этого мига, — в журнал, но не
+/// NovaFox начал закрываться: процессы движка, что умрут с этого мига, — в журнал, но не
 /// в отчёт. При выходе из сеанса и выключении система шлёт SIGTERM всем процессам
-/// сразу, и процесс страницы интерфейса умирал раньше самого Axiom — это приходило
+/// сразу, и процесс страницы интерфейса умирал раньше самого NovaFox — это приходило
 /// как «упал процесс страницы» (отчёт №69).
 pub fn closing() {
     CLOSING.store(true, Ordering::Relaxed);
@@ -311,11 +311,11 @@ fn engine_lost() {
     }
 }
 
-/// Закрыть Axiom попросила система (Linux: SIGTERM, SIGHUP, SIGINT). Закрытие —
+/// Закрыть NovaFox попросила система (Linux: SIGTERM, SIGHUP, SIGINT). Закрытие —
 /// намеренное, поэтому метка снимается сразу: при выходе из сеанса и выключении
 /// система (или пропавший композитор Wayland) нередко обрывает процесс раньше, чем
 /// он закроется сам, и следующий запуск слал «закрылся аварийно» (отчёт №66).
-/// Зависший Axiom сигнал так не закроет: обработчик идёт в главном цикле, и метка
+/// Зависший NovaFox сигнал так не закроет: обработчик идёт в главном цикле, и метка
 /// останется — зависание по-прежнему видно.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 pub fn closing_on_request() {
@@ -336,7 +336,7 @@ pub fn finish() {
     terminal::flush();
 }
 
-/// Axiom не смог запуститься: отчёт сразу и попытка отправить его, не дожидаясь
+/// NovaFox не смог запуститься: отчёт сразу и попытка отправить его, не дожидаясь
 /// следующего запуска (тот может упасть так же, а окна человек не увидит).
 pub fn fatal(text: &str, auto: bool) {
     let Some(state) = STATE.get() else { return };
@@ -478,10 +478,10 @@ pub fn send_user(
 }
 
 /// Упал процесс движка (см. [`watch`]): в журнал всегда, в отчёт — если `report`,
-/// такое не приходило только что и Axiom не закрывается.
+/// такое не приходило только что и NovaFox не закрывается.
 fn process_failed(source: &str, what: &str, report: bool) {
     if CLOSING.load(Ordering::Relaxed) {
-        eprintln!("{what} — {source} (Axiom уже закрывался, не сбой)");
+        eprintln!("{what} — {source} (NovaFox уже закрывался, не сбой)");
         return;
     }
     eprintln!("{what} — {source}");
@@ -493,14 +493,14 @@ fn process_failed(source: &str, what: &str, report: bool) {
     }
     let text = format!("{what}\nГде: {source}");
     // Отчёт — чуть погодя: при выходе из сеанса процесс страницы умирает от того же
-    // SIGTERM, что и Axiom, и весть о его смерти может прийти раньше самого сигнала.
+    // SIGTERM, что и NovaFox, и весть о его смерти может прийти раньше самого сигнала.
     let later = text.clone();
     let spawned = thread::Builder::new()
         .name("process-failed".into())
         .spawn(move || {
             thread::sleep(CLOSE_GRACE);
             if CLOSING.load(Ordering::Relaxed) {
-                eprintln!("отчёт о падении процесса не записан: Axiom закрывается");
+                eprintln!("отчёт о падении процесса не записан: NovaFox закрывается");
                 return;
             }
             record_process_failure(&later);
@@ -512,7 +512,7 @@ fn process_failed(source: &str, what: &str, report: bool) {
 
 fn record_process_failure(text: &str) {
     let Some(state) = STATE.get() else { return };
-    // Хватит конца журнала: что Axiom делал перед падением.
+    // Хватит конца журнала: что NovaFox делал перед падением.
     let log = journal::tail(&state.root, READ_LOG / 4);
     record(Kind::Renderer, crate::update::current_string(), text, &log);
 }
@@ -774,8 +774,8 @@ fn send_pending() {
     let Some(state) = STATE.get() else { return };
     let _one_at_a_time = SENDING.lock().unwrap_or_else(PoisonError::into_inner);
     let auto = AUTO.load(Ordering::Relaxed);
-    // Тестовые запуски release-сборки (`AXIOM_NO_STATS=1`) сами отчётов не шлют.
-    let quiet = std::env::var_os("AXIOM_NO_STATS").is_some_and(|v| !v.is_empty() && v != "0");
+    // Тестовые запуски release-сборки (`NOVAFOX_NO_STATS=1`) сами отчётов не шлют.
+    let quiet = std::env::var_os("NOVAFOX_NO_STATS").is_some_and(|v| !v.is_empty() && v != "0");
     let Some(url) = endpoint("r") else { return };
     for (path, report) in pending(&state.root.join(DIR)) {
         if report.kind != Kind::User {
@@ -792,7 +792,7 @@ fn send_pending() {
             }
         }
         let mut report = report;
-        // Отчёт мог записать прежний Axiom: очищаем ещё раз по нынешним правилам.
+        // Отчёт мог записать прежний NovaFox: очищаем ещё раз по нынешним правилам.
         report.clean(&state.private);
         match post_report(&url, &report, Some(&files::dir_of(&path))) {
             Posted::Ok | Posted::Rejected => remove(&path),
@@ -811,9 +811,9 @@ enum Posted {
 }
 
 /// Адрес на сервере (`r` — приём отчётов, `a` — ответы). В debug — только
-/// подменённый локальный (`AXIOM_STATS_URL`): отладочные запуски не ходят на боевой сервер.
+/// подменённый локальный (`NOVAFOX_STATS_URL`): отладочные запуски не ходят на боевой сервер.
 fn endpoint(path: &str) -> Option<String> {
-    if cfg!(debug_assertions) && std::env::var_os("AXIOM_STATS_URL").is_none() {
+    if cfg!(debug_assertions) && std::env::var_os("NOVAFOX_STATS_URL").is_none() {
         return None;
     }
     let base = crate::stats::base_url();
@@ -849,7 +849,7 @@ fn post_report(url: &str, report: &Report, dir: Option<&Path>) -> Posted {
     let size: u64 = report.files.iter().map(|f| f.size).sum();
     post(
         &format!("{url}f"),
-        "application/x-axiom-report",
+        "application/x-novafox-report",
         size,
         |stdin| files::write_body(stdin, &header, dir, report.files.len()),
     )
@@ -1051,7 +1051,7 @@ mod tests {
 
     #[test]
     fn pending_reports_are_bounded() -> anyhow::Result<()> {
-        let root = std::env::temp_dir().join(format!("axiom-reports-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("novafox-reports-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         for i in 0..(MAX_PENDING + 3) {
             save(&root, &report(&format!("r{i}"), ""), None)?;
@@ -1068,7 +1068,7 @@ mod tests {
 
     #[test]
     fn saved_report_keeps_its_files_until_it_is_gone() -> anyhow::Result<()> {
-        let root = std::env::temp_dir().join(format!("axiom-report-files-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("novafox-report-files-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let sending = root.join("sending");
         fs::create_dir_all(&sending)?;
@@ -1118,7 +1118,7 @@ mod tests {
         let old: Marker = serde_json::from_str(r#"{"version":"0.6.0","started":1}"#)?;
         assert_eq!(streak(Some(&old)), 0);
 
-        let root = std::env::temp_dir().join(format!("axiom-streak-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("novafox-streak-{}", std::process::id()));
         let _ = fs::create_dir_all(&root);
         let _ = fs::write(
             root.join(MARKER),

@@ -1,4 +1,4 @@
-//! WARP по кнопке: Axiom сам держит `usque` — MASQUE-клиент Cloudflare WARP
+//! WARP по кнопке: NovaFox сам держит `usque` — MASQUE-клиент Cloudflare WARP
 //! (<https://github.com/Diniboy1123/usque>, MIT).
 //!
 //! - Первое «Включить»: скачиваем закреплённую версию с GitHub и сверяем SHA-256
@@ -8,12 +8,12 @@
 //! - Пока прокси включён, `usque socks` слушает случайный порт на 127.0.0.1 со
 //!   случайным логином и паролем, и релей ведёт соединения к нему. Выключили —
 //!   процесс остановлен: фоном в Cloudflare ничего не уходит.
-//! - Процесс умирает вместе с Axiom, даже после вылета: на Windows его держит
+//! - Процесс умирает вместе с NovaFox, даже после вылета: на Windows его держит
 //!   объект задания (Job) с «убить при закрытии», на Linux — `PR_SET_PDEATHSIG`.
 //! - Имя (SNI) `consumer-masque.cloudflareclient.com`, с которым usque ходит к endpoint
 //!   по умолчанию, провайдеры в РФ глушат: ClientHello уходит, в ответ ни байта. Endpoint
 //!   отвечает тем же сертификатом на любое имя, а usque сверяет ключ, а не имя, поэтому
-//!   Axiom запускает его с другим (`-s`). Перед запуском все имена из [`NAMES`] разом
+//!   NovaFox запускает его с другим (`-s`). Перед запуском все имена из [`NAMES`] разом
 //!   проверяются рукопожатием (доли секунды); туннель — HTTP/2 напрямую с первым
 //!   ответившим. Поток режут и с ним — следующее имя; не вышло ни с одним — обход DPI
 //!   через ciadpi, потом QUIC (ему годится только родное имя: на чужое QUIC-сервер
@@ -21,13 +21,13 @@
 //! - Не подключается по QUIC (UDP 443 закрыт) — пробуем HTTP/2 (TCP 443) и обратно.
 //! - HTTP/2 может идти через локальный DPI-релей (`src/net/dpi.rs`): он подменяет
 //!   `cloudflareaccess.com` на endpoint WARP и режет ClientHello, чтобы обойти DPI
-//!   без zapret, root и nfqueue. `AXIOM_DPI=off` выключает релей для проверок.
+//!   без zapret, root и nfqueue. `NOVAFOX_DPI=off` выключает релей для проверок.
 //! - IPv6 внутри туннеля по умолчанию выключен (`-S`): WARP у многих теряет IPv6-пакеты,
 //!   и соединение с IPv6-адресом сайта не падает, а висит до таймаута. Без IPv6 usque
 //!   сразу идёт по IPv4. DNS туннеля тогда тоже только по IPv4 (Quad9). Включили IPv6,
 //!   а проверка туннеля не прошла — на этот запуск WARP сам возвращается к IPv4.
 //! - «Connected to MASQUE server» ещё не значит, что данные идут: DPI может пропустить
-//!   рукопожатие и оборвать поток после ~16 КБ. Поэтому после подключения Axiom
+//!   рукопожатие и оборвать поток после ~16 КБ. Поэтому после подключения NovaFox
 //!   скачивает через туннель 256 КБ с `speed.cloudflare.com` (тот же Cloudflare).
 //!   Не вышло — следующая стратегия ciadpi; рабочая запоминается в `warp/dpi-strategy`.
 //! - Без zapret GitHub и регистрация WARP тоже могут не открываться: скачивание идёт
@@ -55,7 +55,7 @@ use sha2::{Digest, Sha256};
 
 use super::{dpi, relay::Upstream};
 
-/// Закреплённая версия `usque`: обновляется только вместе с Axiom.
+/// Закреплённая версия `usque`: обновляется только вместе с NovaFox.
 pub const VERSION: &str = "4.2.1";
 
 /// Архив под эту систему и его SHA-256 (из `checksums.txt` выпуска v4.2.1).
@@ -194,9 +194,9 @@ fn config(root: &Path) -> PathBuf {
     dir(root).join("config.json")
 }
 
-/// Локальный ByeDPI/ciadpi: `AXIOM_CIADPI` или `warp/ciadpi` рядом с usque.
+/// Локальный ByeDPI/ciadpi: `NOVAFOX_CIADPI` или `warp/ciadpi` рядом с usque.
 fn ciadpi(root: &Path) -> Option<PathBuf> {
-    std::env::var_os("AXIOM_CIADPI")
+    std::env::var_os("NOVAFOX_CIADPI")
         .map(PathBuf::from)
         .filter(|p| p.is_file())
         .or_else(|| {
@@ -486,7 +486,7 @@ fn check_names(endpoint: SocketAddr, names: &[String]) -> Vec<String> {
         let (tx, name) = (tx.clone(), name.clone());
         let failed = tx.clone();
         if let Err(err) = thread::Builder::new()
-            .name("axiom-warp-knock".into())
+            .name("novafox-warp-knock".into())
             .spawn(move || {
                 let _ = tx.send((i, dpi::knock(endpoint, &name, KNOCK_TIME)));
             })
@@ -568,7 +568,7 @@ fn spawn_ciadpi(exe: &Path, strategy: &Strategy) -> Option<(Child, SocketAddr)> 
             return None;
         }
     };
-    tie_to_axiom(&child);
+    tie_to_novafox(&child);
     if let Some(stderr) = child.stderr.take() {
         thread::spawn(move || {
             for line in BufReader::new(stderr).lines().map_while(Result::ok) {
@@ -725,11 +725,11 @@ pub fn install(root: &Path, step: &dyn Fn(Step), cancel: &AtomicBool) -> Result<
     let dir = dir(root);
     crate::storage::private_dir(&dir).map_err(|e| format!("не удалось создать папку WARP: {e}"))?;
     eprintln!(
-        "warp: установка · Axiom {} · {} {} · usque {VERSION} · ciadpi {CIADPI_VERSION}{}",
+        "warp: установка · NovaFox {} · {} {} · usque {VERSION} · ciadpi {CIADPI_VERSION}{}",
         crate::update::current_string(),
         std::env::consts::OS,
         std::env::consts::ARCH,
-        if dpi_off() { " · AXIOM_DPI=off" } else { "" }
+        if dpi_off() { " · NOVAFOX_DPI=off" } else { "" }
     );
     step(Step::Download);
     // ciadpi — первым: он маленький, а без zapret GitHub часто открывается только
@@ -764,7 +764,7 @@ fn stop_if(cancel: &AtomicBool) -> Result<(), String> {
 }
 
 fn dpi_off() -> bool {
-    std::env::var("AXIOM_DPI").is_ok_and(|v| v.eq_ignore_ascii_case("off"))
+    std::env::var("NOVAFOX_DPI").is_ok_and(|v| v.eq_ignore_ascii_case("off"))
 }
 
 fn download(
@@ -825,7 +825,7 @@ fn ciadpi_later(root: &Path) {
     }
     let dir = dir(root);
     let _ = thread::Builder::new()
-        .name("axiom-ciadpi-get".into())
+        .name("novafox-ciadpi-get".into())
         .spawn(move || match install_ciadpi(&dir, &NEVER) {
             Ok(()) => eprintln!("warp: ciadpi докачан — заработает со следующего включения WARP"),
             Err(err) => eprintln!("warp: ciadpi всё ещё не скачивается: {err}"),
@@ -1315,7 +1315,7 @@ fn probe_api(proxy: Option<&str>) -> Option<Child> {
         // Логин и пароль — hex, кавычки и экранирование не нужны.
         let _ = writeln!(stdin, "proxy = \"{proxy}\"");
     }
-    tie_to_axiom(&child);
+    tie_to_novafox(&child);
     Some(child)
 }
 
@@ -1490,7 +1490,7 @@ fn register_once(
     let mut child = cmd
         .spawn()
         .map_err(|e| format!("usque не запустился: {e}"))?;
-    tie_to_axiom(&child);
+    tie_to_novafox(&child);
     let (status, log) = wait_child(&mut child, started + REGISTER_ATTEMPT, cancel);
     for line in log.lines().filter(|l| !l.trim().is_empty()) {
         eprintln!("warp: usque ({}): {}", route.name(), strip_time(line));
@@ -1566,7 +1566,7 @@ fn strip_time(line: &str) -> &str {
 
 /// `usque` из профиля: без окна консоли и с папкой WARP рабочей.
 /// На Linux сигнал придёт, когда завершится поток, запустивший процесс: это поток
-/// `Sidecar` (или установки), он живёт, пока жив процесс, и сам Axiom.
+/// `Sidecar` (или установки), он живёт, пока жив процесс, и сам NovaFox.
 fn command(root: &Path) -> Command {
     let mut cmd = Command::new(exe(root));
     cmd.current_dir(dir(root)).stdin(Stdio::null());
@@ -1574,10 +1574,10 @@ fn command(root: &Path) -> Command {
     cmd
 }
 
-/// Windows: процесс попадает в задание, которое система закрывает вместе с Axiom
+/// Windows: процесс попадает в задание, которое система закрывает вместе с NovaFox
 /// (даже после вылета), — и `usque` уходит с ним.
 #[cfg(windows)]
-fn tie_to_axiom(child: &Child) {
+fn tie_to_novafox(child: &Child) {
     use std::{os::windows::io::AsRawHandle, sync::OnceLock};
 
     use windows::Win32::{
@@ -1618,7 +1618,7 @@ fn tie_to_axiom(child: &Child) {
 }
 
 #[cfg(not(windows))]
-fn tie_to_axiom(_child: &Child) {}
+fn tie_to_novafox(_child: &Child) {}
 
 // ---------- журнал ----------
 
@@ -1645,15 +1645,15 @@ struct Journal {
     lines: Vec<String>,
     /// Где в `lines` началось последнее включение или установка WARP.
     start: Option<usize>,
-    /// Когда начался запуск Axiom с последней строкой WARP (секунды Unix).
+    /// Когда начался запуск NovaFox с последней строкой WARP (секунды Unix).
     run: Option<u64>,
-    /// Последняя строка WARP — в текущем запуске Axiom.
+    /// Последняя строка WARP — в текущем запуске NovaFox.
     current: bool,
 }
 
 impl Journal {
     /// Строки WARP (`warp:`, `dpi:`, `прокси:`) из журнала. Перед строками каждого
-    /// запуска Axiom — строка «— запуск … —» с его версией и временем (не в виде
+    /// запуска NovaFox — строка «— запуск … —» с его версией и временем (не в виде
     /// заголовка журнала: это не новый запуск). Неудачные соединения сайтов через
     /// туннель — одной строкой с числом каждой ошибки, без имён сайтов.
     fn read(journal: &str) -> Self {
@@ -1663,7 +1663,7 @@ impl Journal {
         let mut failures: Vec<(String, usize)> = Vec::new();
         for line in journal.lines().map(str::trim_end) {
             if let Some(h) = line
-                .strip_prefix("=== Axiom ")
+                .strip_prefix("=== NovaFox ")
                 .and_then(|l| l.strip_suffix(" ==="))
             {
                 out.flush(&mut failures);
@@ -1684,7 +1684,7 @@ impl Journal {
             let mark = out.lines.len();
             if let Some(h) = head.take() {
                 out.flush(&mut failures);
-                out.lines.push(format!("— запуск Axiom {h} —"));
+                out.lines.push(format!("— запуск NovaFox {h} —"));
             }
             out.current = true;
             out.run = run;
@@ -1733,7 +1733,7 @@ impl Journal {
         failures.clear();
     }
 
-    /// WARP включали недавно: в этом запуске Axiom или за [`REPORT_RECENT`].
+    /// WARP включали недавно: в этом запуске NovaFox или за [`REPORT_RECENT`].
     fn recent(&self, now: u64) -> bool {
         self.current
             || self
@@ -1838,8 +1838,8 @@ fn summary(root: &Path, ipv6: bool, state: &str) -> String {
         |(way, name)| format!("{} {name}", way.key()),
     );
     format!(
-        "Журнал WARP · Axiom {} · {} {}\n\
-         состояние: {state} · IPv6 через WARP: {} · AXIOM_DPI: {}\n\
+        "Журнал WARP · NovaFox {} · {} {}\n\
+         состояние: {state} · IPv6 через WARP: {} · NOVAFOX_DPI: {}\n\
          usque {VERSION}: {} · config.json: {} · ciadpi {CIADPI_VERSION}: {} · стратегия: {} · путь: {path}\n\n",
         crate::update::current_string(),
         std::env::consts::OS,
@@ -1953,7 +1953,7 @@ impl Sidecar {
         };
         let stop = Arc::new(AtomicBool::new(false));
         let child = Arc::new(Mutex::new(None));
-        // Откат без пересборки: AXIOM_DPI=off возвращает прежний путь (QUIC/HTTP2).
+        // Откат без пересборки: NOVAFOX_DPI=off возвращает прежний путь (QUIC/HTTP2).
         let off = dpi_off();
         let engine = if off { None } else { Engine::new(root) };
         if !off && engine.is_none() {
@@ -1977,13 +1977,13 @@ impl Sidecar {
             }
         };
         eprintln!(
-            "warp: включаю · Axiom {} · {} {} · usque {VERSION} · IPv6 {} · обход DPI: {}",
+            "warp: включаю · NovaFox {} · {} {} · usque {VERSION} · IPv6 {} · обход DPI: {}",
             crate::update::current_string(),
             std::env::consts::OS,
             std::env::consts::ARCH,
             if ipv6 { "вкл" } else { "выкл" },
             if off {
-                "выключен (AXIOM_DPI=off)".to_string()
+                "выключен (NOVAFOX_DPI=off)".to_string()
             } else if let Some(engine) = &engine {
                 format!("ciadpi {CIADPI_VERSION}, стратегия {}", engine.name())
             } else {
@@ -2012,7 +2012,7 @@ impl Sidecar {
             notify: Arc::new(notify),
         };
         thread::Builder::new()
-            .name("axiom-warp".into())
+            .name("novafox-warp".into())
             .spawn(move || run.supervise())?;
         Ok(Self {
             upstream,
@@ -2030,7 +2030,7 @@ impl Sidecar {
 impl Drop for Sidecar {
     fn drop(&mut self) {
         self.stop.store(true, Ordering::SeqCst);
-        // ciadpi принадлежит потоку `axiom-warp`: он выйдет, как только usque
+        // ciadpi принадлежит потоку `novafox-warp`: он выйдет, как только usque
         // умрёт, и уберёт ciadpi за собой.
         if let Some(mut child) = lock(&self.child).take() {
             let _ = child.kill();
@@ -2262,7 +2262,7 @@ impl Run {
     }
 
     /// Имена для проверки: запомненное — первым, потом [`NAMES`].
-    /// `AXIOM_WARP_SNI` оставляет одно — для проверок у тестеров.
+    /// `NOVAFOX_WARP_SNI` оставляет одно — для проверок у тестеров.
     fn candidates(&self) -> Vec<String> {
         if let Some(name) = forced_name() {
             return vec![name];
@@ -2405,7 +2405,7 @@ impl Run {
                 // Для проверок на машине разработчика: пустить usque через свой прокси
                 // (например, мимо VPN в режиме TUN). В выпуске этого нет.
                 #[cfg(debug_assertions)]
-                if let Ok(url) = std::env::var("AXIOM_WARP_PROXY") {
+                if let Ok(url) = std::env::var("NOVAFOX_WARP_PROXY") {
                     cmd.env("HTTPS_PROXY", &url)
                         .env("HTTP_PROXY", &url)
                         .env("NO_PROXY", "");
@@ -2431,7 +2431,7 @@ impl Run {
                 return None;
             }
         };
-        tie_to_axiom(&child);
+        tie_to_novafox(&child);
         let stderr = child.stderr.take();
         let mut slot = lock(&self.child);
         // Выключили, пока запускали.
@@ -2516,7 +2516,7 @@ impl Run {
         let (current, probe) = (Arc::clone(&self.generation), Arc::clone(&self.probe));
         let notify = Arc::clone(&self.notify);
         let _ = thread::Builder::new()
-            .name("axiom-warp-probe".into())
+            .name("novafox-warp-probe".into())
             .spawn(move || {
                 // HTTP/2-туннелю нужна секунда, чтобы поднять стек.
                 thread::sleep(Duration::from_secs(1));
@@ -2570,9 +2570,9 @@ fn describe(way: Way) -> &'static str {
     }
 }
 
-/// `AXIOM_WARP_SNI=<имя>` — ходить к endpoint только с этим именем.
+/// `NOVAFOX_WARP_SNI=<имя>` — ходить к endpoint только с этим именем.
 fn forced_name() -> Option<String> {
-    std::env::var("AXIOM_WARP_SNI")
+    std::env::var("NOVAFOX_WARP_SNI")
         .ok()
         .map(|v| v.trim().to_string())
         .filter(|v| valid_name(v))
@@ -2684,7 +2684,7 @@ b",
 
     fn temp_root(name: &str) -> PathBuf {
         let root =
-            std::env::temp_dir().join(format!("axiom-warp-path-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("novafox-warp-path-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(dir(&root)).unwrap();
         root
@@ -2799,7 +2799,7 @@ b",
         assert!(run.next_path());
         assert_eq!((run.way, run.sni()), (Way::Direct, "vk.com"));
 
-        // Без релея (AXIOM_DPI=off) после имён — сразу QUIC.
+        // Без релея (NOVAFOX_DPI=off) после имён — сразу QUIC.
         let mut run = test_run(&root, addr, false);
         run.begin();
         run.next_path();
@@ -3030,11 +3030,11 @@ b",
 
     /// Журнал тестера с 0.7.5 (сокращён): WARP через ciadpi, рукопожатие ушло, ответа нет.
     const JOURNAL: &str = "\
-=== Axiom 0.7.5 · windows · 2026-12-10 18:21:33 UTC ===
+=== NovaFox 0.7.5 · windows · 2026-12-10 18:21:33 UTC ===
 система: Windows 10 (сборка 19045, 22H2) · WebView2 158.0.4370.61
 блокировка рекламы: списки готовы за 590 мс
 warp: DPI-релей 127.0.0.1:58024 (HTTP/2)
-warp: включаю · Axiom 0.7.5 · windows x86_64 · usque 4.2.1 · IPv6 выкл · обход DPI: ciadpi 0.17.3, стратегия disorder-fake
+warp: включаю · NovaFox 0.7.5 · windows x86_64 · usque 4.2.1 · IPv6 выкл · обход DPI: ciadpi 0.17.3, стратегия disorder-fake
 warp: запускаю usque: HTTP/2 через ciadpi (disorder-fake), IPv6 выкл
 warp: Hint: l4-socks is faster for TCP-only SOCKS use cases.
 warp: HTTP/2 mode enabled. See github.com
@@ -3046,7 +3046,7 @@ warp: SOCKS TCP handle from 127.0.0.1:62328 failed: dial: lookup b.example on 9.
 warp: SOCKS TCP handle from 127.0.0.1:62329 failed: connect tcp 1.2.3.4:443: operation timed out
 dpi: cloudflareaccess.com (ciadpi) закрыто через 17.9 с: ↑1.5 КБ ↓0 Б
 warp: выключен
-=== Axiom 0.7.5 · windows · 2026-12-10 19:00:00 UTC ===
+=== NovaFox 0.7.5 · windows · 2026-12-10 19:00:00 UTC ===
 система: Windows 10 (сборка 19045, 22H2) · WebView2 158.0.4370.61
 ссылка без клика: tg:
 ";
@@ -3057,9 +3057,9 @@ warp: выключен
         let text = journal.lines.join("\n");
         assert_eq!(
             journal.lines.first().map(String::as_str),
-            Some("— запуск Axiom 0.7.5 · windows · 2026-12-10 18:21:33 UTC —")
+            Some("— запуск NovaFox 0.7.5 · windows · 2026-12-10 18:21:33 UTC —")
         );
-        assert!(text.contains("warp: включаю · Axiom 0.7.5"));
+        assert!(text.contains("warp: включаю · NovaFox 0.7.5"));
         assert!(text.contains("dpi: cloudflareaccess.com (ciadpi) закрыто через 17.9 с"));
         for gone in [
             "Hint:",
@@ -3070,7 +3070,7 @@ warp: выключен
             "1.2.3.4",
             "блокировка рекламы",
             "система:",
-            "=== Axiom",
+            "=== NovaFox",
             "ссылка",
         ] {
             assert!(!text.contains(gone), "{gone}: {text}");
@@ -3091,11 +3091,11 @@ warp: выключен
         assert!(journal.recent(at + 3600));
         assert!(!journal.recent(at + REPORT_RECENT + 1));
         // WARP в последнем запуске — всегда «недавно».
-        let now = Journal::read(&format!("{JOURNAL}warp: включаю · Axiom 0.7.5\n"));
+        let now = Journal::read(&format!("{JOURNAL}warp: включаю · NovaFox 0.7.5\n"));
         assert!(now.current);
         assert!(now.recent(at + 30 * 24 * 3600));
         assert!(
-            Journal::read("=== Axiom 0.7.5 · windows · 2026-12-10 19:00:00 UTC ===\n")
+            Journal::read("=== NovaFox 0.7.5 · windows · 2026-12-10 19:00:00 UTC ===\n")
                 .lines
                 .is_empty()
         );
@@ -3118,11 +3118,11 @@ warp: выключен
 
     #[test]
     fn long_journal_keeps_start_of_last_run_and_its_end() {
-        let mut raw = String::from("=== Axiom 0.7.6 · windows · 2026-12-11 08:00:00 UTC ===\n");
+        let mut raw = String::from("=== NovaFox 0.7.6 · windows · 2026-12-11 08:00:00 UTC ===\n");
         for i in 0..300 {
             raw.push_str(&format!("warp: старое включение, строка {i}\n"));
         }
-        raw.push_str("warp: включаю · Axiom 0.7.6 · windows x86_64\n");
+        raw.push_str("warp: включаю · NovaFox 0.7.6 · windows x86_64\n");
         raw.push_str("warp: имя www.google.com: ответ за 0.12 с\n");
         for i in 0..2000 {
             raw.push_str(&format!(

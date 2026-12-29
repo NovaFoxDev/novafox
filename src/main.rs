@@ -1,4 +1,4 @@
-//! Axiom — лёгкий браузер на системном WebView.
+//! NovaFox — лёгкий браузер на системном WebView.
 //!
 //! Архитектура: окна `tao`, в каждом служебный webview с интерфейсом (`ui/`)
 //! и дочерние webview для вкладок и панели ИИ поверх области контента.
@@ -65,7 +65,7 @@ fn run() -> Result<()> {
         .map(|a| a.to_string_lossy().into_owned())
         .collect();
     // Служебные команды без окна — только первым аргументом. Windows подставляет
-    // адрес ссылки в `"axiom.exe" "%1"` как есть, и ссылка с кавычкой внутри
+    // адрес ссылки в `"novafox.exe" "%1"` как есть, и ссылка с кавычкой внутри
     // (`https://x/" --uninstall "`) иначе добавила бы свои ключи.
     let command = args.first().map(String::as_str);
     if command == Some("--uninstall") {
@@ -73,7 +73,7 @@ fn run() -> Result<()> {
     }
     if command == Some("--install") {
         let path = system::install()?;
-        println!("Axiom установлен: {}", path.display());
+        println!("NovaFox установлен: {}", path.display());
         return Ok(());
     }
     if command == Some("--check-import") {
@@ -91,14 +91,14 @@ fn run() -> Result<()> {
 
     let paths = storage::Paths::resolve()?;
     // До GTK и до первых потоков: переменные читают драйвер и процессы WebKit.
-    // Тяжёлый режим, с которым Axiom раз за разом падает, уступает «Авто».
+    // Тяжёлый режим, с которым NovaFox раз за разом падает, уступает «Авто».
     #[cfg(target_os = "linux")]
     let gpu = system::gpu::apply(
         settings::Settings::load(&paths).gpu,
         reports::heavy_crashes(&paths.root),
     );
     // Профиль уже открывала более новая версия: адреса — ей, а профиль не трогаем.
-    // `AXIOM_NO_HANDOFF` — для сборки из исходников на профиле, который уже открывала
+    // `NOVAFOX_NO_HANDOFF` — для сборки из исходников на профиле, который уже открывала
     // установленная бета: проверить свою сборку, а не отдать запуск бете.
     if !updated
         && !handed_off
@@ -111,16 +111,16 @@ fn run() -> Result<()> {
     if updated {
         update::finish();
     }
-    // Если Axiom уже открыт — передаём ему адреса и выходим (открытый, но ещё
+    // Если NovaFox уже открыт — передаём ему адреса и выходим (открытый, но ещё
     // не готовый — ждём, а не открываем второе окно в том же профиле).
     let Some(claimed) = instance::claim(&paths, &urls) else {
         return Ok(());
     };
-    // Профиль наш. WebView2 только что закрытого или вылетевшего Axiom может ещё
+    // Профиль наш. WebView2 только что закрытого или вылетевшего NovaFox может ещё
     // держать его папку — тогда окно не создалось бы («Требуемый ресурс занят»).
     update::wait_webview(&paths);
     // Журнал и отчёты об ошибках — первым делом: дальше всё, что пишется в stderr,
-    // попадает в `axiom.log` (и в терминал, если запущен из него), а вылет оставит отчёт.
+    // попадает в `novafox.log` (и в терминал, если запущен из него), а вылет оставит отчёт.
     #[cfg(target_os = "linux")]
     let heavy = gpu.mode.heavy();
     #[cfg(not(target_os = "linux"))]
@@ -177,24 +177,24 @@ fn run() -> Result<()> {
     });
 }
 
-/// Ключ перезапуска самим Axiom ([`relaunch`]): вкладки возвращаются, даже если
+/// Ключ перезапуска самим NovaFox ([`relaunch`]): вкладки возвращаются, даже если
 /// «Восстанавливать вкладки» выключено — перезапуск не должен их терять.
 const RELAUNCH_FLAG: &str = "--relaunch";
 
-/// Запускает Axiom заново (поставили WARP: прокси движку дают только при запуске).
+/// Запускает NovaFox заново (поставили WARP: прокси движку дают только при запуске).
 /// Новый процесс ждёт, пока этот отпустит замок профиля, и восстанавливает вкладки.
 fn relaunch() {
     let spawned = std::env::current_exe()
         .and_then(|exe| std::process::Command::new(exe).arg(RELAUNCH_FLAG).spawn());
     if let Err(err) = spawned {
-        eprintln!("не удалось запустить Axiom заново: {err}");
+        eprintln!("не удалось запустить NovaFox заново: {err}");
     }
 }
 
 /// Linux: SIGTERM (выключение компьютера, выход из сеанса, `kill`), SIGINT (Ctrl+C
 /// в терминале) и SIGHUP (терминал закрыли) раньше убивали процесс на месте: вкладки
 /// не сохранялись, а следующий запуск принимал это за вылет и слал отчёт. Теперь
-/// Axiom закрывается как по крестику. Второй такой сигнал завершает процесс сразу:
+/// NovaFox закрывается как по крестику. Второй такой сигнал завершает процесс сразу:
 /// источник снят, и GLib возвращает сигналу действие по умолчанию.
 #[cfg(target_os = "linux")]
 fn quit_on_signals(proxy: tao::event_loop::EventLoopProxy<UserEvent>) {
@@ -206,7 +206,7 @@ fn quit_on_signals(proxy: tao::event_loop::EventLoopProxy<UserEvent>) {
     for (signal, name) in signals {
         let proxy = proxy.clone();
         gtk::glib::unix_signal_add(signal, move || {
-            eprintln!("получен {name}: Axiom закрывается");
+            eprintln!("получен {name}: NovaFox закрывается");
             // Закрыть попросила система: даже если она оборвёт процесс раньше, чем он
             // закроется сам (выход из сеанса), это не вылет.
             reports::closing_on_request();
@@ -242,7 +242,7 @@ fn check_import() -> Result<()> {
     Ok(())
 }
 
-/// `axiom page.html` из консоли: относительный путь превращаем в полный,
+/// `novafox page.html` из консоли: относительный путь превращаем в полный,
 /// иначе уже запущенное окно (у него другая рабочая папка) приняло бы его за адрес сайта.
 fn absolute_file(arg: String) -> String {
     let path = std::path::Path::new(&arg);
@@ -258,7 +258,7 @@ fn absolute_file(arg: String) -> String {
 /// Пишет фатальную ошибку в stderr и в файл рядом с профилем,
 /// потому что в release-сборке на Windows консоли нет.
 fn report_fatal(err: &anyhow::Error) {
-    let text = format!("Axiom не смог запуститься: {err:#}");
+    let text = format!("NovaFox не смог запуститься: {err:#}");
     eprintln!("{text}");
     if let Ok(paths) = storage::Paths::resolve() {
         use std::io::Write;

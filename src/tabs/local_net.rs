@@ -11,7 +11,7 @@
 //! Windows: WebView2 сам такие запросы не запрещает — его политика Local Network Access
 //! «Allow» даже с включённой функцией Chromium (проверено на WebView2 158), поэтому
 //! запросы к локальным адресам ловим фильтром `WebResourceRequested` и отвечаем 403.
-//! Фильтр — только на локальные адреса: остальные запросы в Axiom не заходят и не ждут
+//! Фильтр — только на локальные адреса: остальные запросы в NovaFox не заходят и не ждут
 //! главного потока. Имя без точки (`http://router/`) шаблоном не описать — на Windows
 //! его не ловим. Имя, которое DNS превратит в локальный адрес, не видно нигде: до
 //! соединения его ещё никто не разрешил.
@@ -351,7 +351,7 @@ mod tests {
             ("http://127.0.0.1:18905/", "http://127.0.0.1:18906/", false),
             // Не сайт — не трогаем: интерфейс, файлы, пустая вкладка, кривой адрес.
             (
-                "axiom://localhost/",
+                "novafox://localhost/",
                 "http://192.168.0.1/favicon.ico",
                 false,
             ),
@@ -369,11 +369,11 @@ mod tests {
         assert!(wrong.is_empty(), "неверно: {wrong:#?}");
     }
 
-    /// Интерфейс на Windows — `https://axiom.localhost/`: этот компьютер, ему можно всё.
+    /// Интерфейс на Windows — `https://novafox.localhost/`: этот компьютер, ему можно всё.
     #[test]
     fn ui_and_lookalikes() {
         assert!(!crosses_into_local(
-            "https://axiom.localhost/index.html",
+            "https://novafox.localhost/index.html",
             "http://192.168.0.1/favicon.ico"
         ));
         // Шаблон `localhost*` ловит и такие адреса — правило их пропускает.

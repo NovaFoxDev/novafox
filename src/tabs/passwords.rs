@@ -45,7 +45,7 @@ const MAX_FIELD_MESSAGE: usize = 2560;
 const MAX_SHOWN_USERNAME: usize = 64;
 /// Изолированный мир скрипта форм в WebKitGTK.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
-const WORLD: &str = "axiom-passwords";
+const WORLD: &str = "novafox-passwords";
 
 #[derive(Zeroize, ZeroizeOnDrop)]
 pub struct Submission {
@@ -69,7 +69,7 @@ impl std::fmt::Debug for Submission {
 
 #[derive(Deserialize, Zeroize, ZeroizeOnDrop)]
 struct Message {
-    #[serde(rename = "axiomPassword")]
+    #[serde(rename = "novafoxPassword")]
     tag: u8,
     #[serde(default)]
     username: String,
@@ -87,7 +87,7 @@ fn same_origin(source: &str, claimed: &str) -> Option<String> {
 }
 
 fn parse(source: &str, body: &str, tab: TabId) -> Option<Submission> {
-    if source.len() > 2048 || body.len() > MAX_MESSAGE || !body.contains("axiomPassword") {
+    if source.len() > 2048 || body.len() > MAX_MESSAGE || !body.contains("novafoxPassword") {
         return None;
     }
     let message: Message = serde_json::from_str(body).ok()?;
@@ -165,7 +165,7 @@ pub fn fill_script(
 fn page_event(source: &str, body: &str, tab: TabId, private: bool) -> Option<UserEvent> {
     #[derive(Deserialize)]
     struct Field {
-        #[serde(rename = "axiomPasswordField")]
+        #[serde(rename = "novafoxPasswordField")]
         clicked: bool,
         x: f64,
         y: f64,
@@ -173,7 +173,7 @@ fn page_event(source: &str, body: &str, tab: TabId, private: bool) -> Option<Use
         origin: String,
     }
     if body.len() <= MAX_FIELD_MESSAGE
-        && body.contains("axiomPasswordField")
+        && body.contains("novafoxPasswordField")
         && let Ok(field) = serde_json::from_str::<Field>(body)
         && field.clicked
         && (0.0..=1.0).contains(&field.x)
@@ -195,9 +195,9 @@ fn page_event(source: &str, body: &str, tab: TabId, private: bool) -> Option<Use
 #[cfg(windows)]
 fn notify(core: &webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2, enabled: bool) {
     let message = if enabled {
-        r#"{"axiomCapture":true}"#
+        r#"{"novafoxCapture":true}"#
     } else {
-        r#"{"axiomCapture":false}"#
+        r#"{"novafoxCapture":false}"#
     };
     // SAFETY: живой webview, строка существует на протяжении вызова.
     let _ = unsafe { core.PostWebMessageAsJson(&windows_core::HSTRING::from(message)) };
@@ -208,9 +208,9 @@ fn notify(core: &webview2_com::Microsoft::Web::WebView2::Win32::ICoreWebView2, e
 fn notify(view: &webkit2gtk::WebView, enabled: bool) {
     use webkit2gtk::WebViewExt;
     let js = if enabled {
-        "window.__axiomPasswordSet?.(true)"
+        "window.__novafoxPasswordSet?.(true)"
     } else {
-        "window.__axiomPasswordSet?.(false)"
+        "window.__novafoxPasswordSet?.(false)"
     };
     view.run_javascript_in_world(js, WORLD, gtk::gio::Cancellable::NONE, |_| {});
 }
@@ -253,7 +253,7 @@ pub fn install(webview: &WebView, tab: TabId, private: bool, events: &EventLoopP
                 .and_then(|()| args.TryGetWebMessageAsString(&mut body))
         };
         let (source, mut body) = (take_pwstr(source), take_pwstr(body));
-        if read.is_ok() && body == "axiomCaptureReady" {
+        if read.is_ok() && body == "novafoxCaptureReady" {
             if let Some(core) = sender {
                 notify(&core, true);
             }
@@ -308,7 +308,7 @@ pub fn install(webview: &WebView, tab: TabId, private: bool, events: &EventLoopP
     };
     // Обработчик ставится до первой загрузки вкладки. Если менеджер уже занят,
     // второй канал не создаём: дубликаты сообщений привели бы к двум предложениям.
-    if !manager.register_script_message_handler_in_world("axiomPassword", WORLD) {
+    if !manager.register_script_message_handler_in_world("novafoxPassword", WORLD) {
         return;
     }
     // Тот же мир, что у обработчика: страница и её фреймы скрипта не видят.
@@ -341,7 +341,7 @@ pub fn install(webview: &WebView, tab: TabId, private: bool, events: &EventLoopP
     let events = events.clone();
     use gtk::prelude::ObjectExt;
     let weak_view = view.downgrade();
-    manager.connect_script_message_received(Some("axiomPassword"), move |_, result| {
+    manager.connect_script_message_received(Some("novafoxPassword"), move |_, result| {
         if !ENABLED.load(Ordering::Relaxed) {
             return;
         }
@@ -349,7 +349,7 @@ pub fn install(webview: &WebView, tab: TabId, private: bool, events: &EventLoopP
             return;
         };
         let mut body = value.to_str().to_string();
-        if body == "axiomCaptureReady" {
+        if body == "novafoxCaptureReady" {
             if let Some(view) = weak_view.upgrade() {
                 notify(&view, true);
             }
@@ -384,7 +384,7 @@ pub fn install(
 mod tests {
     use super::*;
 
-    const FORM: &str = r#"{"axiomPassword":1,"username":"alice","password":"secret","origin":"https://example.com"}"#;
+    const FORM: &str = r#"{"novafoxPassword":1,"username":"alice","password":"secret","origin":"https://example.com"}"#;
 
     #[test]
     fn accepts_only_bounded_http_submissions() {
@@ -406,12 +406,12 @@ mod tests {
         assert!(parse("https://sub.example.com/", FORM, 7).is_none());
         assert!(parse("https://evil.test/", FORM, 7).is_none());
         // Без своего адреса — тоже.
-        let bare = r#"{"axiomPassword":1,"username":"alice","password":"secret"}"#;
+        let bare = r#"{"novafoxPassword":1,"username":"alice","password":"secret"}"#;
         assert!(parse("https://example.com/", bare, 7).is_none());
         // Порт по умолчанию и путь не мешают.
         assert!(parse("https://example.com:443/a/b?c", FORM, 7).is_some());
         let field =
-            r#"{"axiomPasswordField":true,"x":0.5,"y":0.25,"origin":"https://example.com"}"#;
+            r#"{"novafoxPasswordField":true,"x":0.5,"y":0.25,"origin":"https://example.com"}"#;
         assert!(matches!(
             page_event("https://example.com/login", field, 3, false),
             Some(UserEvent::PasswordField { tab: 3, ref origin, .. }) if origin == "https://example.com"
@@ -429,7 +429,7 @@ mod tests {
         ));
         assert!(page_event("https://example.com/", FORM, 1, true).is_none());
         // Выбор записи для заполнения в инкогнито остаётся.
-        let field = r#"{"axiomPasswordField":true,"x":0,"y":1,"origin":"https://example.com"}"#;
+        let field = r#"{"novafoxPasswordField":true,"x":0,"y":1,"origin":"https://example.com"}"#;
         assert!(page_event("https://example.com/", field, 1, true).is_some());
     }
 

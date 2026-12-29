@@ -1,7 +1,7 @@
 //! Списки фильтров: встроенный стартовый набор и свежие копии в профиле.
 //!
 //! Встроенные списки — `assets/adblock/*.txt`, build.rs сжимает их в программу.
-//! Свежие Axiom раз в [`UPDATE_EVERY`] скачивает в `<профиль>/adblock/` (если это
+//! Свежие NovaFox раз в [`UPDATE_EVERY`] скачивает в `<профиль>/adblock/` (если это
 //! не выключено в настройках): с условием «если изменился» (`--time-cond`), так что
 //! неизменный список заново не качается. Скачанный список годится, только если он
 //! похож на список фильтров (заголовок `[Adblock Plus`, достаточно правил); из двух
@@ -23,7 +23,7 @@ const MAX_SIZE: u64 = 16 << 20;
 /// Меньше правил — не список, а страница ошибки или обрезок.
 const MIN_RULES: usize = 1000;
 /// curl собран без zlib и не знает `--compressed` (встречается на Windows 10): тогда
-/// он не делает запрос вовсе — качаем без сжатия до конца работы Axiom.
+/// он не делает запрос вовсе — качаем без сжатия до конца работы NovaFox.
 static NO_COMPRESSED: AtomicBool = AtomicBool::new(false);
 
 pub struct Source {
@@ -296,7 +296,7 @@ curl: try 'curl --help' for more information"
 
     #[test]
     fn newer_copy_wins() {
-        let dir = std::env::temp_dir().join(format!("axiom-adblock-lists-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-adblock-lists-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let mut fresh = String::from(

@@ -19,7 +19,7 @@ pub enum UserEvent {
     Ui(crate::tabs::WinId, String),
     /// Горячая клавиша, нажатая внутри страницы или панели ИИ.
     Hotkey(Hotkey),
-    /// Клавиатура досталась самому окну Axiom (HWND), и вернуть её в webview, где она
+    /// Клавиатура досталась самому окну NovaFox (HWND), и вернуть её в webview, где она
     /// была, нельзя (`ui::hotkeys::install_window`).
     #[cfg(windows)]
     KeyboardOnWindow(isize),
@@ -123,7 +123,7 @@ pub enum UserEvent {
     DownloadsPoll,
     /// «Удалить файлы» на странице загрузок: какие файлы ушли в корзину (фоновый поток).
     DownloadsTrashed(Vec<(crate::downloads::DownloadId, bool)>),
-    /// Адреса от второго запуска `axiom.exe <url>` (клик по ссылке в другой программе).
+    /// Адреса от второго запуска `novafox.exe <url>` (клик по ссылке в другой программе).
     External(Vec<String>),
     /// Проверка или скачивание обновления продвинулись (фоновый поток).
     Update(crate::update::UpdateEvent),
@@ -167,7 +167,7 @@ pub enum UserEvent {
     Permission(crate::tabs::permissions::Request),
     /// Панель ИИ ушла на другую страницу: её запросы разрешений устарели.
     PermissionPageLeft(crate::tabs::TabId),
-    /// Решения, которые WebView2 запомнил сам (до того, как Axiom стал отвечать).
+    /// Решения, которые WebView2 запомнил сам (до того, как NovaFox стал отвечать).
     #[cfg_attr(not(windows), allow(dead_code))]
     PermissionsSaved(Vec<crate::tabs::permissions::Saved>),
     /// Переход по ссылке с метками слежки отменён: загрузить чистый адрес.
@@ -209,7 +209,7 @@ pub enum UserEvent {
     #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     Quit,
     /// Windows: умер браузерный процесс WebView2 — окно и вкладки мертвы,
-    /// Axiom перезапускается и восстанавливает вкладки (issue #17).
+    /// NovaFox перезапускается и восстанавливает вкладки (issue #17).
     #[cfg_attr(not(windows), allow(dead_code))]
     EngineLost,
     Tick,

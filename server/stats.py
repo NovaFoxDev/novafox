@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Тихий сборщик статистики Axiom.
+"""Тихий сборщик статистики NovaFox.
 
 Принимает короткие пинги от браузеров (`POST /p`) и отчёты об ошибках (`POST /r`),
 показывает приватную панель (`GET /d/<ключ>`, отчёт — `/d/<ключ>/r/<номер>`).
@@ -20,17 +20,17 @@
 на панели картинки и видео показываются прямо в отчёте.
 
 Переменные окружения:
-  AXIOM_STATS_DB        путь к базе (по умолчанию ./stats.db)
-  AXIOM_STATS_HOST      адрес прослушивания (по умолчанию 127.0.0.1 — за Caddy)
-  AXIOM_STATS_PORT      порт (по умолчанию 8787)
-  AXIOM_STATS_KEY       секрет в адресе панели: /d/<ключ>. Без него панель закрыта.
-  AXIOM_STATS_FILES     папка для файлов к отчётам (по умолчанию files рядом с базой)
-  AXIOM_STATS_FILES_MB  сколько места им можно занять, МБ (по умолчанию 2048):
+  NOVAFOX_STATS_DB        путь к базе (по умолчанию ./stats.db)
+  NOVAFOX_STATS_HOST      адрес прослушивания (по умолчанию 127.0.0.1 — за Caddy)
+  NOVAFOX_STATS_PORT      порт (по умолчанию 8787)
+  NOVAFOX_STATS_KEY       секрет в адресе панели: /d/<ключ>. Без него панель закрыта.
+  NOVAFOX_STATS_FILES     папка для файлов к отчётам (по умолчанию files рядом с базой)
+  NOVAFOX_STATS_FILES_MB  сколько места им можно занять, МБ (по умолчанию 2048):
                         больше — самые старые файлы удаляются, отчёты остаются
-  AXIOM_STATS_BETA      папка бета-сборок (по умолчанию beta рядом с базой)
-  AXIOM_STATS_BETA_UPLOAD  ключ, с которым CI заливает бета-сборки. Без него — не заливает.
-  AXIOM_STATS_REPO      репозиторий, чьи скачивания с GitHub показывать и чьи выпуски vX.Y.Z
-                        считать версиями Axiom (по умолчанию mylifeitsbest/axiom; пусто —
+  NOVAFOX_STATS_BETA      папка бета-сборок (по умолчанию beta рядом с базой)
+  NOVAFOX_STATS_BETA_UPLOAD  ключ, с которым CI заливает бета-сборки. Без него — не заливает.
+  NOVAFOX_STATS_REPO      репозиторий, чьи скачивания с GitHub показывать и чьи выпуски vX.Y.Z
+                        считать версиями NovaFox (по умолчанию NovaFoxDev/NovaFox; пусто —
                         не спрашивать GitHub)
 """
 
@@ -52,12 +52,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, quote, urlsplit
 from urllib.request import Request, urlopen
 
-DB = os.environ.get("AXIOM_STATS_DB", "stats.db")
-HOST = os.environ.get("AXIOM_STATS_HOST", "127.0.0.1")
-PORT = int(os.environ.get("AXIOM_STATS_PORT", "8787"))
-KEY = os.environ.get("AXIOM_STATS_KEY", "")
+DB = os.environ.get("NOVAFOX_STATS_DB", "stats.db")
+HOST = os.environ.get("NOVAFOX_STATS_HOST", "127.0.0.1")
+PORT = int(os.environ.get("NOVAFOX_STATS_PORT", "8787"))
+KEY = os.environ.get("NOVAFOX_STATS_KEY", "")
 # Админка магазина плагинов — отдельный сайт со своим входом; сюда — только ссылка на неё.
-STORE_ADMIN_URL = os.environ.get("AXIOM_STATS_STORE_URL", "https://plugins.179-254-172-240.sslip.io/admin")
+STORE_ADMIN_URL = os.environ.get("NOVAFOX_STATS_STORE_URL", "https://plugins.179-254-172-240.sslip.io/admin")
 
 # Версия: выпуск 0.6.3 или бета 0.6.3-beta.190 (беты шлют свой номер с 0.6.3-beta.N,
 # до того отмечались номером выпуска).
@@ -89,7 +89,7 @@ MAX_ASK = 16
 MAX_FILES = 10
 MAX_FILES_BYTES = 50 * 1024 * 1024
 MAX_FILE_NAME = 200
-FILES_KEEP_BYTES = int(os.environ.get("AXIOM_STATS_FILES_MB", "2048")) * 1024 * 1024
+FILES_KEEP_BYTES = int(os.environ.get("NOVAFOX_STATS_FILES_MB", "2048")) * 1024 * 1024
 # Сколько свободного места оставить на диске: меньше — файлы не сохраняются.
 FILES_FREE_BYTES = 1024 * 1024 * 1024
 # Текстовый файл на странице отчёта — первые 64 КБ, целиком — по ссылке.
@@ -99,13 +99,13 @@ FILE_TYPES = {"image/png", "image/jpeg", "image/gif", "image/webp", "image/avif"
               "video/mp4", "video/webm", "video/x-matroska", "text/plain; charset=utf-8"}
 HEIC_BRANDS = {b"heic", b"heix", b"heim", b"heis", b"hevc", b"hevx", b"mif1", b"msf1"}
 
-# Сообщения из Axiom, который ещё не давал ключа ответа (до 0.6.1-beta.151). Отправителя
+# Сообщения из NovaFox, который ещё не давал ключа ответа (до 0.6.1-beta.151). Отправителя
 # узнаёт его же браузер — по тому, что есть только у него: последние строки запуска
-# из журнала («=== Axiom 0.6.1-beta.148 · windows · 2026-11-26 18:39:13 UTC ===»),
+# из журнала («=== NovaFox 0.6.1-beta.148 · windows · 2026-11-26 18:39:13 UTC ===»),
 # а без журнала — строка о системе и час отправки. Сервер раздаёт лишь хэши с солью
 # (`old`), браузер сверяет их со своим журналом и забирает ответ (`c`): сообщение
 # получает ключ и дальше живёт как новое.
-HEADER_RE = re.compile(r"=== Axiom \S+ · \S+ · \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC ===")
+HEADER_RE = re.compile(r"=== NovaFox \S+ · \S+ · \d{4}-\d\d-\d\d \d\d:\d\d:\d\d UTC ===")
 OLD_HEADERS = 3
 MAX_CLAIMS = 2
 MAX_CLAIM_TEXT = 600
@@ -140,25 +140,25 @@ SLOT_MIN = 10
 MAX_CONNECTIONS = 64
 
 # ---------- скачивания с GitHub ----------
-REPO = os.environ.get("AXIOM_STATS_REPO", "mylifeitsbest/axiom")
+REPO = os.environ.get("NOVAFOX_STATS_REPO", "NovaFoxDev/NovaFox")
 # Раз в час: GitHub без токена даёт 60 запросов в час, нам хватает пары.
 DOWNLOADS_EVERY = 3600
-# Что из файлов релиза считать скачиванием Axiom (суммы, VERSION и NOTES — нет).
+# Что из файлов релиза считать скачиванием NovaFox (суммы, VERSION и NOTES — нет).
 DOWNLOAD_KINDS = ((".exe", "Windows"), (".zip", "Windows .zip"), (".deb", ".deb"),
                   (".pkg.tar.zst", "Arch"), (".tar.gz", "архив Linux"))
 # Последний ответ GitHub: {"total", "release", "beta", "kinds": {вид: число}, "at"}.
 DOWNLOADS = {}
 
 # ---------- закрытая бета ----------
-BETA_UPLOAD = os.environ.get("AXIOM_STATS_BETA_UPLOAD", "")
+BETA_UPLOAD = os.environ.get("NOVAFOX_STATS_BETA_UPLOAD", "")
 # Файлы бета-сборки: только эти имена, со своим типом. VERSION CI заливает последним.
 BETA_FILES = {
     "VERSION": "text/plain; charset=utf-8",
     "SHA256SUMS.txt": "text/plain; charset=utf-8",
     "NOTES.txt": "text/plain; charset=utf-8",
-    "Axiom-windows-x64.exe": "application/octet-stream",
-    "axiom-linux-x86_64.tar.gz": "application/gzip",
-    "axiom-browser-bin-x86_64.pkg.tar.zst": "application/octet-stream",
+    "NovaFox-windows-x64.exe": "application/octet-stream",
+    "novafox-linux-x86_64.tar.gz": "application/gzip",
+    "novafox-browser-bin-x86_64.pkg.tar.zst": "application/octet-stream",
 }
 MAX_BETA_FILE = 400 * 1024 * 1024
 BETA_STATUSES = {"pending": "ждёт решения", "approved": "в бете",
@@ -269,20 +269,20 @@ def init():
         bcols = {r[1] for r in con.execute("PRAGMA table_info(beta)")}
         if "former" not in bcols:
             con.execute("ALTER TABLE beta ADD COLUMN former INTEGER NOT NULL DEFAULT 0")
-        # releases — выпуски Axiom (тег vX.Y.Z в REPO) и день выхода по UTC: по ним панель
-        # отличает отметки Axiom от чужих сборок (см. Ours). Сервер узнаёт их у GitHub
+        # releases — выпуски NovaFox (тег vX.Y.Z в REPO) и день выхода по UTC: по ним панель
+        # отличает отметки NovaFox от чужих сборок (см. Ours). Сервер узнаёт их у GitHub
         # вместе со скачиваниями и помнит, даже если GitHub потом не отвечает.
         con.execute("CREATE TABLE IF NOT EXISTS releases(v TEXT PRIMARY KEY, day TEXT NOT NULL)")
     con.close()
 
 
 def beta_root():
-    return os.environ.get("AXIOM_STATS_BETA") or os.path.join(
+    return os.environ.get("NOVAFOX_STATS_BETA") or os.path.join(
         os.path.dirname(os.path.abspath(DB)), "beta")
 
 
 def files_root():
-    return os.environ.get("AXIOM_STATS_FILES") or os.path.join(
+    return os.environ.get("NOVAFOX_STATS_FILES") or os.path.join(
         os.path.dirname(os.path.abspath(DB)), "files")
 
 
@@ -593,16 +593,16 @@ def old_fingerprints(text, log, at):
         last = heads[-OLD_HEADERS:]
         return len(last), ["h|" + "\n".join(last)]
     first = text.lstrip().split("\n", 1)[0].strip()
-    if first.startswith("Axiom ") and " · " in first and len(at) >= 13:
+    if first.startswith("NovaFox ") and " · " in first and len(at) >= 13:
         return 0, [f"a|{first}|{at[:13]}"]
     return 0, []
 
 
 def message_text(text):
-    """Что написал человек — без служебной строки «Axiom … · система · движок»."""
+    """Что написал человек — без служебной строки «NovaFox … · система · движок»."""
     text = text.strip()
     first, _, rest = text.partition("\n")
-    if first.startswith("Axiom ") and " · " in first:
+    if first.startswith("NovaFox ") and " · " in first:
         text = rest
     return text.strip()[:KEEP_TEXT]
 
@@ -713,7 +713,7 @@ def set_answer(id_, form):
 # ---------- скачивания с GitHub ----------
 
 def count_downloads(releases):
-    """Сумма скачиваний файлов Axiom по релизам GitHub: всего, по выпускам и бете, по видам."""
+    """Сумма скачиваний файлов NovaFox по релизам GitHub: всего, по выпускам и бете, по видам."""
     out = {"total": 0, "release": 0, "beta": 0, "kinds": {}}
     for rel in releases:
         if not isinstance(rel, dict):
@@ -734,7 +734,7 @@ DAY_RE = re.compile(r"\d{4}-\d\d-\d\d")
 
 
 def release_days(releases):
-    """Выпуски Axiom из ответа GitHub: {"0.7.4": "2026-12-07"} — версия и день выхода (UTC).
+    """Выпуски NovaFox из ответа GitHub: {"0.7.4": "2026-12-07"} — версия и день выхода (UTC).
     Тег `beta` и черновики — не выпуски."""
     out = {}
     for rel in releases:
@@ -765,7 +765,7 @@ def fetch_releases():
     releases = []
     for page in range(1, 11):
         req = Request(f"https://api.github.com/repos/{REPO}/releases?per_page=100&page={page}",
-                      headers={"Accept": "application/vnd.github+json", "User-Agent": "axiom-stats"})
+                      headers={"Accept": "application/vnd.github+json", "User-Agent": "novafox-stats"})
         with urlopen(req, timeout=30) as resp:
             batch = json.loads(resp.read(8 * 1024 * 1024))
         if not isinstance(batch, list):
@@ -962,13 +962,13 @@ def beta_page(nonce=""):
     body = "".join(cards) or '<div class="app">Заявок пока нет.</div>'
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Axiom — бета</title><style>{REPORT_CSS}{BETA_CSS}</style></head><body><div class="wrap">
+<title>NovaFox — бета</title><style>{REPORT_CSS}{BETA_CSS}</style></head><body><div class="wrap">
   <a href="/d/{escape(KEY)}#overview">← к статистике</a>
   <h1>Закрытая бета</h1>
   <div class="top-sub">{escape(summary)}. На сервере сейчас бета
     {escape(published) or "— ещё не залита"}.</div>
-  <p class="app-meta">Заявку подают из Axiom: Настройки → Система → «Бета-версии». Пустили — у человека
-    бета включится сама в течение 20 минут, отозвали — его Axiom вернётся на обычную версию.
+  <p class="app-meta">Заявку подают из NovaFox: Настройки → Система → «Бета-версии». Пустили — у человека
+    бета включится сама в течение 20 минут, отозвали — его NovaFox вернётся на обычную версию.
     Кто был в открытой бете, получил приглашение и оставил ник в Telegram — добавьте его в группу
     бета-тестеров по ссылке на нике.</p>
   <div class="apps">{body}</div>
@@ -1052,12 +1052,12 @@ def shown_version(v):
 
 
 class Ours:
-    """Отметка Axiom или чужой сборки: ours(версия, день) → 1 или 0, вызывается из SQL.
+    """Отметка NovaFox или чужой сборки: ours(версия, день) → 1 или 0, вызывается из SQL.
 
-    Переименованные копии Axiom («Light Browser» и другие) оставили наш адрес статистики
-    и шлют сюда отметки со своими номерами: 0.8.0…0.8.7, когда у Axiom была 0.6.3,
+    Переименованные копии NovaFox («Light Browser» и другие) оставили наш адрес статистики
+    и шлют сюда отметки со своими номерами: 0.8.0…0.8.7, когда у NovaFox была 0.6.3,
     и «0.7.1» за неделю до нашей 0.7.1. В базе всё как пришло, а на панели в счёт идут
-    только версии Axiom:
+    только версии NovaFox:
     - выпуск X.Y.Z, если в REPO есть тег vX.Y.Z, — с дня его выхода;
     - бета X.Y.Z-beta.N от такого выпуска, номер — не больше, чем у беты на сервере;
     - версия беты, что лежит на сервере (VERSION от CI), и её беты: X.Y.Z берётся из
@@ -1097,7 +1097,7 @@ def panel_db():
     return con, ours
 
 
-# Условие «отметка Axiom» для десятиминуток: день — начало ячейки.
+# Условие «отметка NovaFox» для десятиминуток: день — начало ячейки.
 OURS_SLOT = "ours(v, substr(slot, 1, 10))"
 
 
@@ -1125,7 +1125,7 @@ def online_now(con, now):
 def testers(con, since=None):
     """Бетатестеры — кого пустили в закрытую бету: заявки «в бете» на странице «Бета».
     Пустили — +1, отозвали доступ — −1. С since — только те, чей браузер с этого дня
-    (UTC) брал что-то с сервера беты: одобренный Axiom проверяет там новую бету раз
+    (UTC) брал что-то с сервера беты: одобренный NovaFox проверяет там новую бету раз
     в полчаса. Флаги бетатестеров в отметках (bj, bl, bd…) сюда не идут: в них остались
     и тестеры открытой беты, которых в закрытой нет."""
     if since is None:
@@ -1146,7 +1146,7 @@ def dashboard(nonce=""):
     month_start = now.strftime("%Y-%m-01")
 
     def total(what, since=None, today=False):
-        """SUM(what) по отметкам Axiom: за всё время, с дня since или за сегодня."""
+        """SUM(what) по отметкам NovaFox: за всё время, с дня since или за сегодня."""
         if today:
             return q1(con, f"SELECT SUM({what}) FROM hits WHERE day=? AND ours(v, day)", (t,))
         if since:
@@ -1207,7 +1207,7 @@ def dashboard(nonce=""):
     # Беты выходят по нескольку в день — их показываем, только пока на них кто-то есть.
     vers = {v: n for v, n in vers.items() if n[0] or (n[1] and not is_beta(v))}
     s["versions"] = sorted(vers.items(), key=lambda kv: ver_key(kv[0]), reverse=True)
-    # Что не в счёт за те же 30 дней: версия и, если такой выпуск у Axiom есть, его день
+    # Что не в счёт за те же 30 дней: версия и, если такой выпуск у NovaFox есть, его день
     # (отметки до него — чужие).
     s["foreign"] = sorted(
         ((v, ours.releases.get(v)) for (v,) in con.execute(
@@ -1374,9 +1374,9 @@ def feed_html(feed):
 
 
 def first_line(text):
-    """О чём отчёт: первая непустая строка, кроме служебной «Axiom 0.5.4 · система · движок»."""
+    """О чём отчёт: первая непустая строка, кроме служебной «NovaFox 0.5.4 · система · движок»."""
     lines = [line.strip() for line in text.splitlines() if line.strip()]
-    if lines and lines[0].startswith("Axiom ") and " · " in lines[0]:
+    if lines and lines[0].startswith("NovaFox ") and " · " in lines[0]:
         lines = lines[1:]
     return lines[0] if lines else ""
 
@@ -1501,11 +1501,11 @@ def answer_html(id_, kind, token, ans, ans_text, ans_v, ans_at, ans_got, error=N
     note = ""
     if not token and not pre:
         return (f'<h2>Ответ человеку</h2>{err}<p class="muted">Ответить нельзя: сообщение пришло '
-                'из старого Axiom без журнала и без строки о системе — не по чему узнать отправителя.</p>')
+                'из старого NovaFox без журнала и без строки о системе — не по чему узнать отправителя.</p>')
     if not token:
         how = ("по строкам запуска из журнала" if k else
                "по версии, системе и часу отправки (журнал не приложен — узнается менее надёжно)")
-        note = ('<p class="muted">Сообщение из Axiom, который ещё не давал ключа ответа. Ответ дойдёт, '
+        note = ('<p class="muted">Сообщение из NovaFox, который ещё не давал ключа ответа. Ответ дойдёт, '
                 'когда человек обновится до 0.6.1-beta.152 или новее: его браузер узнает своё сообщение '
                 f'{how}, пока они есть в журнале.</p>')
     now = ""
@@ -1513,7 +1513,7 @@ def answer_html(id_, kind, token, ans, ans_text, ans_v, ans_at, ans_got, error=N
         when = f'<time data-utc="{escape(ans_at or "")}">{escape((ans_at or "").replace("T", " "))}</time>'
         got = (f'Браузер забрал ответ <time data-utc="{escape(ans_got)}">{escape(ans_got.replace("T", " "))}</time> — '
                'человек его видит.' if ans_got else
-               'Браузер ещё не забрал ответ: он спрашивает раз в 20 минут, пока Axiom открыт.' if token else
+               'Браузер ещё не забрал ответ: он спрашивает раз в 20 минут, пока NovaFox открыт.' if token else
                'Браузер ещё не узнал своё сообщение.')
         ver = f" · версия {escape(ans_v)}" if ans_v else ""
         body = f'<pre class="text">{escape(ans_text)}</pre>' if ans_text else ""
@@ -1535,7 +1535,7 @@ def answer_html(id_, kind, token, ans, ans_text, ans_v, ans_at, ans_got, error=N
     <textarea name="text" maxlength="{MAX_ANSWER_TEXT}"
       placeholder="Что сделали или что ответить. Для «Исправлено» можно пусто.">{escape(f.get("text", ""))}</textarea>
     <div class="row"><button>{"Изменить ответ" if ans else "Отправить ответ"}</button>{clear}
-      <span class="muted">Человек увидит ответ в Axiom в течение 20 минут.</span></div>
+      <span class="muted">Человек увидит ответ в NovaFox в течение 20 минут.</span></div>
   </form></div>"""
 
 
@@ -1607,7 +1607,7 @@ def report_page(id_, nonce="", error=None, form=None):
           (f'<a href="{report_href(older)}">старше →</a>' if older else "<span></span>")
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Axiom — отчёт №{int(id_)}</title>
+<title>NovaFox — отчёт №{int(id_)}</title>
 <style>{REPORT_CSS}</style></head><body><div class="wrap">
   <a href="/d/{escape(KEY)}#reports">← Все отчёты</a>
   <h1>Отчёт №{int(id_)}: {escape(what)}</h1>
@@ -1684,16 +1684,16 @@ def render(s, nonce=""):
         escape(v) + (f" до {int(day[8:])} {MONTHS[int(day[5:7]) - 1]}" if day else "")
         for v, day in s.get("foreign", ()))
     if foreign:
-        foreign = (f'<p class="hint foreign">Не в счёт: {foreign}. Таких выпусков у Axiom нет '
+        foreign = (f'<p class="hint foreign">Не в счёт: {foreign}. Таких выпусков у NovaFox нет '
                    f'или отметки пришли раньше нашего выпуска: так отмечаются переименованные '
-                   f'копии Axiom, у которых остался наш адрес статистики, и тестовые сборки, '
+                   f'копии NovaFox, у которых остался наш адрес статистики, и тестовые сборки, '
                    f'которые не выходили. Ни в одно число на панели они не входят.</p>')
 
     pt = s["pings_today"]
     return f"""<!doctype html><html lang="ru"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <noscript><meta http-equiv="refresh" content="60"></noscript>
-<title>Axiom — статистика</title>
+<title>NovaFox — статистика</title>
 <style>
   :root {{ color-scheme: dark;
     --bg:#0e1016; --surface:#171a23; --line:#232735; --ink:#e7e9f0; --ink2:#b5b9c8;
@@ -1806,7 +1806,7 @@ def render(s, nonce=""):
   }}
   @media (max-width:560px) {{ .chart-svg.wide {{ display:none; }} .chart-svg.narrow {{ display:block; }} }}
 </style></head><body><div class="wrap">
-  <header class="head"><h1>Axiom — сколько людей пользуется</h1>
+  <header class="head"><h1>NovaFox — сколько людей пользуется</h1>
   <div class="top-sub">Обновлено в <time data-utc="{utc_iso(now)}" data-fmt="hm">{now:%H:%M} UTC</time>.
     Страница обновляется сама раз в минуту.</div>
   <nav class="tabs">
@@ -1878,26 +1878,26 @@ def render(s, nonce=""):
     <li>Бета-версии отмечаются своим номером (0.6.3-beta.190), переход на следующую бету —
       обновление. В таблице бета видна, пока на ней сегодня кто-то есть. Беты до этого
       отмечались номером выпуска, на котором стоят (0.6.3), и считались вместе с ним.</li>
-    <li>Чужие сборки не в счёт. Переименованные копии Axiom шлют отметки сюда же, со своими
-      номерами (0.8.x, когда у Axiom была 0.6.3). Считаются только выпуски Axiom с GitHub — с дня
+    <li>Чужие сборки не в счёт. Переименованные копии NovaFox шлют отметки сюда же, со своими
+      номерами (0.8.x, когда у NovaFox была 0.6.3). Считаются только выпуски NovaFox с GitHub — с дня
       выхода, их беты и версия, которая сейчас в бете: так новый выпуск попадает в счёт сразу.
       Что отброшено за 30 дней, написано под таблицей версий.</li>
     <li>«Бетатестеры» — сколько человек пущено в закрытую бету: заявки «в бете» на странице
       «Бета». Пустили — +1, отозвали доступ — −1; отклонённые и ждущие решения не в счёт. «Заходили» —
-      по тому, когда браузер тестера последний раз проверял бету на сервере: открытый Axiom делает это
+      по тому, когда браузер тестера последний раз проверял бету на сервере: открытый NovaFox делает это
       раз в полчаса, если проверка обновлений и бета-версии у него включены. Тестеры открытой беты,
       которые не подавали заявку, сюда не попадают.</li>
-    <li>«Скачали с GitHub» — сумма счётчиков скачиваний файлов Axiom (exe, zip, .deb, пакет Arch,
+    <li>«Скачали с GitHub» — сумма счётчиков скачиваний файлов NovaFox (exe, zip, .deb, пакет Arch,
       архив) во всех релизах, включая бету; сервер спрашивает GitHub раз в час. Это скачивания, а не
       люди: Windows-файл качают и автообновления, архив — сборка из AUR. Установки из репозитория APT
       и pacman сюда не попадают — они идут не с релизов.</li>
-    <li>«Переехали» — сколько людей перенесли в Axiom закладки или историю из другого браузера.
+    <li>«Переехали» — сколько людей перенесли в NovaFox закладки или историю из другого браузера.
       Каждый считается один раз, повторный импорт не добавляет. Какой это был браузер и что именно
       перенесли, не отправляется.</li>
     <li>Кто импортировал до появления этого счётчика, попадает в «за всё время», когда обновится:
       браузер один раз смотрит в профиль (импортированные закладки лежат в папках, а история бывает
-      старше самого Axiom). В «сегодня» такие не идут. Найдено так: {s["imp_old"]}. Кто импортировал
-      и больше не открывает Axiom, не посчитается.</li>
+      старше самого NovaFox). В «сегодня» такие не идут. Найдено так: {s["imp_old"]}. Кто импортировал
+      и больше не открывает NovaFox, не посчитается.</li>
     <li>Отчёты об ошибках браузер шлёт сам, когда вылетел или упал процесс страницы (если человек
       не выключил это в настройках), и по кнопке «Сообщить о проблеме». Адреса страниц, пути с именем
       пользователя, почту и токены он вычищает ещё до отправки. Хранятся 90 дней, не больше {MAX_REPORTS}.</li>
@@ -1948,7 +1948,7 @@ def render(s, nonce=""):
 # ---------- HTTP ----------
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = "axiom-stats"
+    server_version = "novafox-stats"
     # Таймаут сокета: клиент, приславший Content-Length и замолчавший,
     # иначе держал бы поток вечно.
     timeout = 10
@@ -2371,7 +2371,7 @@ def main():
     if REPO:
         threading.Thread(target=downloads_loop, name="downloads", daemon=True).start()
     srv = Server((HOST, PORT), Handler)
-    print(f"axiom-stats на http://{HOST}:{PORT} (база {DB})", flush=True)
+    print(f"novafox-stats на http://{HOST}:{PORT} (база {DB})", flush=True)
     srv.serve_forever()
 
 

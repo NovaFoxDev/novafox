@@ -2,7 +2,7 @@
 //!
 //! Сообщение человека уходит со случайным ключом ответа (128 бит): с браузером,
 //! пингами и другими сообщениями он не связан. Свои сообщения браузер помнит в
-//! `feedback.json` профиля и, пока Axiom открыт, раз в 20 минут спрашивает сервер
+//! `feedback.json` профиля и, пока NovaFox открыт, раз в 20 минут спрашивает сервер
 //! (`POST {STATS_URL}/a` с ключами), ответили ли на них. Пришёл ответ — интерфейс
 //! показывает его кнопкой в панели и в Настройках → Система.
 
@@ -137,10 +137,10 @@ pub fn listen(root: &Path, events: EventLoopProxy<UserEvent>) {
     }
 }
 
-/// Как часто спрашивать. Debug-сборка: `AXIOM_ANSWERS_EVERY=<секунды>` для проверки.
+/// Как часто спрашивать. Debug-сборка: `NOVAFOX_ANSWERS_EVERY=<секунды>` для проверки.
 fn every() -> Duration {
     #[cfg(debug_assertions)]
-    if let Some(secs) = std::env::var("AXIOM_ANSWERS_EVERY")
+    if let Some(secs) = std::env::var("NOVAFOX_ANSWERS_EVERY")
         .ok()
         .and_then(|v| v.parse::<u64>().ok())
         .filter(|&s| s > 0)
@@ -199,10 +199,10 @@ fn short(token: &str) -> &str {
 }
 
 /// Спросить сервер об ответах на свежие сообщения и сохранить новые. Журнал помнит
-/// запуски Axiom, который ещё не давал ключа, — заодно узнать, нет ли ответа на старое.
+/// запуски NovaFox, который ещё не давал ключа, — заодно узнать, нет ли ответа на старое.
 fn check() {
-    // Тестовые запуски release-сборки (`AXIOM_NO_STATS=1`) на сервер не ходят.
-    if std::env::var_os("AXIOM_NO_STATS").is_some_and(|v| !v.is_empty() && v != "0") {
+    // Тестовые запуски release-сборки (`NOVAFOX_NO_STATS=1`) на сервер не ходят.
+    if std::env::var_os("NOVAFOX_NO_STATS").is_some_and(|v| !v.is_empty() && v != "0") {
         return;
     }
     let Some(root) = ROOT.get() else { return };
@@ -426,7 +426,7 @@ fn parse(body: &[u8], tokens: &[String], claimed: &[u64]) -> Reply {
 
 /// С этой версии сообщение уходит с ключом ответа; у прежних его нет.
 const TOKENS_SINCE: crate::update::Version = crate::update::Version::new(0, 6, 1, Some(151));
-/// Сколько журнала читать (`axiom.log` растёт до 4 МБ, плюс `axiom.log.1`).
+/// Сколько журнала читать (`novafox.log` растёт до 4 МБ, плюс `novafox.log.1`).
 const JOURNAL_MAX: u64 = 12 * 1024 * 1024;
 /// Час отправки ищем не дальше стольких часов от начала запуска.
 const RUN_HOURS: u64 = 7 * 24;
@@ -444,7 +444,7 @@ fn runs(root: &Path) -> Vec<Run> {
     parse_runs(&super::journal::tail(root, JOURNAL_MAX))
 }
 
-/// Запуски по строкам «=== Axiom 0.6.1-beta.148 · windows · 2026-11-26 18:39:13 UTC ===».
+/// Запуски по строкам «=== NovaFox 0.6.1-beta.148 · windows · 2026-11-26 18:39:13 UTC ===».
 fn parse_runs(journal: &str) -> Vec<Run> {
     let mut out: Vec<Run> = Vec::new();
     for line in journal.lines().map(str::trim) {
@@ -460,7 +460,7 @@ fn parse_runs(journal: &str) -> Vec<Run> {
 }
 
 fn parse_header(line: &str) -> Option<Run> {
-    let inner = line.strip_prefix("=== Axiom ")?.strip_suffix(" ===")?;
+    let inner = line.strip_prefix("=== NovaFox ")?.strip_suffix(" ===")?;
     let mut parts = inner.split(" · ");
     let (version, _os, time) = (parts.next()?, parts.next()?, parts.next()?);
     if parts.next().is_some() || version.is_empty() || !time.ends_with(" UTC") {
@@ -474,7 +474,7 @@ fn parse_header(line: &str) -> Option<Run> {
     })
 }
 
-/// В журнале есть запуски Axiom, который ещё не давал ключа ответа.
+/// В журнале есть запуски NovaFox, который ещё не давал ключа ответа.
 fn has_old(runs: &[Run]) -> bool {
     runs.iter()
         .any(|r| crate::update::Version::parse(&r.version).is_some_and(|v| v < TOKENS_SINCE))
@@ -492,7 +492,7 @@ fn find_claims(runs: &[Run], old: &[Old]) -> Vec<(u64, String)> {
     let mut abouts: Vec<String> = Vec::new();
     for (i, run) in runs.iter().enumerate() {
         let Some(system) = &run.system else { continue };
-        let about = scrub(&format!("Axiom {} · {system}", run.version));
+        let about = scrub(&format!("NovaFox {} · {system}", run.version));
         let end = runs.get(i + 1).map_or_else(now, |next| next.start);
         let (first, last) = (run.start / 3600, end.max(run.start) / 3600);
         for hour in first..=last.min(first + RUN_HOURS) {
@@ -644,13 +644,13 @@ mod tests {
         assert!(answers("not json", &[mine]).is_empty());
     }
 
-    const JOURNAL: &str = "\n=== Axiom 0.6.0-beta.119 · windows · 2026-11-26 13:53:06 UTC ===\n\
+    const JOURNAL: &str = "\n=== NovaFox 0.6.0-beta.119 · windows · 2026-11-26 13:53:06 UTC ===\n\
         установленная копия обновлена\n\
-        \n=== Axiom 0.6.1-beta.137 · windows · 2026-11-26 18:13:28 UTC ===\n\
+        \n=== NovaFox 0.6.1-beta.137 · windows · 2026-11-26 18:13:28 UTC ===\n\
         система: Windows 11 (сборка 26200, 25H2) · WebView2 158\n\
         прочее\n\
         \n=== журнал продолжен · 2026-11-26 18:20:00 UTC ===\n\
-        \n=== Axiom 0.6.1-beta.148 · windows · 2026-11-26 20:39:13 UTC ===\n\
+        \n=== NovaFox 0.6.1-beta.148 · windows · 2026-11-26 20:39:13 UTC ===\n\
         система: Windows 11 (сборка 26200, 25H2) · WebView2 158\n";
 
     #[test]
@@ -669,7 +669,7 @@ mod tests {
         );
         assert!(has_old(&runs));
         assert!(!has_old(&parse_runs(
-            "=== Axiom 0.6.1-beta.152 · linux · 2026-11-27 10:00:00 UTC ==="
+            "=== NovaFox 0.6.1-beta.152 · linux · 2026-11-27 10:00:00 UTC ==="
         )));
     }
 
@@ -705,7 +705,7 @@ mod tests {
         // С журналом — последние строки запуска подряд; без — система и час отправки.
         let by_heads = format!("h|{}", heads[1..3].join("\n"));
         let by_hour =
-            "a|Axiom 0.6.1-beta.137 · Windows 11 (сборка 26200, 25H2) · WebView2 158|2026-11-26T19";
+            "a|NovaFox 0.6.1-beta.137 · Windows 11 (сборка 26200, 25H2) · WebView2 158|2026-11-26T19";
         let old = [
             entry(5, 2, &by_heads),
             entry(6, 0, by_hour),
@@ -776,7 +776,7 @@ mod tests {
 
     #[test]
     fn old_and_broken_messages_are_dropped() -> anyhow::Result<()> {
-        let dir = std::env::temp_dir().join(format!("axiom-answers-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-answers-{}", std::process::id()));
         fs::create_dir_all(&dir)?;
         let mut old = message("old");
         old.at = now() - KEEP_FOR - 10;

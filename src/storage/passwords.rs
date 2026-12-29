@@ -37,7 +37,7 @@ pub use transfer::{ImportReport, read_csv};
 
 const VERSION: u8 = 1;
 const ROOT_FILE: &str = "vault.json";
-const ROOT_AAD: &[u8] = b"axiom-password-root-v1";
+const ROOT_AAD: &[u8] = b"novafox-password-root-v1";
 const DEFAULT_CONTAINER: &str = "Личные";
 const AUTO_LOCK: Duration = Duration::from_secs(15 * 60);
 const MAX_CONTAINERS: usize = 128;
@@ -292,7 +292,7 @@ enum Fault {
     Missing,
     /// Не открылся или не прочитался: занят, нет прав. Остаётся на месте.
     Unreadable,
-    /// Записан более новой версией Axiom: не трогаем.
+    /// Записан более новой версией NovaFox: не трогаем.
     Newer,
     /// Испорчен: не JSON, не расшифровывается, чужой номер. Откладываем в `.bad`.
     Damaged,
@@ -349,7 +349,7 @@ impl PasswordStore {
         }
     }
 
-    /// Папка профиля Axiom, в которой лежит хранилище.
+    /// Папка профиля NovaFox, в которой лежит хранилище.
     pub fn profile_root(&self) -> PathBuf {
         self.root
             .parent()
@@ -773,7 +773,7 @@ impl PasswordStore {
             Err(Fault::Unreadable) => {
                 bail!("Не удалось прочитать запись пароля: файл занят. Попробуйте ещё раз")
             }
-            Err(Fault::Newer) => bail!("Запись сохранена более новой версией Axiom"),
+            Err(Fault::Newer) => bail!("Запись сохранена более новой версией NovaFox"),
             Err(Fault::Damaged) => {
                 let moved = self.set_entry_aside(container, id);
                 self.unindexed(id);
@@ -1294,11 +1294,11 @@ fn read_container(dir: &Path, id: &str, root_key: &SecretKey) -> Result<Containe
 }
 
 fn container_aad(id: &str) -> Vec<u8> {
-    format!("axiom-password-container-v1:{id}").into_bytes()
+    format!("novafox-password-container-v1:{id}").into_bytes()
 }
 
 fn entry_aad(container: &str, id: &str) -> Vec<u8> {
-    format!("axiom-password-entry-v1:{container}:{id}").into_bytes()
+    format!("novafox-password-entry-v1:{container}:{id}").into_bytes()
 }
 
 fn new_id() -> String {
@@ -1382,7 +1382,7 @@ mod tests {
 
     fn root(name: &str) -> PathBuf {
         let unique = format!(
-            "axiom-passwords-{name}-{}-{}",
+            "novafox-passwords-{name}-{}-{}",
             std::process::id(),
             now_secs()
         );

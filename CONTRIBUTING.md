@@ -1,6 +1,6 @@
-# Как мы работаем над Axiom
+# Как мы работаем над NovaFox
 
-Вся работа идёт через [Issues](https://github.com/mylifeitsbest/axiom/issues) — они открыты всем. Так видно, кто что делает, что уже сделано и почему.
+Вся работа идёт через [Issues](https://github.com/NovaFoxDev/NovaFox/issues) — они открыты всем. Так видно, кто что делает, что уже сделано и почему.
 
 ## Сначала issue
 

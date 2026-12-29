@@ -1,4 +1,4 @@
-# Axiom — сервер статистики
+# NovaFox — сервер статистики
 
 Тихий счётчик: браузер раз в час шлёт на этот сервер несколько байт (версия,
 система, флаги «первый запуск за день/неделю/месяц», «новая установка»). Хранятся
@@ -10,24 +10,24 @@
 Скопировать папку на сервер и запустить установщик:
 
 ```
-scp -r server root@IP:/root/axiom-stats
+scp -r server root@IP:/root/novafox-stats
 ssh root@IP
-cd /root/axiom-stats && sudo bash deploy.sh
+cd /root/novafox-stats && sudo bash deploy.sh
 ```
 
-`deploy.sh` ставит Python-службу (`axiom-stats.service`) и Caddy для HTTPS,
+`deploy.sh` ставит Python-службу (`novafox-stats.service`) и Caddy для HTTPS,
 создаёт секретный ключ панели и печатает её адрес. Повторный запуск ничего не
 ломает — ключ и база сохраняются.
 
 Адрес панели секретный (ключ прямо в ссылке) — никому не давать. База лежит в
-`/var/lib/axiom-stats/stats.db`.
+`/var/lib/novafox-stats/stats.db`.
 
 ### Какие версии идут в счёт
 
-Переименованные копии Axiom (например, «Light Browser») оставили наш адрес
-статистики и шлют сюда отметки со своими номерами — 0.8.x, когда у Axiom была 0.6.3.
+Переименованные копии NovaFox (например, «Light Browser») оставили наш адрес
+статистики и шлют сюда отметки со своими номерами — 0.8.x, когда у NovaFox была 0.6.3.
 В базе отметки лежат как пришли, а на панели (плитки, графики, лента, таблицы)
-считаются только версии Axiom: выпуск `X.Y.Z`, если в репозитории есть тег
+считаются только версии NovaFox: выпуск `X.Y.Z`, если в репозитории есть тег
 `vX.Y.Z`, — с дня его выхода; беты `X.Y.Z-beta.N` от таких выпусков; версия беты,
 что лежит на сервере (`VERSION`), — так новый выпуск попадает в счёт сразу, ещё до
 того, как сервер узнает о нём у GitHub. Список выпусков сервер берёт из того же
@@ -40,7 +40,7 @@ cd /root/axiom-stats && sudo bash deploy.sh
 
 ```
 {"kind": "crash" | "renderer" | "user", "version": "0.5.4", "os": "windows",
- "text": "что случилось", "log": "конец журнала axiom.log"}
+ "text": "что случилось", "log": "конец журнала novafox.log"}
 ```
 
 `crash` — вылет (паника, жёсткое завершение, ошибка запуска), `renderer` — упал
@@ -65,9 +65,9 @@ curl -X POST https://ДОМЕН/d/<ключ>/r/<номер> --data-urlencode s=f
 ответили»; в списке отчётов видно «ждёт ответа», «исправлено» и «✓», когда браузер
 ответ забрал.
 
-На сообщения из Axiom, который ещё не давал ключа (до 0.6.1-beta.151), отвечают так
+На сообщения из NovaFox, который ещё не давал ключа (до 0.6.1-beta.151), отвечают так
 же. Отправителя узнаёт его собственный браузер: в отчёте был конец его журнала, а там
-строки запуска («=== Axiom 0.6.1-beta.148 · windows · 2026-11-26 18:39:13 UTC ===»),
+строки запуска («=== NovaFox 0.6.1-beta.148 · windows · 2026-11-26 18:39:13 UTC ===»),
 которые есть только у него; без журнала — строка о системе и час отправки. Браузер,
 в журнале которого есть запуски старых версий, просит `"old": true` и получает лишь
 соль и хэши (`old`, без текста), сверяет их со своим журналом и забирает своё (`"c"`):
@@ -86,9 +86,9 @@ curl -X POST https://ДОМЕН/d/<ключ>/r/<номер> --data-urlencode s=f
 
 Тип каждого файла сервер узнаёт по первым байтам (PNG, JPEG, GIF, WebP, AVIF,
 MP4/MOV, WebM/MKV, текст в UTF-8), незнакомые не сохраняет. Файлы лежат в
-`/var/lib/axiom-stats/files/<номер отчёта>/`; на странице отчёта картинки и видео
+`/var/lib/novafox-stats/files/<номер отчёта>/`; на странице отчёта картинки и видео
 показываются прямо в нём, текст — первыми 64 КБ, у каждого есть «скачать».
-Всем файлам отведено 2 ГБ (`AXIOM_STATS_FILES_MB` в `axiom-stats.service`):
+Всем файлам отведено 2 ГБ (`NOVAFOX_STATS_FILES_MB` в `novafox-stats.service`):
 больше — самые старые файлы удаляются, отчёты остаются. Если на диске свободно
 меньше 1 ГБ, отчёт сохраняется без файлов. С одного IP — не больше 10 отчётов с
 файлами и 300 МБ в час.
@@ -97,13 +97,13 @@ MP4/MOV, WebM/MKV, текст в UTF-8), незнакомые не сохран�
 запуске):
 
 ```
-ssh root@IP 'mkdir -p /root/axiom-stats'
-scp server/* root@IP:/root/axiom-stats/
-ssh root@IP 'cd /root/axiom-stats && bash deploy.sh'
+ssh root@IP 'mkdir -p /root/novafox-stats'
+scp server/* root@IP:/root/novafox-stats/
+ssh root@IP 'cd /root/novafox-stats && bash deploy.sh'
 ```
 
-или вручную: `stats.py` → `/opt/axiom-stats/stats.py`, Caddyfile с подставленным
-доменом → `/etc/caddy/Caddyfile`, затем `systemctl restart axiom-stats` и
+или вручную: `stats.py` → `/opt/novafox-stats/stats.py`, Caddyfile с подставленным
+доменом → `/etc/caddy/Caddyfile`, затем `systemctl restart novafox-stats` и
 `systemctl reload caddy`. Caddyfile менять обязательно: без него Caddy не пропустит
 отчёт длиннее 4 КБ, отчёт с файлами и длинный ответ человеку.
 
@@ -112,22 +112,22 @@ ssh root@IP 'cd /root/axiom-stats && bash deploy.sh'
 ## Проверка
 
 ```
-systemctl status axiom-stats caddy
+systemctl status novafox-stats caddy
 curl https://ДОМЕН/health        # -> ok
-journalctl -u axiom-stats -n 50
+journalctl -u novafox-stats -n 50
 ```
 
 Домен по умолчанию — `179-254-172-240.sslip.io` (sslip.io превращает IP сервера
 в имя, на которое Let's Encrypt выдаёт сертификат; отдельный домен не нужен).
-Сменить: `sudo AXIOM_STATS_DOMAIN=example.com bash deploy.sh` — но тогда тот же
+Сменить: `sudo NOVAFOX_STATS_DOMAIN=example.com bash deploy.sh` — но тогда тот же
 адрес нужно прописать в `STATS_URL` в `src/stats.rs` и выпустить новую версию
 браузера.
 
 ## Закрытая бета
 
-Бета-версии достаются только по заявке. Человек подаёт её из Axiom («Настройки →
+Бета-версии достаются только по заявке. Человек подаёт её из NovaFox («Настройки →
 Система → Бета-тест»): `POST /ba {"t": ключ, "contact", "about", "v", "os", "former"}`.
-Ключ — случайные 32 шестнадцатеричных знака этой копии Axiom; в базе только его
+Ключ — случайные 32 шестнадцатеричных знака этой копии NovaFox; в базе только его
 SHA-256. Пока заявка ждёт, браузер раз в 20 минут спрашивает `POST /bs {"t": ключ}`
 → `{"status": "pending" | "approved" | "rejected" | "revoked" | "none"}`.
 
@@ -136,19 +136,19 @@ SHA-256. Пока заявка ждёт, браузер раз в 20 минут 
 бета-тестер открытой беты из приглашения: его ник в Telegram — ссылкой, по ней его
 удобно добавить в группу бета-тестеров.
 
-Сборки лежат в `/var/lib/axiom-stats/beta/` (`AXIOM_STATS_BETA`): `VERSION`,
-`SHA256SUMS.txt`, `NOTES.txt`, `Axiom-windows-x64.exe`, `axiom-linux-x86_64.tar.gz`,
-`axiom-browser-bin-x86_64.pkg.tar.zst`. Браузер берёт их `GET /b/<файл>` с заголовком
+Сборки лежат в `/var/lib/novafox-stats/beta/` (`NOVAFOX_STATS_BETA`): `VERSION`,
+`SHA256SUMS.txt`, `NOTES.txt`, `NovaFox-windows-x64.exe`, `novafox-linux-x86_64.tar.gz`,
+`novafox-browser-bin-x86_64.pkg.tar.zst`. Браузер берёт их `GET /b/<файл>` с заголовком
 `Authorization: Bearer <ключ>`: без ключа — 401, ключ не одобрен — 403.
 
 Заливает их CI (`.github/workflows/beta.yml`): `PUT /bu/<файл>` с ключом загрузки
-`AXIOM_STATS_BETA_UPLOAD` из `/etc/axiom-stats.env`. Его создаёт и печатает
-`deploy.sh`; положите его в секрет репозитория `AXIOM_BETA_UPLOAD_KEY` (Settings →
+`NOVAFOX_STATS_BETA_UPLOAD` из `/etc/novafox-stats.env`. Его создаёт и печатает
+`deploy.sh`; положите его в секрет репозитория `NOVAFOX_BETA_UPLOAD_KEY` (Settings →
 Secrets and variables → Actions). Файл пишется рядом и встаёт на место целиком.
 
 ## Скачивания с GitHub
 
-Плитка «Скачали с GitHub за всё время» — сумма `download_count` файлов Axiom во всех
+Плитка «Скачали с GitHub за всё время» — сумма `download_count` файлов NovaFox во всех
 релизах репозитория (API GitHub, раз в час, без токена). Windows-exe качают и
 автообновления, поэтому это скачивания, а не люди. Репозиторий —
-`AXIOM_STATS_REPO` (пусто — не спрашивать GitHub). О людях серверу GitHub ничего не сообщает.
+`NOVAFOX_STATS_REPO` (пусто — не спрашивать GitHub). О людях серверу GitHub ничего не сообщает.

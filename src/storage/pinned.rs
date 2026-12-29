@@ -234,8 +234,8 @@ mod tests {
             Some("https://github.com")
         );
         assert_eq!(
-            normalize("github.com/mylifeitsbest/axiom").as_deref(),
-            Some("https://github.com/mylifeitsbest/axiom")
+            normalize("github.com/NovaFoxDev/NovaFox").as_deref(),
+            Some("https://github.com/NovaFoxDev/NovaFox")
         );
         assert_eq!(
             normalize("localhost:3000").as_deref(),
@@ -246,7 +246,7 @@ mod tests {
         assert_eq!(normalize(""), None);
         assert_eq!(normalize("javascript:alert(1)"), None);
         assert_eq!(normalize("file:///C:/Windows/win.ini"), None);
-        assert_eq!(normalize("axiom://settings"), None);
+        assert_eq!(normalize("novafox://settings"), None);
         assert_eq!(normalize("https://bank.ru@evil.example/"), None);
         assert_eq!(
             normalize(&format!("https://a.example/{}", "x".repeat(3000))),
@@ -355,7 +355,7 @@ mod tests {
 
     #[test]
     fn survives_restart_and_hand_edits() {
-        let dir = std::env::temp_dir().join(format!("axiom-pinned-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-pinned-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         assert!(std::fs::create_dir_all(&dir).is_ok());
         let paths = Paths { root: dir.clone() };

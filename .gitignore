@@ -1,5 +1,5 @@
 /target/
 /Cargo.lock
 *.rs.bak
-axiom.exe.old
+novafox.exe.old
 last-error.log

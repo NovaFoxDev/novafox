@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Установка сборщика статистики Axiom на чистую Ubuntu 24.04. Запускать от root:
+# Установка сборщика статистики NovaFox на чистую Ubuntu 24.04. Запускать от root:
 #   sudo bash deploy.sh
 # Идемпотентно: можно гонять повторно, ключ панели и база сохраняются.
 set -euo pipefail
@@ -11,25 +11,25 @@ fi
 
 SRC="$(cd "$(dirname "$0")" && pwd)"
 # Домен для HTTPS. sslip.io превращает IP в имя, на которое Let's Encrypt выдаёт
-# сертификат, — отдельный домен покупать не нужно. Поменять: AXIOM_STATS_DOMAIN=...
-DOMAIN="${AXIOM_STATS_DOMAIN:-179-254-172-240.sslip.io}"
+# сертификат, — отдельный домен покупать не нужно. Поменять: NOVAFOX_STATS_DOMAIN=...
+DOMAIN="${NOVAFOX_STATS_DOMAIN:-179-254-172-240.sslip.io}"
 
 echo "==> Python-служба"
-install -D -m 0644 "$SRC/stats.py" /opt/axiom-stats/stats.py
+install -D -m 0644 "$SRC/stats.py" /opt/novafox-stats/stats.py
 
 # Секретный ключ панели создаём один раз и больше не трогаем.
-if [ ! -f /etc/axiom-stats.env ]; then
+if [ ! -f /etc/novafox-stats.env ]; then
 	KEY="$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 32)"
 	# umask: файл с ключом ни на миг не бывает доступен на чтение другим.
-	(umask 077 && printf 'AXIOM_STATS_KEY=%s\n' "$KEY" >/etc/axiom-stats.env)
+	(umask 077 && printf 'NOVAFOX_STATS_KEY=%s\n' "$KEY" >/etc/novafox-stats.env)
 fi
 # Ключ, с которым CI заливает бета-сборки (PUT /bu/…). Тоже один раз: он же лежит
-# в секрете репозитория AXIOM_BETA_UPLOAD_KEY.
-if ! grep -q '^AXIOM_STATS_BETA_UPLOAD=' /etc/axiom-stats.env; then
+# в секрете репозитория NOVAFOX_BETA_UPLOAD_KEY.
+if ! grep -q '^NOVAFOX_STATS_BETA_UPLOAD=' /etc/novafox-stats.env; then
 	UPLOAD="$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40)"
-	printf 'AXIOM_STATS_BETA_UPLOAD=%s\n' "$UPLOAD" >>/etc/axiom-stats.env
+	printf 'NOVAFOX_STATS_BETA_UPLOAD=%s\n' "$UPLOAD" >>/etc/novafox-stats.env
 fi
-install -m 0644 "$SRC/axiom-stats.service" /etc/systemd/system/axiom-stats.service
+install -m 0644 "$SRC/novafox-stats.service" /etc/systemd/system/novafox-stats.service
 
 echo "==> Caddy (HTTPS)"
 if ! command -v caddy >/dev/null 2>&1 && [ ! -x /usr/local/bin/caddy ]; then
@@ -45,11 +45,11 @@ install -m 0644 "$SRC/caddy.service" /etc/systemd/system/caddy.service
 
 echo "==> Запуск"
 systemctl daemon-reload
-systemctl enable --now axiom-stats.service
+systemctl enable --now novafox-stats.service
 systemctl enable --now caddy.service
 # Повторный запуск: enable --now не перезапускает уже работающие службы,
 # и новый stats.py и Caddyfile иначе не применились бы.
-systemctl restart axiom-stats.service
+systemctl restart novafox-stats.service
 systemctl reload caddy.service || systemctl restart caddy.service
 
 # Если включён ufw — открыть порты 80/443 и 22.
@@ -59,16 +59,16 @@ if command -v ufw >/dev/null 2>&1 && ufw status | grep -q "Status: active"; then
 	ufw allow 443/tcp || true
 fi
 
-KEY="$(grep -oP '(?<=AXIOM_STATS_KEY=).*' /etc/axiom-stats.env)"
+KEY="$(grep -oP '(?<=NOVAFOX_STATS_KEY=).*' /etc/novafox-stats.env)"
 echo
 echo "Готово. Панель (открой в браузере, адрес секретный — никому не давай):"
 echo "  https://$DOMAIN/d/$KEY"
 echo
-UPLOAD="$(grep -oP '(?<=AXIOM_STATS_BETA_UPLOAD=).*' /etc/axiom-stats.env)"
+UPLOAD="$(grep -oP '(?<=NOVAFOX_STATS_BETA_UPLOAD=).*' /etc/novafox-stats.env)"
 echo "Заявки на бету: https://$DOMAIN/d/$KEY/beta"
 echo
 echo "Ключ загрузки бета-сборок — в секреты репозитория GitHub (Settings → Secrets → Actions):"
-echo "  AXIOM_BETA_UPLOAD_KEY = $UPLOAD"
+echo "  NOVAFOX_BETA_UPLOAD_KEY = $UPLOAD"
 echo
 echo "Браузер шлёт пинги на https://$DOMAIN/p"
 echo "Сертификат Let's Encrypt Caddy возьмёт за 10-30 секунд после старта."

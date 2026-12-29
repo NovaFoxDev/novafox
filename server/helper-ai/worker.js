@@ -1,4 +1,4 @@
-// Посредник ИИ-помощника Axiom (Cloudflare Worker).
+// Посредник ИИ-помощника NovaFox (Cloudflare Worker).
 //
 // Браузер присылает сюда вопрос человека и немного контекста: найденные по вопросу
 // настройки, а если модель попросила, — список вкладок окна (названия и сайты).
@@ -38,7 +38,7 @@ const CF_MODELS = [
 
 const ACTIONS = new Set(['open', 'tab', 'key', 'set', 'show', 'section', 'ai', 'find']);
 
-export const SYSTEM = `You are the assistant built into the Axiom web browser. You operate the browser for the user: open sites, manage tabs, run browser commands, change settings. You cannot see or read web page contents.
+export const SYSTEM = `You are the assistant built into the NovaFox web browser. You operate the browser for the user: open sites, manage tabs, run browser commands, change settings. You cannot see or read web page contents.
 
 Reply with exactly one JSON object and nothing else:
 {"say": string, "do": [action, ...], "need": null | "tabs" | {"settings": string}}
@@ -258,7 +258,7 @@ export async function ask(env, messages, fetchImpl = fetch) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (request.method === 'GET' && url.pathname === '/') return new Response('Axiom helper AI\n');
+    if (request.method === 'GET' && url.pathname === '/') return new Response('NovaFox helper AI\n');
     if (url.pathname !== '/v1/agent') return json({ error: 'not_found' }, 404);
     if (request.method !== 'POST') return json({ error: 'method' }, 405);
     if (env.LIMIT) {

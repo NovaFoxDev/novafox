@@ -14,7 +14,7 @@
 //! Linux (WebKitGTK, `linux.rs`): правила переводятся в формат блокировщиков Safari,
 //! WebKit один раз компилирует их в профиль и сам применяет к запросам и элементам.
 //!
-//! Списки — встроенный набор и свежие копии, которые Axiom скачивает раз в 4 дня
+//! Списки — встроенный набор и свежие копии, которые NovaFox скачивает раз в 4 дня
 //! (`lists.rs`; выключается в настройках, см. PRIVACY.md). Движок собирается в фоне:
 //! запуск его не ждёт, а пока его нет, запросы идут как шли.
 //!
@@ -718,7 +718,7 @@ mod tests {
     fn real() -> &'static adblock::Engine {
         static ENGINE: OnceLock<adblock::Engine> = OnceLock::new();
         ENGINE.get_or_init(|| {
-            let dir = std::env::temp_dir().join("axiom-adblock-no-such-dir");
+            let dir = std::env::temp_dir().join("novafox-adblock-no-such-dir");
             let texts = lists::load(&dir).into_iter().map(|l| l.text).collect();
             engine(texts)
         })

@@ -1,12 +1,12 @@
-# Maintainer: Axiom contributors <192708983+mylifeitsbest@users.noreply.github.com>
-# Имя `axiom-browser`, чтобы не путать с системой компьютерной алгебры Axiom.
-pkgname=axiom-browser
-_repo=axiom
+# Maintainer: NovaFoxDev <NovaFoxDev@users.noreply.github.com>
+# Имя `novafox-browser`, чтобы не путать с системой компьютерной алгебры NovaFox.
+pkgname=novafox-browser
+_repo=novafox
 pkgver=0.8.5
 pkgrel=1
 pkgdesc='Лёгкий браузер на Rust: минимум памяти, DuckDuckGo и панель Google AI Mode'
 arch=('x86_64')
-url='https://github.com/mylifeitsbest/axiom'
+url='https://github.com/NovaFoxDev/NovaFox'
 license=('MIT')
 # Видео: H.264/HEVC/AAC (mp4) декодирует gst-libav, VP8/VP9 — gst-plugins-good. Без них
 # WebKitGTK показывает вместо видео чёрный прямоугольник.
@@ -34,12 +34,12 @@ build() {
 
 package() {
   cd "$_repo-$pkgver"
-  install -Dm755 target/release/axiom "$pkgdir/usr/bin/axiom-browser"
-  install -Dm644 packaging/linux/axiom-browser.desktop "$pkgdir/usr/share/applications/axiom-browser.desktop"
-  install -Dm644 assets/logo.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/axiom-browser.svg"
+  install -Dm755 target/release/novafox "$pkgdir/usr/bin/novafox-browser"
+  install -Dm644 packaging/linux/novafox-browser.desktop "$pkgdir/usr/share/applications/novafox-browser.desktop"
+  install -Dm644 assets/logo.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/novafox-browser.svg"
   for size in 16 24 32 48 64 128 256 512; do
-    install -Dm644 "assets/linux/axiom-$size.png" \
-      "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/axiom-browser.png"
+    install -Dm644 "assets/linux/novafox-$size.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/novafox-browser.png"
   done
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"

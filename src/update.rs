@@ -1,4 +1,4 @@
-//! Обновления: Axiom сам узнаёт о новом релизе и предлагает обновиться.
+//! Обновления: NovaFox сам узнаёт о новом релизе и предлагает обновиться.
 //!
 //! Номер последней версии берём из перенаправления `releases/latest` →
 //! `releases/tag/vX.Y.Z`: это обычная страница GitHub, а не API, поэтому лимита
@@ -8,12 +8,12 @@
 //!
 //! Windows: новый exe скачивается рядом с текущим, сверяется с SHA256SUMS.txt
 //! релиза и встаёт на его место. Работающий exe можно переименовать, но нельзя
-//! удалить, поэтому старый файл уезжает в `axiom.exe.old`, а новый процесс
-//! (`--updated`) ждёт, пока старый закроется. `axiom.exe.old` остаётся, пока
+//! удалить, поэтому старый файл уезжает в `novafox.exe.old`, а новый процесс
+//! (`--updated`) ждёт, пока старый закроется. `novafox.exe.old` остаётся, пока
 //! новая версия не проработает 10 минут: если она не запускается, достаточно
-//! закрыть Axiom, удалить `axiom.exe` и переименовать `axiom.exe.old` в `axiom.exe`.
+//! закрыть NovaFox, удалить `novafox.exe` и переименовать `novafox.exe.old` в `novafox.exe`.
 //!
-//! Linux: Axiom стоит пакетом, обновлять его — дело apt или pacman.
+//! Linux: NovaFox стоит пакетом, обновлять его — дело apt или pacman.
 //! Показываем готовую команду.
 //!
 //! Бета-тест — закрытый, по заявке (см. [`beta`]): каждый коммит в main, прошедший
@@ -44,14 +44,14 @@ mod notes;
 mod winhttp;
 pub use notes::{Range as NotesRange, Section as NotesSection, Which as NotesWhich};
 
-const REPO: &str = "https://github.com/mylifeitsbest/axiom";
+const REPO: &str = "https://github.com/NovaFoxDev/NovaFox";
 #[cfg_attr(not(windows), allow(dead_code))]
-const ASSET: &str = "Axiom-windows-x64.exe";
+const ASSET: &str = "NovaFox-windows-x64.exe";
 #[cfg_attr(not(windows), allow(dead_code))]
 const SUMS: &str = "SHA256SUMS.txt";
 /// Аргумент запуска новой версии сразу после обновления.
 pub const UPDATED_FLAG: &str = "--updated";
-/// Как часто проверять, пока Axiom открыт.
+/// Как часто проверять, пока NovaFox открыт.
 const EVERY: Duration = Duration::from_secs(6 * 60 * 60);
 /// Бета-версии выходят с каждым коммитом — их проверяем чаще.
 const EVERY_BETA: Duration = Duration::from_secs(30 * 60);
@@ -62,7 +62,7 @@ const RETRY: Duration = Duration::from_secs(30 * 60);
 const BETA_TAG: &str = "beta";
 const VERSION_FILE: &str = "VERSION";
 /// Номер бета-версии задаёт CI (beta.yml); в обычной сборке его нет.
-const BETA_BUILD: Option<&str> = option_env!("AXIOM_BETA_BUILD");
+const BETA_BUILD: Option<&str> = option_env!("NOVAFOX_BETA_BUILD");
 
 /// Версия: выпуск `1.2.3` или бета-версия `1.2.3-beta.N` после него.
 /// Порядок полей задаёт сравнение: `1.2.3` < `1.2.3-beta.5` < `1.2.3-beta.9` < `1.2.4`.
@@ -140,11 +140,11 @@ pub fn current_string() -> &'static str {
 
 /// Команда для Linux, которая ставит последнюю бета-версию: ключ этой копии
 /// подставляет [`Updater::view`].
-const BETA_LINUX_COMMAND: &str = "curl -fsSL https://raw.githubusercontent.com/mylifeitsbest/axiom/main/install.sh | sh -s -- --beta";
+const BETA_LINUX_COMMAND: &str = "curl -fsSL https://raw.githubusercontent.com/NovaFoxDev/NovaFox/main/install.sh | sh -s -- --beta";
 /// Команда для Linux, которая возвращает бета-сборку на последний выпуск.
-const ROLLBACK_LINUX_COMMAND: &str = "curl -fsSL https://raw.githubusercontent.com/mylifeitsbest/axiom/main/install.sh | sh -s -- --stable";
+const ROLLBACK_LINUX_COMMAND: &str = "curl -fsSL https://raw.githubusercontent.com/NovaFoxDev/NovaFox/main/install.sh | sh -s -- --stable";
 
-/// Чем обновляется эта копия Axiom. Каждая система использует свои варианты.
+/// Чем обновляется эта копия NovaFox. Каждая система использует свои варианты.
 #[allow(dead_code)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "snake_case")]
@@ -153,7 +153,7 @@ pub enum How {
     InPlace,
     Apt,
     Pacman,
-    /// Пакет `axiom-browser-bin` из AUR (или собранный по его PKGBUILD через makepkg).
+    /// Пакет `novafox-browser-bin` из AUR (или собранный по его PKGBUILD через makepkg).
     Aur,
     /// Только вручную: страница релиза (архив на Linux, другие системы).
     Manual,
@@ -162,7 +162,7 @@ pub enum How {
 impl How {
     fn detect() -> Self {
         #[cfg(debug_assertions)]
-        if let Ok(how) = std::env::var("AXIOM_UPDATE_HOW") {
+        if let Ok(how) = std::env::var("NOVAFOX_UPDATE_HOW") {
             match how.as_str() {
                 "apt" => return Self::Apt,
                 "pacman" => return Self::Pacman,
@@ -180,7 +180,7 @@ impl How {
         how
     }
 
-    /// Бета-версии есть только для Windows и Arch (пакет `axiom-browser-bin`).
+    /// Бета-версии есть только для Windows и Arch (пакет `novafox-browser-bin`).
     fn has_beta(self) -> bool {
         matches!(self, Self::InPlace | Self::Pacman | Self::Aur)
     }
@@ -197,12 +197,12 @@ impl How {
                     None => BETA_LINUX_COMMAND.into(),
                 };
             }
-            Self::Apt => "sudo apt update && sudo apt install --only-upgrade axiom-browser",
+            Self::Apt => "sudo apt update && sudo apt install --only-upgrade novafox-browser",
             // В Arch обновляют всю систему сразу: частичное обновление (-Sy) её ломает.
             Self::Pacman => "sudo pacman -Syu",
             // Скрипт сам выберет yay/paru или makepkg и не обновляет всю систему.
             Self::Aur => {
-                "curl -fsSL https://raw.githubusercontent.com/mylifeitsbest/axiom/main/install.sh | sh"
+                "curl -fsSL https://raw.githubusercontent.com/NovaFoxDev/NovaFox/main/install.sh | sh"
             }
             Self::InPlace | Self::Manual => "",
         }
@@ -215,9 +215,9 @@ impl How {
 #[cfg(target_os = "linux")]
 fn linux_how() -> How {
     let exists = |p: &str| Path::new(p).exists();
-    if exists("/var/lib/dpkg/info/axiom-browser.list")
-        && (exists("/etc/apt/sources.list.d/axiom.list")
-            || exists("/etc/apt/sources.list.d/axiom.sources"))
+    if exists("/var/lib/dpkg/info/novafox-browser.list")
+        && (exists("/etc/apt/sources.list.d/novafox.list")
+            || exists("/etc/apt/sources.list.d/novafox.sources"))
     {
         return How::Apt;
     }
@@ -233,12 +233,12 @@ fn linux_how() -> How {
             })
         })
     };
-    if pacman_has("axiom-browser-bin") {
+    if pacman_has("novafox-browser-bin") {
         return How::Aur;
     }
-    let pacman_pkg = pacman_has("axiom-browser");
+    let pacman_pkg = pacman_has("novafox-browser");
     let pacman_repo = std::fs::read_to_string("/etc/pacman.conf")
-        .is_ok_and(|conf| conf.lines().any(|l| l.trim() == "[axiom]"));
+        .is_ok_and(|conf| conf.lines().any(|l| l.trim() == "[novafox]"));
     if pacman_pkg && pacman_repo {
         How::Pacman
     } else {
@@ -320,7 +320,7 @@ pub struct View {
     pub beta_build: bool,
     /// Бета-версии для этой системы есть: показываем переключатель.
     pub beta_available: bool,
-    /// Axiom только что обновился с этой версии: интерфейс предложит «Что нового».
+    /// NovaFox только что обновился с этой версии: интерфейс предложит «Что нового».
     pub updated_from: Option<String>,
     /// Заявка на бету этой копии.
     pub beta_access: beta::Status,
@@ -343,7 +343,7 @@ pub struct Updater {
     how: How,
     /// Следить и за бета-версиями (если они есть для этой системы).
     beta: bool,
-    /// С какой версии Axiom обновился перед этим запуском.
+    /// С какой версии NovaFox обновился перед этим запуском.
     updated_from: Option<Version>,
     /// Бета-сборка возвращается на выпуск.
     rollback: bool,
@@ -604,10 +604,10 @@ impl Updater {
 // ---------- сеть ----------
 
 /// Адрес репозитория. В debug-сборке его можно подменить локальным сервером
-/// (`AXIOM_UPDATE_URL=http://127.0.0.1:8765`), чтобы проверить обновление целиком.
+/// (`NOVAFOX_UPDATE_URL=http://127.0.0.1:8765`), чтобы проверить обновление целиком.
 fn base_url() -> String {
     #[cfg(debug_assertions)]
-    if let Ok(url) = std::env::var("AXIOM_UPDATE_URL")
+    if let Ok(url) = std::env::var("NOVAFOX_UPDATE_URL")
         && url.starts_with("http://127.0.0.1:")
     {
         return url.trim_end_matches('/').to_string();
@@ -649,7 +649,7 @@ pub(crate) fn curl() -> Command {
     // `-q` первым: не читать пользовательский .curlrc.
     cmd.args(["-q", "--silent", "--show-error", "--connect-timeout", "15"])
         .arg("--user-agent")
-        .arg(format!("Axiom/{}", Version::current()))
+        .arg(format!("NovaFox/{}", Version::current()))
         .stdin(Stdio::null());
     if base_url().starts_with("https://") {
         // Только HTTPS, в том числе после перенаправлений на хранилище файлов.
@@ -763,11 +763,11 @@ fn version_from_tag_url(url: &str) -> Option<Version> {
 fn download(version: Version, events: &EventLoopProxy<UserEvent>) -> Result<Downloaded> {
     use std::fs;
 
-    let exe = std::env::current_exe().context("не найден путь к axiom.exe")?;
+    let exe = std::env::current_exe().context("не найден путь к novafox.exe")?;
     let dir = exe
         .parent()
-        .ok_or_else(|| anyhow!("не найдена папка Axiom"))?;
-    let part = dir.join(format!("axiom-{version}.download"));
+        .ok_or_else(|| anyhow!("не найдена папка NovaFox"))?;
+    let part = dir.join(format!("novafox-{version}.download"));
     let base = format!("{}/releases/download/{}", base_url(), version.tag());
     // Бета — с сервера беты, по ключу этой копии.
     let token = if version.is_beta() {
@@ -810,7 +810,7 @@ fn download(version: Version, events: &EventLoopProxy<UserEvent>) -> Result<Down
     let expected =
         checksum_for(&sums, ASSET).ok_or_else(|| anyhow!("в {SUMS} нет строки для {ASSET}"))?;
 
-    // Сразу видно, можно ли писать в папку (например, Axiom лежит в Program Files).
+    // Сразу видно, можно ли писать в папку (например, NovaFox лежит в Program Files).
     fs::File::create(&part).with_context(|| {
         format!(
             "нет доступа к папке {} — скачайте новую версию вручную",
@@ -825,7 +825,7 @@ fn download(version: Version, events: &EventLoopProxy<UserEvent>) -> Result<Down
             let progress = events.clone();
             let worker = thread::spawn(move || beta::get(ASSET, &token, Some(&part), 900));
             while !worker.is_finished() {
-                let size = fs::metadata(dir.join(format!("axiom-{version}.download")))
+                let size = fs::metadata(dir.join(format!("novafox-{version}.download")))
                     .map(|m| m.len())
                     .unwrap_or(0);
                 let _ = progress.send_event(UserEvent::Update(UpdateEvent::Progress(size)));
@@ -925,7 +925,7 @@ fn download_curl(url: &str, part: &Path, events: &EventLoopProxy<UserEvent>) -> 
 
 #[cfg(not(windows))]
 fn download(_version: Version, _events: &EventLoopProxy<UserEvent>) -> Result<Downloaded> {
-    bail!("на этой системе Axiom обновляется пакетным менеджером")
+    bail!("на этой системе NovaFox обновляется пакетным менеджером")
 }
 
 /// Строка `sha256  имя` из вывода `sha256sum`.
@@ -1009,7 +1009,7 @@ pub(crate) fn rename_retry(from: &Path, to: &Path) -> std::io::Result<()> {
 fn install_and_launch(part: &Path, sha256: &str) -> Result<()> {
     use std::fs;
 
-    let exe = std::env::current_exe().context("не найден путь к axiom.exe")?;
+    let exe = std::env::current_exe().context("не найден путь к novafox.exe")?;
     let old = old_path(&exe);
     let _ = fs::remove_file(&old);
     rename_retry(&exe, &old).context("не удалось освободить место для новой версии")?;
@@ -1074,7 +1074,7 @@ fn open_locked(path: &Path) -> std::io::Result<std::fs::File> {
 
 #[cfg(not(windows))]
 fn install_and_launch(_part: &Path, _sha256: &str) -> Result<()> {
-    bail!("на этой системе Axiom обновляется пакетным менеджером")
+    bail!("на этой системе NovaFox обновляется пакетным менеджером")
 }
 
 /// Exe ещё запущен: Windows не даёт открыть его на запись (а переименовать даёт).
@@ -1084,7 +1084,7 @@ fn running(exe: &Path) -> bool {
 }
 
 /// Новая версия только что запущена старой: ждём, пока старая закроется.
-/// Её exe (`axiom.exe.old`) остаётся на месте до [`cleanup`]: если новая версия
+/// Её exe (`novafox.exe.old`) остаётся на месте до [`cleanup`]: если новая версия
 /// не заработает, к старой можно вернуться. Вызывается до захвата единственного экземпляра.
 #[cfg(windows)]
 pub fn finish() {
@@ -1104,7 +1104,7 @@ pub fn finish() {}
 /// WebView2 прежнего процесса — закрытого, обновлённого или вылетевшего — уходит
 /// чуть позже него самого. Если создать окружение раньше, новые webview прицепятся
 /// к уходящему процессу браузера, а то и не создадутся вовсе («Требуемый ресурс
-/// занят»). Вызывается главным экземпляром, когда профиль уже его: живого Axiom
+/// занят»). Вызывается главным экземпляром, когда профиль уже его: живого NovaFox
 /// с этими папками нет, и в обычный запуск ждать нечего.
 #[cfg(windows)]
 pub fn wait_webview(paths: &crate::storage::Paths) {
@@ -1121,7 +1121,7 @@ pub fn wait_webview(paths: &crate::storage::Paths) {
         }
         !busy()
     };
-    // Движок закрытого Axiom обычно уходит за секунду-две.
+    // Движок закрытого NovaFox обычно уходит за секунду-две.
     if free_within(Duration::from_secs(5)) {
         return;
     }
@@ -1152,7 +1152,7 @@ fn webview_locks(root: &Path) -> Vec<PathBuf> {
 }
 
 /// Сколько новая версия должна проработать, прежде чем удалить прежний exe:
-/// если она не запускается или сразу падает, `axiom.exe.old` можно вернуть на место.
+/// если она не запускается или сразу падает, `novafox.exe.old` можно вернуть на место.
 #[cfg_attr(not(windows), allow(dead_code))]
 const KEEP_OLD: Duration = Duration::from_secs(10 * 60);
 
@@ -1178,7 +1178,7 @@ pub fn cleanup() {
             for entry in entries.flatten() {
                 let name = entry.file_name();
                 let name = name.to_string_lossy();
-                if name.starts_with("axiom-") && name.ends_with(".download") {
+                if name.starts_with("novafox-") && name.ends_with(".download") {
                     let _ = std::fs::remove_file(entry.path());
                 }
             }
@@ -1332,10 +1332,10 @@ mod tests {
 
     #[test]
     fn reads_tag_from_redirect() {
-        let url = "https://github.com/mylifeitsbest/axiom/releases/tag/v0.3.1";
+        let url = "https://github.com/NovaFoxDev/NovaFox/releases/tag/v0.3.1";
         assert_eq!(version_from_tag_url(url), Some(v(0, 3, 1)));
         assert_eq!(
-            version_from_tag_url("https://github.com/mylifeitsbest/axiom/releases"),
+            version_from_tag_url("https://github.com/NovaFoxDev/NovaFox/releases"),
             None
         );
         assert_eq!(version_from_tag_url(""), None);
@@ -1345,20 +1345,20 @@ mod tests {
     fn finds_checksum() {
         let hash = "a".repeat(64);
         let sums = format!(
-            "{}  axiom_amd64.deb\n{hash}  Axiom-windows-x64.exe\n{}  Axiom-windows-x64.zip\n",
+            "{}  novafox_amd64.deb\n{hash}  NovaFox-windows-x64.exe\n{}  NovaFox-windows-x64.zip\n",
             "b".repeat(64),
             "c".repeat(64)
         );
         assert_eq!(checksum_for(&sums, ASSET), Some(hash.clone()));
         assert_eq!(checksum_for(&format!("{hash} *{ASSET}"), ASSET), Some(hash));
-        assert_eq!(checksum_for("zzz  Axiom-windows-x64.exe", ASSET), None);
+        assert_eq!(checksum_for("zzz  NovaFox-windows-x64.exe", ASSET), None);
         assert_eq!(checksum_for("", ASSET), None);
     }
 
     #[test]
     fn old_file_sits_next_to_exe() {
-        let exe = Path::new(r"C:\Programs\Axiom\axiom.exe");
-        assert_eq!(old_path(exe), Path::new(r"C:\Programs\Axiom\axiom.exe.old"));
+        let exe = Path::new(r"C:\Programs\NovaFox\novafox.exe");
+        assert_eq!(old_path(exe), Path::new(r"C:\Programs\NovaFox\novafox.exe.old"));
     }
 
     #[cfg(windows)]
@@ -1367,9 +1367,9 @@ mod tests {
         use sha2::{Digest, Sha256};
         use std::fs;
 
-        let dir = std::env::temp_dir().join(format!("axiom-update-lock-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-update-lock-{}", std::process::id()));
         let _ = fs::create_dir_all(&dir);
-        let exe = dir.join("axiom.exe");
+        let exe = dir.join("novafox.exe");
         let body = b"MZ not really a program".to_vec();
         let _ = fs::write(&exe, &body);
         let sum: String = Sha256::digest(&body)
@@ -1398,7 +1398,7 @@ mod tests {
     fn running_exe_is_detected() {
         let me = std::env::current_exe().unwrap_or_default();
         assert!(running(&me));
-        let file = std::env::temp_dir().join(format!("axiom-not-running-{}", std::process::id()));
+        let file = std::env::temp_dir().join(format!("novafox-not-running-{}", std::process::id()));
         let _ = std::fs::write(&file, b"MZ");
         let idle = running(&file);
         let _ = std::fs::remove_file(&file);

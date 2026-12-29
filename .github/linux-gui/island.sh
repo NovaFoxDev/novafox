@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Островок на Linux без экрана: вкладка с видео уходит в фон, видео выезжает из чёлки
-# (`AXIOM_UI_HASH=peek` — без мыши, `AXIOM_PEEK_HOLD` — не уезжает), снимки экрана.
+# (`NOVAFOX_UI_HASH=peek` — без мыши, `NOVAFOX_PEEK_HOLD` — не уезжает), снимки экрана.
 # island.sh x11|wayland <папка для снимков>
 set -u
 DISPLAY_KIND=$1
 OUT=$2
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-BIN=$ROOT/target/debug/axiom
+BIN=$ROOT/target/debug/novafox
 WWW=$ROOT/.github/linux-gui/www
 mkdir -p "$OUT"
 
@@ -48,13 +48,13 @@ run() { # run <имя> <адрес видео> <раскладка>
   local name=$1 url=$2 layout=$3
   local dir=$OUT/$name
   mkdir -p "$dir"
-  export AXIOM_PROFILE
-  AXIOM_PROFILE=$(mktemp -d)
-  cat >"$AXIOM_PROFILE/settings.json" <<EOF
+  export NOVAFOX_PROFILE
+  NOVAFOX_PROFILE=$(mktemp -d)
+  cat >"$NOVAFOX_PROFILE/settings.json" <<EOF
 {"onboarded":true,"check_updates":false,"usage_stats":false,"crash_reports":false,"appearance":{"layout":"$layout"}}
 EOF
-  export AXIOM_UI_HASH=peek AXIOM_PEEK_HOLD=1 AXIOM_PEEK_LOG=$dir/peek.log
-  "$BIN" "$url" >"$dir/axiom.log" 2>&1 &
+  export NOVAFOX_UI_HASH=peek NOVAFOX_PEEK_HOLD=1 NOVAFOX_PEEK_LOG=$dir/peek.log
+  "$BIN" "$url" >"$dir/novafox.log" 2>&1 &
   local pid=$!
   sleep 20
   shot "$name/1-video"

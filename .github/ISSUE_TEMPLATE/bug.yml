@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Спасибо, что пишете! Нашли уязвимость — не пишите сюда, это открытая страница: как сообщить, сказано в [SECURITY.md](https://github.com/mylifeitsbest/axiom/blob/main/SECURITY.md#нашли-уязвимость).
+        Спасибо, что пишете! Нашли уязвимость — не пишите сюда, это открытая страница: как сообщить, сказано в [SECURITY.md](https://github.com/NovaFoxDev/NovaFox/blob/main/SECURITY.md#нашли-уязвимость).
   - type: textarea
     id: what
     attributes:
@@ -25,7 +25,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Версия Axiom
+      label: Версия NovaFox
       description: Внизу «Настройки → Система», например 0.6.3 или 0.6.3-beta.412
     validations:
       required: true

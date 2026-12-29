@@ -66577,7 +66577,7 @@ $third-party,xmlhttprequest,domain=mega4upload.net
 ||musicstreetjournal.com/banner/
 ||myabandonware.com/media/img/gog/
 ||myanimelist.net/c/i/images/event/
-||mybrowseraddon.com/ads/core.js
+||novafoxaddon.com/ads/core.js
 ||myeongbeauty.com/ads/
 ||myflixer.is/ajax/banner^
 ||myflixer.is/ajax/banners^
@@ -71415,8 +71415,8 @@ theblock.co##.fullWidthDisplay
 webdunia.com##.full_ads_block
 greatandhra.com##.full_width_home.border-topbottom
 zoonek.com##.fullwidth-ads
-whatismybrowser.com##.fun-info-footer
-whatismybrowser.com##.fun-inner
+whatisnovafox.com##.fun-info-footer
+whatisnovafox.com##.fun-inner
 artscanvas.org##.funders
 ferrarichat.com##.funzone
 snowbrains.com##.fuse-slot-dynamic

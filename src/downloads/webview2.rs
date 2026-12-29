@@ -40,7 +40,7 @@
 //! Назначаем ему, как Chrome, временное имя `имя.crdownload` ([`in_progress`]):
 //! WebView2 сам временного файла не заводит и пишет сразу под настоящим именем,
 //! и недокачанный файл лежал в «Загрузках» как готовый — с иконкой, его можно было
-//! запустить, а Axiom тем временем честно писал «скачивается». Настоящее имя файл
+//! запустить, а NovaFox тем временем честно писал «скачивается». Настоящее имя файл
 //! получает, когда скачан целиком (`settle`).
 
 use std::{
@@ -984,7 +984,7 @@ mod tests {
 
     #[test]
     fn released_file_is_seen() -> std::io::Result<()> {
-        let dir = std::env::temp_dir().join(format!("axiom-dl-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-dl-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir)?;
         let path = dir.join("file.bin");
         let mut writer = std::fs::File::create(&path)?;
@@ -1012,7 +1012,7 @@ mod tests {
 
     #[test]
     fn finished_file_gets_its_name() -> std::io::Result<()> {
-        let dir = std::env::temp_dir().join(format!("axiom-dl-finish-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-dl-finish-{}", std::process::id()));
         std::fs::create_dir_all(&dir)?;
         let target = dir.join("setup.exe");
         let partial = in_progress(&target);

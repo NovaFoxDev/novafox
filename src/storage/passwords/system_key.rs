@@ -55,7 +55,7 @@ impl PasswordStore {
             self.create(&secret)
         } else {
             self.unlock(&secret).map_err(|_| anyhow::anyhow!(
-                "Не удалось открыть пароли. Проверьте системное хранилище ключей и доступ к профилю Axiom"
+                "Не удалось открыть пароли. Проверьте системное хранилище ключей и доступ к профилю NovaFox"
             ))
         }
     }
@@ -177,13 +177,13 @@ mod platform {
         }
         let mut cmd = Command::new("/usr/bin/secret-tool");
         if secret.is_some() {
-            cmd.args(["store", "--label=Axiom Browser"])
+            cmd.args(["store", "--label=NovaFox Browser"])
                 .stdin(Stdio::piped());
         } else {
             cmd.arg("lookup").stdin(Stdio::null());
         }
         let mut child = cmd
-            .args(["application", "axiom-browser", "vault", id])
+            .args(["application", "novafox-browser", "vault", id])
             .stderr(Stdio::null())
             .stdout(Stdio::piped())
             .spawn()

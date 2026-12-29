@@ -17,7 +17,7 @@ unsound = "all"
 yanked = "deny"
 ignore = [
     # glib 0.18: unsound итератор VariantStrIter. Приходит с gtk 0.18, на котором
-    # стоят tao и wry, и уйдёт с их переходом на gtk-rs 0.20+. Сам Axiom
+    # стоят tao и wry, и уйдёт с их переходом на gtk-rs 0.20+. Сам NovaFox
     # VariantStrIter не вызывает. Только Linux.
     { id = "RUSTSEC-2024-0429", reason = "glib 0.18 держат tao/wry; VariantStrIter не используется" },
 ]
@@ -26,7 +26,7 @@ ignore = [
 # Разные версии одного крейта — обычное дело для tao/wry/windows; это не запрет.
 multiple-versions = "allow"
 wildcards = "deny"
-# Локальный пакет без версии (path) — только сам axiom.
+# Локальный пакет без версии (path) — только сам novafox.
 allow-wildcard-paths = true
 
 [sources]

@@ -1,4 +1,4 @@
-// Axiom: chrome.history на страницах расширения — история самого браузера, а не движка
+// NovaFox: chrome.history на страницах расширения — история самого браузера, а не движка
 // (см. history.rs). Только расширению, которое объявило разрешение history; браузер
 // всё равно проверяет это сам и отвечает только его страницам.
 (() => {
@@ -20,7 +20,7 @@
   let seq = 0;
   webview.addEventListener('message', (event) => {
     const message = event.data;
-    if (!message || typeof message !== 'object' || message.axiomHistory !== 1) return;
+    if (!message || typeof message !== 'object' || message.novafoxHistory !== 1) return;
     if (typeof message.event === 'string') {
       for (const listener of [...(listeners[message.event] || [])]) {
         try {
@@ -95,7 +95,7 @@
     const result = new Promise((resolve, reject) => {
       seq += 1;
       pending.set(seq, { resolve, reject });
-      post(JSON.stringify({ axiomHistory: 1, id: seq, method: name, args: request }));
+      post(JSON.stringify({ novafoxHistory: 1, id: seq, method: name, args: request }));
     });
     if (!callback) return result;
     result.then(
@@ -133,7 +133,7 @@
     try {
       Object.defineProperty(target, name, { value, configurable: true, enumerable: true, writable: true });
     } catch (error) {
-      console.error('Axiom: chrome.history недоступен', error);
+      console.error('NovaFox: chrome.history недоступен', error);
     }
   };
   // У движка свой chrome.history — по его собственной истории. Тот же объект страница

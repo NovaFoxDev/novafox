@@ -28,7 +28,7 @@ function createUpdate(ax) {
   const mb = (n) => `${(n / 1048576).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} МБ`;
   const busy = () => U && (U.phase === 'downloading' || U.phase === 'restarting');
   const isOpen = () => panel.classList.contains('on');
-  // Axiom только что обновился, а «Что нового» ещё не открывали.
+  // NovaFox только что обновился, а «Что нового» ещё не открывали.
   const fresh = () => !!U?.updated_from && !freshSeen;
   // Кнопка в панели сейчас про обновление, а не про «Что нового».
   const offersUpdate = () => !!U?.latest && (later !== U.latest || busy() || (isOpen() && view === 'main'));
@@ -46,8 +46,8 @@ function createUpdate(ax) {
     const ic = update ? 'up' : 'sparkles';
     if (ic !== btnIcon) { btnIcon = ic; btn.querySelector('[data-i]').innerHTML = icon(ic); }
     label.textContent = busy() ? 'Обновляю…' : update ? 'Обновить' : 'Что нового';
-    btn.title = update ? `Доступна Axiom ${v}, у вас ${U.current}`
-      : U?.updated_from ? `Axiom обновлён: ${U.updated_from} → ${U.current}` : '';
+    btn.title = update ? `Доступна NovaFox ${v}, у вас ${U.current}`
+      : U?.updated_from ? `NovaFox обновлён: ${U.updated_from} → ${U.current}` : '';
     if (appear && ax.speed()) {
       btn.classList.remove('in');
       void btn.offsetWidth;
@@ -62,7 +62,7 @@ function createUpdate(ax) {
   function message() {
     switch (U.phase) {
       case 'downloading': return U.received ? `Скачиваю новую версию… ${mb(U.received)}` : 'Скачиваю новую версию…';
-      case 'restarting': return 'Перезапускаю Axiom…';
+      case 'restarting': return 'Перезапускаю NovaFox…';
       default: return '';
     }
   }
@@ -72,7 +72,7 @@ function createUpdate(ax) {
 
   function body() {
     const head = `<div class="upp-head"><span class="upp-logo">${logoSvg(36, 'upd')}</span>
-      <span class="upp-t"><b>${beta() ? 'Бета-версия' : 'Axiom'} ${ax.esc(U.latest)}</b><small>Сейчас установлена ${ax.esc(U.current)}</small></span>
+      <span class="upp-t"><b>${beta() ? 'Бета-версия' : 'NovaFox'} ${ax.esc(U.latest)}</b><small>Сейчас установлена ${ax.esc(U.current)}</small></span>
       <button class="lnk" data-u="notes" title="Что изменилось в новой версии">Что нового${icon('arrowR')}</button></div>`;
     let text = '';
     let extra = '';
@@ -85,18 +85,18 @@ function createUpdate(ax) {
         text = `<span class="upp-err">Не получилось: ${ax.esc(U.error)}</span>`;
         acts = button('manual', 'Скачать вручную') + button('install', 'Повторить', true);
       } else {
-        text = 'Axiom скачает новую версию, сверит контрольную сумму и перезапустится. Вкладки откроются снова.';
+        text = 'NovaFox скачает новую версию, сверит контрольную сумму и перезапустится. Вкладки откроются снова.';
         if (U.busy) extra = `<p class="upp-warn">${icon('download')}<span>Идут загрузки — перезапуск их прервёт.</span></p>`;
         acts = button('later', 'Позже') + button('install', `${icon('up')}Обновить и перезапустить`, true);
       }
     } else if (U.how === 'apt' || U.how === 'pacman' || U.how === 'aur') {
       text = U.how === 'apt'
-        ? 'Axiom стоит из репозитория apt и обновится вместе с системой. Чтобы обновить сейчас, выполните в терминале:'
+        ? 'NovaFox стоит из репозитория apt и обновится вместе с системой. Чтобы обновить сейчас, выполните в терминале:'
         : beta()
-          ? 'Это бета-версия: её ставит установщик Axiom, вся система при этом не обновляется. Выполните в терминале:'
+          ? 'Это бета-версия: её ставит установщик NovaFox, вся система при этом не обновляется. Выполните в терминале:'
           : U.how === 'aur'
-          ? 'Axiom стоит из AUR (axiom-browser-bin). Чтобы обновить только его, без обновления всей системы, выполните в терминале:'
-          : 'Axiom обновится вместе с системой. Чтобы обновить сейчас, выполните в терминале:';
+          ? 'NovaFox стоит из AUR (novafox-browser-bin). Чтобы обновить только его, без обновления всей системы, выполните в терминале:'
+          : 'NovaFox обновится вместе с системой. Чтобы обновить сейчас, выполните в терминале:';
       // Переносы только между словами: `--only-upgrade` не разорвётся на дефисе.
       const words = U.command.split(' ').map((w) => `<span>${ax.esc(w)}</span>`).join(' ');
       extra = `<div class="upp-cmd"><code>${words}</code><button class="ib sm" data-u="copy" title="Скопировать">${icon('copy')}</button></div>`;
@@ -178,8 +178,8 @@ function createUpdate(ax) {
     const n = notes.get(notesKey());
     const next = which === 'next' && !!U.latest;
     const from = next ? U.current : n?.from || U.updated_from || '';
-    const sub = next ? `${beta() ? 'Бета-версия' : 'Axiom'} ${ax.esc(U.latest)} · у вас ${ax.esc(U.current)}`
-      : from ? `Axiom ${ax.esc(U.current)} · было ${ax.esc(from)}` : `Установлена Axiom ${ax.esc(U.current)}`;
+    const sub = next ? `${beta() ? 'Бета-версия' : 'NovaFox'} ${ax.esc(U.latest)} · у вас ${ax.esc(U.current)}`
+      : from ? `NovaFox ${ax.esc(U.current)} · было ${ax.esc(from)}` : `Установлена NovaFox ${ax.esc(U.current)}`;
     const head = `<div class="upp-head"><span class="upp-logo">${logoSvg(36, 'upd')}</span>
       <span class="upp-t"><b>Что нового</b><small>${sub}</small></span></div>`;
     let list;
@@ -201,7 +201,7 @@ function createUpdate(ax) {
       acts = button('done', 'Понятно', true);
     }
     // После обновления — тихая строчка со ссылкой на донаты (DONATE_URL — в settings.js).
-    const thanks = next ? '' : `<p class="upn-don">Axiom бесплатный. Нравится — <button class="lnk" data-u="donate">${icon('heart')}поддержите автора</button></p>`;
+    const thanks = next ? '' : `<p class="upn-don">NovaFox бесплатный. Нравится — <button class="lnk" data-u="donate">${icon('heart')}поддержите автора</button></p>`;
     return `${head}${list}${thanks}<div class="upp-acts">${github}${acts}</div>`;
   }
 
@@ -306,11 +306,11 @@ function createUpdate(ax) {
       && m.latest !== announced && m.latest !== later
       && !/-beta\.\d+$/.test(m.current);
     if (m.manual) {
-      if (m.latest) ax.toast(`Доступна Axiom ${m.latest}`);
+      if (m.latest) ax.toast(`Доступна NovaFox ${m.latest}`);
       else if (m.checked === 'failed') ax.toast(`Не удалось проверить: ${m.check_error}`);
       else ax.toast(`У вас последняя версия — ${m.current}`);
     } else if (m.latest && m.latest !== announced && later !== m.latest) {
-      ax.toast(`Вышла Axiom ${m.latest}`);
+      ax.toast(`Вышла NovaFox ${m.latest}`);
     }
     if (m.latest) announced = m.latest;
     renderBtn();

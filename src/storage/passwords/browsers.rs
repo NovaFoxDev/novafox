@@ -1,5 +1,5 @@
 //! Пароли прямо из профиля браузера на Chromium (Chrome, Edge, Brave, Opera, Vivaldi,
-//! Chromium) и из прежних версий Axiom, которые сохраняли пароли средствами WebView2.
+//! Chromium) и из прежних версий NovaFox, которые сохраняли пароли средствами WebView2.
 //!
 //! Chromium шифрует каждый пароль AES-256-GCM ключом из файла `Local State`, а сам
 //! ключ — DPAPI учётной записи Windows (пароли `v10`): его открывает любая программа
@@ -26,16 +26,16 @@ use crate::storage::import::{self, Browser};
 /// Откуда переносить пароли.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Source {
-    /// Пароли, которые прежние версии Axiom сохраняли в профиле WebView2.
-    Axiom,
+    /// Пароли, которые прежние версии NovaFox сохраняли в профиле WebView2.
+    NovaFox,
     Browser(Browser),
 }
 
 impl Source {
-    /// `axiom` или номер браузера, как его знает интерфейс (`chrome`, `opera_gx`…).
+    /// `novafox` или номер браузера, как его знает интерфейс (`chrome`, `opera_gx`…).
     pub fn parse(id: &str) -> Option<Self> {
-        if id == "axiom" {
-            return Some(Self::Axiom);
+        if id == "novafox" {
+            return Some(Self::NovaFox);
         }
         serde_json::from_value(serde_json::Value::String(id.to_owned()))
             .ok()
@@ -50,7 +50,7 @@ pub struct SourceInfo {
     pub name: &'static str,
     /// Для фраз «из …».
     pub from: &'static str,
-    /// Сколько паролей Axiom прочитает сам; 0 — только файлом из браузера.
+    /// Сколько паролей NovaFox прочитает сам; 0 — только файлом из браузера.
     pub direct: usize,
     /// Сколько паролей браузер защитил своим ключом: их переносят файлом.
     pub locked: usize,
@@ -79,18 +79,18 @@ struct Counted {
     fresh: usize,
 }
 
-/// Браузеры этого компьютера и прежний Axiom, если он сохранял пароли. `saved` —
+/// Браузеры этого компьютера и прежний NovaFox, если он сохранял пароли. `saved` —
 /// сайты и логины, которые уже есть в хранилище. Пароли здесь не расшифровываются —
 /// только считаются.
 pub fn sources(profile_root: &Path, saved: &HashSet<(String, String)>) -> Vec<SourceInfo> {
     let mut list = Vec::new();
-    if let Some(counted) = count(&axiom_root(profile_root), true, saved)
+    if let Some(counted) = count(&novafox_root(profile_root), true, saved)
         && counted.direct + counted.locked > 0
     {
         list.push(SourceInfo {
-            id: "axiom".into(),
-            name: "Axiom",
-            from: "прежних версий Axiom",
+            id: "novafox".into(),
+            name: "NovaFox",
+            from: "прежних версий NovaFox",
             direct: counted.direct,
             locked: counted.locked,
             fresh: counted.fresh,
@@ -118,11 +118,11 @@ pub fn sources(profile_root: &Path, saved: &HashSet<(String, String)>) -> Vec<So
 /// Пароли источника, расшифрованные там, где это позволяет браузер.
 pub(super) fn read(source: Source, profile_root: &Path) -> Result<Read> {
     let (root, own) = match source {
-        Source::Axiom => (axiom_root(profile_root), true),
+        Source::NovaFox => (novafox_root(profile_root), true),
         Source::Browser(browser) => (
             import::chromium_root(browser).ok_or_else(|| {
                 anyhow!(
-                    "Пароли {} Axiom сам не читает — перенесите их файлом CSV",
+                    "Пароли {} NovaFox сам не читает — перенесите их файлом CSV",
                     browser.from()
                 )
             })?,
@@ -132,13 +132,13 @@ pub(super) fn read(source: Source, profile_root: &Path) -> Result<Read> {
     read_root(&root, own)
 }
 
-/// Профиль WebView2 вкладок прежних версий Axiom.
-fn axiom_root(profile_root: &Path) -> PathBuf {
+/// Профиль WebView2 вкладок прежних версий NovaFox.
+fn novafox_root(profile_root: &Path) -> PathBuf {
     profile_root.join("webview").join("EBWebView")
 }
 
 /// Папки профилей с базами паролей. У старой Opera профиль — сама папка данных.
-/// `own` — профиль WebView2 Axiom: только профиль вкладок `Default`.
+/// `own` — профиль WebView2 NovaFox: только профиль вкладок `Default`.
 fn profiles(root: &Path, own: bool) -> Vec<PathBuf> {
     let has_logins = |dir: &Path| LOGIN_FILES.iter().any(|file| dir.join(file).is_file());
     if own {
@@ -465,7 +465,7 @@ mod tests {
 
     #[test]
     fn sources_are_parsed_by_interface_ids() {
-        assert_eq!(Source::parse("axiom"), Some(Source::Axiom));
+        assert_eq!(Source::parse("novafox"), Some(Source::NovaFox));
         assert_eq!(
             Source::parse("opera_gx"),
             Some(Source::Browser(Browser::OperaGx))
@@ -586,7 +586,7 @@ mod tests {
         );
         // v20 и испорченный v10 — только у браузера.
         assert_eq!(read.locked, 2);
-        // Профиль Axiom — только `Default`.
+        // Профиль NovaFox — только `Default`.
         assert_eq!(count(root.path(), true, &none), None);
     }
 }

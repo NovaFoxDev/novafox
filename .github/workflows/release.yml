@@ -45,9 +45,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force unsigned | Out-Null
-          Copy-Item target/release/axiom.exe unsigned/Axiom-windows-x64.exe
+          Copy-Item target/release/novafox.exe unsigned/NovaFox-windows-x64.exe
           # SignPath сверяет версию в exe с этой (packaging/signpath/artifact-configuration.xml).
-          $v = (Get-Item unsigned/Axiom-windows-x64.exe).VersionInfo.ProductVersion
+          $v = (Get-Item unsigned/NovaFox-windows-x64.exe).VersionInfo.ProductVersion
           Write-Host "Версия в exe: $v"
           "version=$v" >> $env:GITHUB_OUTPUT
       - name: Выгрузка для SignPath
@@ -56,7 +56,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows-unsigned
-          path: unsigned/Axiom-windows-x64.exe
+          path: unsigned/NovaFox-windows-x64.exe
           retention-days: 1
       - name: Подпись SignPath
         if: env.SIGNPATH == 'true'
@@ -64,7 +64,7 @@ jobs:
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
-          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'axiom' }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'novafox' }}
           signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG || 'release-signing' }}
           github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
           parameters: |
@@ -78,18 +78,18 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force dist, zip | Out-Null
           if ($env:SIGNPATH -eq 'true') {
-            $sig = Get-AuthenticodeSignature signed/Axiom-windows-x64.exe
+            $sig = Get-AuthenticodeSignature signed/NovaFox-windows-x64.exe
             Write-Host "Подпись: $($sig.Status), $($sig.SignerCertificate.Subject)"
             if ($sig.Status -ne 'Valid') { throw "подпись недействительна: $($sig.StatusMessage)" }
             if ($sig.SignerCertificate.Subject -notmatch 'SignPath Foundation') { throw "подписал не SignPath Foundation" }
             if (-not $sig.TimeStamperCertificate) { throw "у подписи нет отметки времени" }
-            Copy-Item signed/Axiom-windows-x64.exe dist/Axiom-windows-x64.exe
+            Copy-Item signed/NovaFox-windows-x64.exe dist/NovaFox-windows-x64.exe
           } else {
             Write-Host "::notice::SignPath не настроен — exe без подписи"
-            Copy-Item target/release/axiom.exe dist/Axiom-windows-x64.exe
+            Copy-Item target/release/novafox.exe dist/NovaFox-windows-x64.exe
           }
-          Copy-Item dist/Axiom-windows-x64.exe zip/axiom.exe
-          Compress-Archive -Path zip/axiom.exe, README.md, LICENSE, PRIVACY.md -DestinationPath dist/Axiom-windows-x64.zip
+          Copy-Item dist/NovaFox-windows-x64.exe zip/novafox.exe
+          Compress-Archive -Path zip/novafox.exe, README.md, LICENSE, PRIVACY.md -DestinationPath dist/NovaFox-windows-x64.zip
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows
@@ -114,15 +114,15 @@ jobs:
       - name: Пакет .deb и архив
         run: |
           cargo deb --no-build
-          mkdir -p dist stage/axiom
-          cp target/debian/axiom-browser_*_amd64.deb dist/axiom_amd64.deb
-          install -Dm755 target/release/axiom stage/axiom/axiom-browser
-          install -Dm644 packaging/linux/axiom-browser.desktop stage/axiom/axiom-browser.desktop
-          install -Dm644 assets/logo.svg stage/axiom/icons/axiom-browser.svg
-          cp assets/linux/*.png stage/axiom/icons/
-          cp README.md LICENSE stage/axiom/
-          tar -C stage -czf dist/axiom-linux-x86_64.tar.gz axiom
-          dpkg-deb --info dist/axiom_amd64.deb
+          mkdir -p dist stage/novafox
+          cp target/debian/novafox-browser_*_amd64.deb dist/novafox_amd64.deb
+          install -Dm755 target/release/novafox stage/novafox/novafox-browser
+          install -Dm644 packaging/linux/novafox-browser.desktop stage/novafox/novafox-browser.desktop
+          install -Dm644 assets/logo.svg stage/novafox/icons/novafox-browser.svg
+          cp assets/linux/*.png stage/novafox/icons/
+          cp README.md LICENSE stage/novafox/
+          tar -C stage -czf dist/novafox-linux-x86_64.tar.gz novafox
+          dpkg-deb --info dist/novafox_amd64.deb
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: debian
@@ -140,20 +140,20 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           VER=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
           sed -i "s/^pkgver=.*/pkgver=$VER/" packaging/arch/PKGBUILD
-          git archive --format=tar.gz --prefix="axiom-$VER/" -o "packaging/arch/axiom-browser-$VER.tar.gz" HEAD
+          git archive --format=tar.gz --prefix="novafox-$VER/" -o "packaging/arch/novafox-browser-$VER.tar.gz" HEAD
           useradd -m builder
           chown -R builder "$GITHUB_WORKSPACE"
           sudo -u builder -H bash -c "cd '$GITHUB_WORKSPACE/packaging/arch' && makepkg --noconfirm -f"
           mkdir -p dist
-          cp packaging/arch/axiom-browser-"$VER"-*-x86_64.pkg.tar.zst dist/axiom-x86_64.pkg.tar.zst
-          pacman -Qip dist/axiom-x86_64.pkg.tar.zst
+          cp packaging/arch/novafox-browser-"$VER"-*-x86_64.pkg.tar.zst dist/novafox-x86_64.pkg.tar.zst
+          pacman -Qip dist/novafox-x86_64.pkg.tar.zst
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: arch
           path: dist/*
 
   aur:
-    # PKGBUILD для AUR (axiom-browser-bin) качает архив из релиза, а релиза ещё нет.
+    # PKGBUILD для AUR (novafox-browser-bin) качает архив из релиза, а релиза ещё нет.
     # Поэтому подставляем архив, собранный выше в задаче debian, — его же и опубликуют.
     # Артефактов не выгружает: publish собирает в релиз все артефакты подряд.
     needs: debian
@@ -170,7 +170,7 @@ jobs:
       - name: makepkg -si и namcap
         shell: bash
         run: |
-          AUR="$GITHUB_WORKSPACE/packaging/aur/axiom-browser-bin"
+          AUR="$GITHUB_WORKSPACE/packaging/aur/novafox-browser-bin"
           useradd -m builder
           # makepkg — от обычного пользователя, как у людей: зависимости и пакет ставит sudo pacman.
           echo 'builder ALL=(root) NOPASSWD: /usr/bin/pacman' > /etc/sudoers.d/builder
@@ -180,22 +180,22 @@ jobs:
           as_builder "makepkg --printsrcinfo" | diff -u "$AUR/.SRCINFO" -
           echo "::endgroup::"
           VER=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
-          SUM=$(sha256sum dist/axiom-linux-x86_64.tar.gz | cut -d' ' -f1)
+          SUM=$(sha256sum dist/novafox-linux-x86_64.tar.gz | cut -d' ' -f1)
           sudo -u builder sh packaging/aur/bump.sh "$VER" "$SUM"
           as_builder "makepkg --printsrcinfo" | diff -u "$AUR/.SRCINFO" -
           # Архив под именем из source=(): makepkg найдёт его рядом с PKGBUILD и не станет качать.
-          sudo -u builder cp dist/axiom-linux-x86_64.tar.gz "$AUR/axiom-browser-bin-$VER.tar.gz"
+          sudo -u builder cp dist/novafox-linux-x86_64.tar.gz "$AUR/novafox-browser-bin-$VER.tar.gz"
           as_builder "makepkg -si --noconfirm"
-          test -x /usr/bin/axiom-browser
-          test -f /usr/share/applications/axiom-browser.desktop
-          test -f /usr/share/icons/hicolor/scalable/apps/axiom-browser.svg
-          test -f /usr/share/icons/hicolor/256x256/apps/axiom-browser.png
-          if ldd /usr/bin/axiom-browser | grep "not found"; then exit 1; fi
-          pacman -Qi axiom-browser-bin
+          test -x /usr/bin/novafox-browser
+          test -f /usr/share/applications/novafox-browser.desktop
+          test -f /usr/share/icons/hicolor/scalable/apps/novafox-browser.svg
+          test -f /usr/share/icons/hicolor/256x256/apps/novafox-browser.png
+          if ldd /usr/bin/novafox-browser | grep "not found"; then exit 1; fi
+          pacman -Qi novafox-browser-bin
           # namcap — для сведения, его замечания сборку не валят.
-          namcap "$AUR/PKGBUILD" "$AUR"/axiom-browser-bin-"$VER"-*.pkg.tar.zst || true
+          namcap "$AUR/PKGBUILD" "$AUR"/novafox-browser-bin-"$VER"-*.pkg.tar.zst || true
           {
-            echo "### AUR: axiom-browser-bin $VER"
+            echo "### AUR: novafox-browser-bin $VER"
             echo "SHA-256 архива: \`$SUM\`. После публикации релиза: \`sh packaging/aur/bump.sh $VER\`, затем push в AUR (packaging/aur/README.md)."
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -244,5 +244,5 @@ jobs:
             if [ "$LATEST" = true ]; then gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --latest; fi
           else
             gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-              --title "Axiom $TAG" --notes-file notes.md --latest="$LATEST"
+              --title "NovaFox $TAG" --notes-file notes.md --latest="$LATEST"
           fi

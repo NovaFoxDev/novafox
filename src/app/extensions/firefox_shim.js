@@ -1,4 +1,4 @@
-// Axiom: фоновая часть расширения из магазина Firefox. Две вещи, которые в Firefox
+// NovaFox: фоновая часть расширения из магазина Firefox. Две вещи, которые в Firefox
 // есть, а в движке Chromium называются иначе или отсутствуют.
 (() => {
   const api = globalThis.browser;
@@ -38,7 +38,7 @@
       ItemType: native.ItemType,
       create(properties, callback) {
         const item = clean(properties);
-        // Пункт только для мест Firefox: в Axiom ему негде появиться.
+        // Пункт только для мест Firefox: в NovaFox ему негде появиться.
         if (Array.isArray(item?.contexts) && !item.contexts.length) {
           if (typeof callback === 'function') setTimeout(callback);
           return item.id;

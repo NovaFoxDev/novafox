@@ -13,7 +13,7 @@ use super::TabId;
 use crate::ipc::MAX_INPUT;
 
 /// Внутренний адрес новой вкладки. Такая вкладка не создаёт webview вообще.
-pub const NEWTAB: &str = "axiom://newtab";
+pub const NEWTAB: &str = "novafox://newtab";
 /// Самый длинный свой адрес поиска.
 pub const MAX_TEMPLATE: usize = 1024;
 const AI_BASE: &str = "https://www.google.com/search";
@@ -198,7 +198,7 @@ pub fn search_query(url: &str, custom: &str) -> Option<String> {
 }
 
 /// Метка на месте `%s`, чтобы найти запрос в адресе по шаблону.
-const MARK: &str = "axiomquerymark";
+const MARK: &str = "novafoxquerymark";
 
 fn custom_query(u: &Url, template: &str) -> Option<String> {
     if !valid_template(template) {
@@ -298,11 +298,11 @@ fn scheme(url: &str) -> String {
     url.split(':').next().unwrap_or("").to_ascii_lowercase()
 }
 
-/// Набранный адрес страницы истории: `axiom://history`, а по привычке и
+/// Набранный адрес страницы истории: `novafox://history`, а по привычке и
 /// `chrome://history`, `edge://history` (с `/…`, `?…` или `#…` после).
 pub fn is_history_address(input: &str) -> bool {
     let s = input.trim().to_ascii_lowercase();
-    ["axiom://history", "chrome://history", "edge://history"]
+    ["novafox://history", "chrome://history", "edge://history"]
         .iter()
         .any(|prefix| {
             s.strip_prefix(prefix)
@@ -431,7 +431,7 @@ mod tests {
     #[test]
     fn recognizes_typed_history_addresses() {
         for input in [
-            "axiom://history",
+            "novafox://history",
             " chrome://history/ ",
             "CHROME://HISTORY",
             "edge://history/?q=wry",
@@ -444,7 +444,7 @@ mod tests {
             "chrome://settings",
             "history",
             "https://history/",
-            "axiom://newtab",
+            "novafox://newtab",
         ] {
             assert!(!is_history_address(input), "{input}");
         }
@@ -466,7 +466,7 @@ mod tests {
             "https://a.ru/p?x=1",
             "https://a.ru/p?x=2#top"
         ));
-        assert!(!same_document("axiom://newtab", "https://a.ru/#top"));
+        assert!(!same_document("novafox://newtab", "https://a.ru/#top"));
         assert!(!same_document("data:text/html,x", "data:text/html,x#y"));
     }
 

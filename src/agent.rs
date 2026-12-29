@@ -23,7 +23,7 @@ use tao::event_loop::EventLoopProxy;
 use crate::{events::UserEvent, tabs::WinId};
 
 /// Адрес посредника.
-const ENDPOINT: &str = "https://axiom-agent.axiom-browser.workers.dev/v1/agent";
+const ENDPOINT: &str = "https://novafox-agent.novafox-browser.workers.dev/v1/agent";
 /// Самый большой запрос интерфейса: вопрос, контекст и до двух шагов «модель
 /// попросила данные — вот они». Посредник принимает столько же.
 pub const MAX_BODY: usize = 24 * 1024;
@@ -43,7 +43,7 @@ pub struct Reply {
 /// Адрес посредника. В debug его можно подменить локальным (`wrangler dev`).
 fn endpoint() -> String {
     #[cfg(debug_assertions)]
-    if let Ok(url) = std::env::var("AXIOM_AGENT_URL")
+    if let Ok(url) = std::env::var("NOVAFOX_AGENT_URL")
         && (url.starts_with("http://127.0.0.1:") || url.starts_with("http://localhost:"))
     {
         return url;

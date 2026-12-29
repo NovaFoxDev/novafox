@@ -1,7 +1,7 @@
 //! Linux: журнал ещё и на экран терминала, и строка о вылете в нативном коде.
 //!
-//! Axiom запустили из терминала (stderr — терминал): всё, что пишется в stderr, идёт
-//! и в `axiom.log`, и на экран. На дескриптор 2 встаёт труба, а поток `journal`
+//! NovaFox запустили из терминала (stderr — терминал): всё, что пишется в stderr, идёт
+//! и в `novafox.log`, и на экран. На дескриптор 2 встаёт труба, а поток `journal`
 //! переписывает её в файл и в терминал. Дескриптор 2 наследуют процессы WebKitGTK —
 //! их сообщения видны тоже. Без терминала stderr — сам файл, как раньше.
 //!
@@ -39,27 +39,27 @@ static CHECKED: AtomicBool = AtomicBool::new(false);
 const SIGNALS: [(libc::c_int, &str); 6] = [
     (
         libc::SIGSEGV,
-        "\nAxiom упал: сигнал SIGSEGV (обращение к недоступной памяти)\n",
+        "\nNovaFox упал: сигнал SIGSEGV (обращение к недоступной памяти)\n",
     ),
     (
         libc::SIGBUS,
-        "\nAxiom упал: сигнал SIGBUS (ошибка доступа к памяти)\n",
+        "\nNovaFox упал: сигнал SIGBUS (ошибка доступа к памяти)\n",
     ),
     (
         libc::SIGILL,
-        "\nAxiom упал: сигнал SIGILL (недопустимая инструкция)\n",
+        "\nNovaFox упал: сигнал SIGILL (недопустимая инструкция)\n",
     ),
     (
         libc::SIGFPE,
-        "\nAxiom упал: сигнал SIGFPE (арифметическая ошибка)\n",
+        "\nNovaFox упал: сигнал SIGFPE (арифметическая ошибка)\n",
     ),
     (
         libc::SIGABRT,
-        "\nAxiom упал: сигнал SIGABRT (аварийное завершение, abort)\n",
+        "\nNovaFox упал: сигнал SIGABRT (аварийное завершение, abort)\n",
     ),
     (
         libc::SIGTRAP,
-        "\nAxiom упал: сигнал SIGTRAP (сработала внутренняя проверка WebKit или GLib)\n",
+        "\nNovaFox упал: сигнал SIGTRAP (сработала внутренняя проверка WebKit или GLib)\n",
     ),
 ];
 
@@ -173,7 +173,7 @@ fn copy(read: RawFd, log: RawFd, mut tty: RawFd) {
         .is_ok()
     {
         // Поток встал, а труба на месте stderr: запись в полную трубу остановила бы
-        // Axiom, поэтому stderr — снова прямо файл. Номера трубы и терминала не
+        // NovaFox, поэтому stderr — снова прямо файл. Номера трубы и терминала не
         // закрываем: их мог уже взять обработчик сигнала.
         TTY.store(-1, Ordering::Release);
         // SAFETY: оба дескриптора открыты.
@@ -225,7 +225,7 @@ fn close(fd: RawFd) {
     unsafe { libc::close(fd) };
 }
 
-/// Выход из Axiom: дописать то, что ещё в трубе, — поток не дождутся.
+/// Выход из NovaFox: дописать то, что ещё в трубе, — поток не дождутся.
 pub fn flush() {
     drain();
 }
@@ -291,7 +291,7 @@ extern "C" fn on_crash(signal: libc::c_int) {
     let line = SIGNALS
         .iter()
         .find(|(s, _)| *s == signal)
-        .map_or("\nAxiom упал: сигнал\n", |(_, line)| *line);
+        .map_or("\nNovaFox упал: сигнал\n", |(_, line)| *line);
     // Сначала то, что ещё в трубе: последние сообщения перед вылетом.
     drain();
     raw_write(LOG.load(Ordering::Acquire), line.as_bytes());
@@ -302,7 +302,7 @@ extern "C" fn on_crash(signal: libc::c_int) {
     write_stack(LOG.load(Ordering::Acquire), tty);
     // SAFETY: `signal` и `raise` можно звать из обработчика сигнала. Сигнал заблокирован,
     // пока обработчик не вернётся, — тогда он и сработает по умолчанию (завершение,
-    // дамп памяти), с тем же кодом, что и без Axiom.
+    // дамп памяти), с тем же кодом, что и без NovaFox.
     unsafe {
         libc::signal(signal, libc::SIG_DFL);
         libc::raise(signal);
@@ -355,7 +355,7 @@ mod tests {
     use super::*;
 
     /// Куда второй процесс пишет журнал; без этой переменной `crash_child` ничего не делает.
-    const CHILD: &str = "AXIOM_TEST_CRASH_LOG";
+    const CHILD: &str = "NOVAFOX_TEST_CRASH_LOG";
 
     /// Второй процесс для `crash_leaves_signal_and_stack`: падает по abort.
     #[test]
@@ -373,7 +373,7 @@ mod tests {
 
     #[test]
     fn crash_leaves_signal_and_stack() -> std::io::Result<()> {
-        let log = std::env::temp_dir().join(format!("axiom-crash-{}.log", std::process::id()));
+        let log = std::env::temp_dir().join(format!("novafox-crash-{}.log", std::process::id()));
         let _ = std::fs::remove_file(&log);
         let status = Command::new(std::env::current_exe()?)
             .args([

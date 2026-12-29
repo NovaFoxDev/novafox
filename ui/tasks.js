@@ -1,5 +1,5 @@
 'use strict';
-// Диспетчер задач — вкладка axiom://tasks (Shift+Esc). Своего webview у неё нет:
+// Диспетчер задач — вкладка novafox://tasks (Shift+Esc). Своего webview у неё нет:
 // пока она активна, app.js показывает эту страницу в области контента (как историю).
 // Раз в секунду просим у Rust замер: сколько оперативной памяти и процессора
 // занимает каждая вкладка и сам браузер (src/taskman). Память — частный рабочий
@@ -31,7 +31,7 @@ function tkPlural(n, one, few, many) {
   return many;
 }
 const tkHost = (url) => { try { return new URL(url).host.replace(/^www\./, ''); } catch { return ''; } };
-const tkInternal = (t) => String(t?.url || '').startsWith('axiom://');
+const tkInternal = (t) => String(t?.url || '').startsWith('novafox://');
 
 function createTasks(ax) {
   const $ = (s, r = document) => r.querySelector(s);
@@ -40,8 +40,8 @@ function createTasks(ax) {
   // Части самого браузера: значок, название, что это. `linux` — подпись там,
   // где по вкладкам память не видна (WebKitGTK не говорит, чей процесс).
   const PARTS = {
-    ui: { ic: 'layout', name: 'Интерфейс Axiom', note: 'Панель вкладок, адресная строка и служебные вкладки — эта тоже' },
-    app: { ic: 'spark', name: 'Axiom', note: 'Окно, вкладки, история и загрузки' },
+    ui: { ic: 'layout', name: 'Интерфейс NovaFox', note: 'Панель вкладок, адресная строка и служебные вкладки — эта тоже' },
+    app: { ic: 'spark', name: 'NovaFox', note: 'Окно, вкладки, история и загрузки' },
     engine: { ic: 'globe', name: 'Движок WebView2', note: 'Главный процесс: окна страниц, сеть, куки' },
     gpu: { ic: 'monitor', name: 'Видеокарта', note: 'Отрисовка страниц и видео' },
     utility: { ic: 'database', name: 'Сеть, звук и службы', note: 'Загрузка страниц, звук, хранилище сайтов' },
@@ -63,7 +63,7 @@ function createTasks(ax) {
         <div class="tk-hero">
           <div class="tk-hero-top">
             <span class="tk-hero-n">
-              <span class="tk-lbl">Axiom занимает</span>
+              <span class="tk-lbl">NovaFox занимает</span>
               <span class="tk-big" id="tkMem"><b>—</b><small></small></span>
               <span class="tk-sub" id="tkMemSub">Считаем…</span>
             </span>
@@ -133,8 +133,8 @@ function createTasks(ax) {
     if (ram) {
       meter.style.setProperty('--ax', `${(ax / ram) * 100}%`);
       meter.style.setProperty('--oth', `${(other / ram) * 100}%`);
-      meter.setAttribute('aria-label', `Оперативная память компьютера ${tkMem(ram)}: Axiom ${tkMem(ax)}, другие программы ${tkMem(other)}, свободно ${tkMem(free)}`);
-      $('#tkLegend', page).innerHTML = `<span><i class="k-ax"></i>Axiom <b>${tkMem(ax)}</b></span>`
+      meter.setAttribute('aria-label', `Оперативная память компьютера ${tkMem(ram)}: NovaFox ${tkMem(ax)}, другие программы ${tkMem(other)}, свободно ${tkMem(free)}`);
+      $('#tkLegend', page).innerHTML = `<span><i class="k-ax"></i>NovaFox <b>${tkMem(ax)}</b></span>`
         + `<span><i class="k-oth"></i>Другие программы <b>${tkMem(other)}</b></span>`
         + `<span><i class="k-free"></i>Свободно <b>${tkMem(free)}</b> из ${tkMem(ram)}</span>`;
     }
@@ -316,7 +316,7 @@ function createTasks(ax) {
       }
     }
     list.classList.toggle('empty', !tabs.length);
-    if (!tabs.length) list.dataset.empty = 'Открытых сайтов нет: только служебные вкладки Axiom';
+    if (!tabs.length) list.dataset.empty = 'Открытых сайтов нет: только служебные вкладки NovaFox';
     $('#tkLinux', page).hidden = !!v.per_tab;
   }
   function collapse(el) {

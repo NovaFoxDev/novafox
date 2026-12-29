@@ -16,7 +16,7 @@
 //! установки — человек сам решит, ставить ли. Совсем неподходящее (тема, словарь, версия
 //! только для Android) отклоняем сразу с объяснением.
 //!
-//! Сеть — только по нажатию «Установить в Axiom»: запрос к API магазина (адрес файла и
+//! Сеть — только по нажатию «Установить в NovaFox»: запрос к API магазина (адрес файла и
 //! его SHA-256) и скачивание файла; скачанный файл сверяется с хешем из ответа API.
 
 use std::{fs, path::Path};
@@ -35,12 +35,12 @@ use super::{
 const HOST: &str = "addons.mozilla.org";
 const MAX_API: u64 = 4 * 1024 * 1024;
 /// Service worker, собранный из фоновых скриптов Firefox.
-const BACKGROUND: &str = "axiom-background.js";
+const BACKGROUND: &str = "novafox-background.js";
 /// Прослойка `browser.menus` и `browser.contentScripts` для фоновой части.
-const SHIM: &str = "axiom-firefox.js";
+const SHIM: &str = "novafox-firefox.js";
 const SHIM_CODE: &str = include_str!("firefox_shim.js");
 
-/// Разрешения, за которыми стоят API только Firefox: в Axiom эти функции не заработают.
+/// Разрешения, за которыми стоят API только Firefox: в NovaFox эти функции не заработают.
 const FIREFOX_ONLY: &[(&str, &str)] = &[
     ("proxy", "прокси расширения"),
     ("contextualIdentities", "контейнеры Firefox"),
@@ -125,12 +125,12 @@ struct Release {
 fn release(addon: &Value, slug: &str) -> Result<Release> {
     match addon["type"].as_str().unwrap_or_default() {
         "extension" => {}
-        "statictheme" => bail!("Это тема оформления Firefox — в Axiom ставятся только расширения"),
+        "statictheme" => bail!("Это тема оформления Firefox — в NovaFox ставятся только расширения"),
         "dictionary" => bail!(
-            "Это словарь для проверки орфографии Firefox — в Axiom ставятся только расширения"
+            "Это словарь для проверки орфографии Firefox — в NovaFox ставятся только расширения"
         ),
-        "language" => bail!("Это языковой пакет Firefox — в Axiom ставятся только расширения"),
-        _ => bail!("Это не расширение — в Axiom ставятся только расширения"),
+        "language" => bail!("Это языковой пакет Firefox — в NovaFox ставятся только расширения"),
+        _ => bail!("Это не расширение — в NovaFox ставятся только расширения"),
     }
     ensure!(
         addon["status"] == "public" && addon["is_disabled"] != true,
@@ -207,7 +207,7 @@ fn localized(value: &Value) -> Option<String> {
 /// Ключ `key` из guid магазина и ID, который Chromium из него посчитает: первые 16 байт
 /// SHA-256 ключа, каждая половина байта — буква от `a` до `p`.
 fn key_and_id(guid: &str) -> (String, String) {
-    let key = format!("axiom-firefox-addon:{guid}");
+    let key = format!("novafox-firefox-addon:{guid}");
     let id = Sha256::digest(key.as_bytes())[..16]
         .iter()
         .flat_map(|b| [char::from(b'a' + (b >> 4)), char::from(b'a' + (b & 15))])
@@ -300,8 +300,8 @@ pub(super) fn prepare(root: &Path, slug: String) -> Result<Package> {
     let legacy = data["manifest_version"].as_u64() == Some(2);
     convert(&mut data, &extracted, key)?;
     let converted = serde_json::to_vec(&data)?;
-    // Папка — по пакету и по тому, как Axiom его переделал: та же версия расширения после
-    // обновления Axiom не возьмёт файлы, переделанные по-старому.
+    // Папка — по пакету и по тому, как NovaFox его переделал: та же версия расширения после
+    // обновления NovaFox не возьмёт файлы, переделанные по-старому.
     let mut digest = Sha256::new();
     digest.update(&bytes);
     digest.update(&converted);
@@ -363,7 +363,7 @@ fn convert(manifest: &mut Value, root: &Path, key: String) -> Result<()> {
     };
     ensure!(
         !object.contains_key("experiment_apis"),
-        "Расширение использует внутренние API Firefox — в Axiom оно работать не может"
+        "Расширение использует внутренние API Firefox — в NovaFox оно работать не может"
     );
     // Только для Firefox. `update_url` убираем ещё и затем, чтобы движок сам не ходил
     // за обновлениями по адресу из пакета.
@@ -422,7 +422,7 @@ fn convert(manifest: &mut Value, root: &Path, key: String) -> Result<()> {
     if shim {
         write_new(&root.join(SHIM), SHIM_CODE)?;
     }
-    // Последним: по этому файлу Axiom узнаёт, что прослойка «текущей вкладки» уже стоит.
+    // Последним: по этому файлу NovaFox узнаёт, что прослойка «текущей вкладки» уже стоит.
     background::write_current_tab(root)
 }
 
@@ -450,7 +450,7 @@ fn commands(object: &mut Map<String, Value>, modern: bool) {
 
 /// Фон Manifest V3: Firefox запускает скрипты фоновой страницей, Chromium — только
 /// service worker. Собираем его из прослоек и тех же скриптов. `true` — нужна прослойка
-/// `axiom-firefox.js`.
+/// `novafox-firefox.js`.
 fn modern_background(object: &mut Map<String, Value>, root: &Path, menus: bool) -> Result<bool> {
     let Some(Value::Object(background)) = object.get_mut("background") else {
         return Ok(false);
@@ -766,7 +766,7 @@ mod tests {
         let worker = fs::read_to_string(root.path().join(BACKGROUND))?;
         assert!(
             worker.contains(
-                r#"importScripts("/axiom-current-tab.js", "/axiom-firefox.js", "/lib/a.js", "/b.js");"#
+                r#"importScripts("/novafox-current-tab.js", "/novafox-firefox.js", "/lib/a.js", "/b.js");"#
             ),
             "{worker}"
         );
@@ -833,8 +833,8 @@ mod tests {
         let html = fs::read_to_string(root.path().join("bg.html"))?;
         assert!(
             html.starts_with(
-                "<html><HEAD><script src=\"/axiom-current-tab.js\"></script>\
-                 <script src=\"/axiom-firefox.js\"></script><title>"
+                "<html><HEAD><script src=\"/novafox-current-tab.js\"></script>\
+                 <script src=\"/novafox-firefox.js\"></script><title>"
             ),
             "{html}"
         );
@@ -857,7 +857,7 @@ mod tests {
         )?;
         assert_eq!(
             manifest["background"]["scripts"],
-            json!(["axiom-current-tab.js", SHIM, "a.js"])
+            json!(["novafox-current-tab.js", SHIM, "a.js"])
         );
         assert!(root.path().join(SHIM).is_file());
         assert!(manifest.get("permissions").is_none());
@@ -886,10 +886,10 @@ mod tests {
         let worker = fs::read_to_string(root.path().join("sw.js"))?;
         assert!(
             worker
-                .contains("import \"/axiom-current-tab.js\";\nimport \"/axiom-original-sw.js\";\n"),
+                .contains("import \"/novafox-current-tab.js\";\nimport \"/novafox-original-sw.js\";\n"),
             "{worker}"
         );
-        assert!(root.path().join("axiom-current-tab.js").is_file());
+        assert!(root.path().join("novafox-current-tab.js").is_file());
         assert!(!root.path().join(BACKGROUND).exists());
         assert!(!root.path().join(SHIM).exists());
         Ok(())

@@ -1,5 +1,5 @@
-# Посредник ИИ-помощника Axiom: https://axiom-agent.<поддомен>.workers.dev/v1/agent
-name = "axiom-agent"
+# Посредник ИИ-помощника NovaFox: https://novafox-agent.<поддомен>.workers.dev/v1/agent
+name = "novafox-agent"
 main = "worker.js"
 compatibility_date = "2026-11-01"
 workers_dev = true

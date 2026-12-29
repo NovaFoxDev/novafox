@@ -1,10 +1,10 @@
 name: Beta
 
 # Бета-версии — закрытые, по заявке: каждый коммит в main, прошедший CI, собирается
-# (Windows exe и пакет axiom-browser-bin для Arch) и заливается на сервер статистики
-# (`PUT /bu/<файл>` с ключом из секрета AXIOM_BETA_UPLOAD_KEY, см. server/README.md).
-# Сервер отдаёт сборки только копиям Axiom с одобренной заявкой (src/update/beta.rs)
-# и установщикам с их ключом (install.sh --beta <ключ>, install.ps1 с AXIOM_BETA).
+# (Windows exe и пакет novafox-browser-bin для Arch) и заливается на сервер статистики
+# (`PUT /bu/<файл>` с ключом из секрета NOVAFOX_BETA_UPLOAD_KEY, см. server/README.md).
+# Сервер отдаёт сборки только копиям NovaFox с одобренной заявкой (src/update/beta.rs)
+# и установщикам с их ключом (install.sh --beta <ключ>, install.ps1 с NOVAFOX_BETA).
 # Номер — `X.Y.Z-beta.N`, где X.Y.Z — версия из Cargo.toml (последний выпуск),
 # N — число коммитов в main: новее X.Y.Z, старее следующего выпуска.
 #
@@ -45,8 +45,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
       FORCE: ${{ github.event_name == 'workflow_dispatch' }}
-      STATS_URL: ${{ vars.AXIOM_STATS_URL || 'https://179-254-172-240.sslip.io' }}
-      UPLOAD_KEY: ${{ secrets.AXIOM_BETA_UPLOAD_KEY }}
+      STATS_URL: ${{ vars.NOVAFOX_STATS_URL || 'https://179-254-172-240.sslip.io' }}
+      UPLOAD_KEY: ${{ secrets.NOVAFOX_BETA_UPLOAD_KEY }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -87,7 +87,7 @@ jobs:
     if: needs.plan.outputs.build == 'true'
     runs-on: windows-latest
     env:
-      AXIOM_BETA_BUILD: ${{ needs.plan.outputs.n }}
+      NOVAFOX_BETA_BUILD: ${{ needs.plan.outputs.n }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -102,9 +102,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item target/release/axiom.exe dist/Axiom-windows-x64.exe
+          Copy-Item target/release/novafox.exe dist/NovaFox-windows-x64.exe
           # Номер в exe — тот, что будет в VERSION: иначе обновление ходило бы по кругу.
-          $v = (Get-Item dist/Axiom-windows-x64.exe).VersionInfo
+          $v = (Get-Item dist/NovaFox-windows-x64.exe).VersionInfo
           Write-Host "Версия файла: $($v.FileVersion) / $($v.FileMajorPart).$($v.FileMinorPart).$($v.FileBuildPart).$($v.FilePrivatePart)"
           if ($v.FileVersion -ne '${{ needs.plan.outputs.version }}') { throw "в exe версия $($v.FileVersion)" }
           if ($v.FilePrivatePart -ne [int]'${{ needs.plan.outputs.n }}') { throw "в exe номер сборки $($v.FilePrivatePart)" }
@@ -119,7 +119,7 @@ jobs:
     if: needs.plan.outputs.build == 'true'
     runs-on: ubuntu-22.04
     env:
-      AXIOM_BETA_BUILD: ${{ needs.plan.outputs.n }}
+      NOVAFOX_BETA_BUILD: ${{ needs.plan.outputs.n }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -133,20 +133,20 @@ jobs:
       - run: cargo build --release --locked
       - name: Архив
         run: |
-          mkdir -p dist stage/axiom
-          install -Dm755 target/release/axiom stage/axiom/axiom-browser
-          install -Dm644 packaging/linux/axiom-browser.desktop stage/axiom/axiom-browser.desktop
-          install -Dm644 assets/logo.svg stage/axiom/icons/axiom-browser.svg
-          cp assets/linux/*.png stage/axiom/icons/
-          cp README.md LICENSE stage/axiom/
-          tar -C stage -czf dist/axiom-linux-x86_64.tar.gz axiom
+          mkdir -p dist stage/novafox
+          install -Dm755 target/release/novafox stage/novafox/novafox-browser
+          install -Dm644 packaging/linux/novafox-browser.desktop stage/novafox/novafox-browser.desktop
+          install -Dm644 assets/logo.svg stage/novafox/icons/novafox-browser.svg
+          cp assets/linux/*.png stage/novafox/icons/
+          cp README.md LICENSE stage/novafox/
+          tar -C stage -czf dist/novafox-linux-x86_64.tar.gz novafox
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: beta-linux
           path: dist/*
 
   arch:
-    # Пакет axiom-browser-bin из того же PKGBUILD, что в AUR, но с архивом этой сборки:
+    # Пакет novafox-browser-bin из того же PKGBUILD, что в AUR, но с архивом этой сборки:
     # у тестера он встаёт поверх пакета из AUR, без вопросов о конфликтах.
     needs: [plan, linux]
     runs-on: ubuntu-latest
@@ -164,27 +164,27 @@ jobs:
       - name: makepkg
         shell: bash
         run: |
-          AUR="$GITHUB_WORKSPACE/packaging/aur/axiom-browser-bin"
-          SUM=$(sha256sum dist/axiom-linux-x86_64.tar.gz | cut -d' ' -f1)
+          AUR="$GITHUB_WORKSPACE/packaging/aur/novafox-browser-bin"
+          SUM=$(sha256sum dist/novafox-linux-x86_64.tar.gz | cut -d' ' -f1)
           sed -i -e "s/^pkgver=.*/pkgver=$PKGVER/" -e "s/^pkgrel=.*/pkgrel=1/" \
             -e "s/^sha256sums=.*/sha256sums=('$SUM')/" "$AUR/PKGBUILD"
           grep -E '^(pkgver|pkgrel|sha256sums)=' "$AUR/PKGBUILD"
           # Архив под именем из source=(): makepkg найдёт его рядом с PKGBUILD и не станет качать.
-          cp dist/axiom-linux-x86_64.tar.gz "$AUR/axiom-browser-bin-$PKGVER.tar.gz"
+          cp dist/novafox-linux-x86_64.tar.gz "$AUR/novafox-browser-bin-$PKGVER.tar.gz"
           useradd -m builder
           chown -R builder "$GITHUB_WORKSPACE"
           # Сборка — только перекладка файлов, зависимости для неё не нужны.
           sudo -u builder -H bash -c "cd '$AUR' && makepkg --nodeps --noconfirm -f"
           mkdir -p out
-          cp "$AUR"/axiom-browser-bin-"$PKGVER"-1-x86_64.pkg.tar.zst out/axiom-browser-bin-x86_64.pkg.tar.zst
+          cp "$AUR"/novafox-browser-bin-"$PKGVER"-1-x86_64.pkg.tar.zst out/novafox-browser-bin-x86_64.pkg.tar.zst
       - name: Ставится и запускается
         shell: bash
         run: |
           pacman -Syu --noconfirm
-          pacman -U --noconfirm out/axiom-browser-bin-x86_64.pkg.tar.zst
-          pacman -Qi axiom-browser-bin | grep -E "^(Name|Version)"
-          test -x /usr/bin/axiom-browser
-          if ldd /usr/bin/axiom-browser | grep "not found"; then exit 1; fi
+          pacman -U --noconfirm out/novafox-browser-bin-x86_64.pkg.tar.zst
+          pacman -Qi novafox-browser-bin | grep -E "^(Name|Version)"
+          test -x /usr/bin/novafox-browser
+          if ldd /usr/bin/novafox-browser | grep "not found"; then exit 1; fi
           # Обновление с выпуска: pacman считает бета-версию новее него.
           test "$(vercmp "$PKGVER" "$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)")" = 1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -199,8 +199,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       SHA: ${{ needs.plan.outputs.sha }}
       VERSION: ${{ needs.plan.outputs.version }}
-      STATS_URL: ${{ vars.AXIOM_STATS_URL || 'https://179-254-172-240.sslip.io' }}
-      UPLOAD_KEY: ${{ secrets.AXIOM_BETA_UPLOAD_KEY }}
+      STATS_URL: ${{ vars.NOVAFOX_STATS_URL || 'https://179-254-172-240.sslip.io' }}
+      UPLOAD_KEY: ${{ secrets.NOVAFOX_BETA_UPLOAD_KEY }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -214,13 +214,13 @@ jobs:
       - name: Файлы сборки
         run: |
           cd dist
-          sha256sum Axiom-windows-x64.exe axiom-linux-x86_64.tar.gz axiom-browser-bin-x86_64.pkg.tar.zst > SHA256SUMS.txt
+          sha256sum NovaFox-windows-x64.exe novafox-linux-x86_64.tar.gz novafox-browser-bin-x86_64.pkg.tar.zst > SHA256SUMS.txt
           printf '%s\n%s\n' "$VERSION" "$SHA" > VERSION
           cat SHA256SUMS.txt VERSION
           cd ..
-          # «Что нового» в самом Axiom (src/update/notes.rs): первая строка — эта версия,
+          # «Что нового» в самом NovaFox (src/update/notes.rs): первая строка — эта версия,
           # дальше по коммиту после выпуска, «N<TAB>заголовок», где N — бета с этим коммитом.
-          # Служебные коммиты Axiom отсеивает сам.
+          # Служебные коммиты NovaFox отсеивает сам.
           LAST=$(git tag --list 'v*' --sort=-v:refname --merged "$SHA" | head -n1)
           {
             echo "$VERSION"
@@ -243,7 +243,7 @@ jobs:
           {
             echo "**Бета-тест стал закрытым.** Это последняя бета-версия на GitHub ($VERSION)."
             echo
-            echo "Если у вас стояла бета, Axiom предложит оставить ник в Telegram — добавим вас в группу бета-тестеров. Пока заявку рассматривают, останется эта версия; одобрят — новые бета-версии придут сами. «Не надо» — Axiom вернётся на обычную версию."
+            echo "Если у вас стояла бета, NovaFox предложит оставить ник в Telegram — добавим вас в группу бета-тестеров. Пока заявку рассматривают, останется эта версия; одобрят — новые бета-версии придут сами. «Не надо» — NovaFox вернётся на обычную версию."
           } > notes.md
           if ! gh release view beta --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release create beta --repo "$GITHUB_REPOSITORY" --target "$SHA" --prerelease --latest=false \
@@ -254,7 +254,7 @@ jobs:
           # Сначала файлы, потом суммы, последним VERSION: кто прочитал новый номер,
           # найдёт и новые файлы.
           gh release upload beta --repo "$GITHUB_REPOSITORY" --clobber \
-            dist/Axiom-windows-x64.exe dist/axiom-linux-x86_64.tar.gz dist/axiom-browser-bin-x86_64.pkg.tar.zst \
+            dist/NovaFox-windows-x64.exe dist/novafox-linux-x86_64.tar.gz dist/novafox-browser-bin-x86_64.pkg.tar.zst \
             dist/NOTES.txt
           gh release upload beta --repo "$GITHUB_REPOSITORY" --clobber dist/SHA256SUMS.txt
           gh release upload beta --repo "$GITHUB_REPOSITORY" --clobber dist/VERSION dist/CLOSED
@@ -264,12 +264,12 @@ jobs:
       - name: На сервер беты
         run: |
           if [ -z "$UPLOAD_KEY" ]; then
-            echo "::error::Нет секрета AXIOM_BETA_UPLOAD_KEY: ключ печатает server/deploy.sh"
+            echo "::error::Нет секрета NOVAFOX_BETA_UPLOAD_KEY: ключ печатает server/deploy.sh"
             exit 1
           fi
           # Тем же порядком: файлы, суммы, последним VERSION — копия, прочитавшая
           # новый номер, найдёт и новые файлы.
-          for f in Axiom-windows-x64.exe axiom-linux-x86_64.tar.gz axiom-browser-bin-x86_64.pkg.tar.zst NOTES.txt SHA256SUMS.txt VERSION; do
+          for f in NovaFox-windows-x64.exe novafox-linux-x86_64.tar.gz novafox-browser-bin-x86_64.pkg.tar.zst NOTES.txt SHA256SUMS.txt VERSION; do
             curl -fsS --retry 3 --max-time 900 -T "dist/$f" -H "Authorization: Bearer $UPLOAD_KEY" \
               -H "Content-Type: application/octet-stream" "$STATS_URL/bu/$f"
             echo "залит $f"

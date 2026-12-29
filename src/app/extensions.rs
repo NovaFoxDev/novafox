@@ -70,7 +70,7 @@ pub(crate) struct Entry {
     enabled: bool,
     can_open: bool,
     icon: Option<String>,
-    /// Ctrl+H открывает страницу этого расширения вместо истории Axiom.
+    /// Ctrl+H открывает страницу этого расширения вместо истории NovaFox.
     replaces_history: bool,
     /// Своя страница истории (`chrome_url_overrides.history`).
     #[serde(skip)]
@@ -95,7 +95,7 @@ pub(super) enum Action {
     Restart(Vec<String>),
 }
 
-/// Прослойки Axiom в расширениях из магазинов — нынешние (до запуска движка вкладок).
+/// Прослойки NovaFox в расширениях из магазинов — нынешние (до запуска движка вкладок).
 /// Возвращает ID расширений, которые после запуска нужно перезапустить (`Action::Restart`).
 pub(super) fn refresh_installed(root: &std::path::Path) -> Vec<String> {
     background::refresh(&root.join("extension-store"))
@@ -135,7 +135,7 @@ impl super::App {
         self.extensions_busy = true;
         self.send(&ToUi::ExtensionInstallState { busy: true });
         if let Err(error) = std::thread::Builder::new()
-            .name("axiom-chrome-web-store".into())
+            .name("novafox-chrome-web-store".into())
             .spawn(move || {
                 let result = store::prepare(&root, id, chromium);
                 let _ = events.send_event(UserEvent::Extensions(Event::StorePrepared(result)));
@@ -145,7 +145,7 @@ impl super::App {
         }
     }
 
-    /// «Установить в Axiom» на странице расширения в магазине Firefox.
+    /// «Установить в NovaFox» на странице расширения в магазине Firefox.
     pub(super) fn install_firefox_addon(&mut self, expected: String) {
         if self.extensions_busy {
             self.send(&ToUi::Toast {
@@ -164,7 +164,7 @@ impl super::App {
         self.extensions_busy = true;
         self.send(&ToUi::ExtensionInstallState { busy: true });
         if let Err(error) = std::thread::Builder::new()
-            .name("axiom-firefox-addons".into())
+            .name("novafox-firefox-addons".into())
             .spawn(move || {
                 let result = firefox::prepare(&root, slug);
                 let _ = events.send_event(UserEvent::Extensions(Event::StorePrepared(result)));

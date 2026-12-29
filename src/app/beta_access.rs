@@ -65,7 +65,7 @@ impl App {
         self.push_update(false);
     }
 
-    /// Переключатель «Бета-версии» сменил сам Axiom (одобрили или отозвали заявку):
+    /// Переключатель «Бета-версии» сменил сам NovaFox (одобрили или отозвали заявку):
     /// в настройки, в проверку обновлений и интерфейсу.
     fn set_beta_setting(&mut self, on: bool) {
         self.settings.beta = Some(on);
@@ -100,7 +100,7 @@ impl App {
             }
             if self.updater.rollback(&self.events) {
                 self.send(&ToUi::Toast {
-                    text: "Бета-тест теперь по заявке: возвращаю обычную версию Axiom",
+                    text: "Бета-тест теперь по заявке: возвращаю обычную версию NovaFox",
                 });
                 self.push_update(false);
             }

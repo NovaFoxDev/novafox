@@ -1,9 +1,9 @@
 //! Windows: нет WebView2 — предложить его установить, а не закрыться молча.
 //!
-//! Страницы Axiom показывает через Microsoft Edge WebView2. В Windows 11 он есть
+//! Страницы NovaFox показывает через Microsoft Edge WebView2. В Windows 11 он есть
 //! всегда, в Windows 10 обычно ставится вместе с Edge, но бывает, что его нет: Edge
 //! удалили программой-«чистильщиком» или это урезанная сборка Windows. Тогда окно
-//! не создавалось («The system cannot find the file specified»), Axiom закрывался,
+//! не создавалось («The system cannot find the file specified»), NovaFox закрывался,
 //! ничего не показав, и человек запускал его снова и снова.
 //!
 //! Теперь ещё до окна: WebView2 не найден — спрашиваем, установить ли его. Да —
@@ -30,7 +30,7 @@ use anyhow::{Context, Result, anyhow, bail};
 /// Загрузчик WebView2 Runtime (Evergreen Bootstrapper) — ссылка со страницы Microsoft
 /// о распространении WebView2; ведёт на файл `MicrosoftEdgeWebview2Setup.exe`.
 const BOOTSTRAPPER: &str = "https://go.microsoft.com/fwlink/p/?LinkId=2124703";
-/// Полный установщик (Evergreen Standalone Installer, x64 — Axiom собран под x64);
+/// Полный установщик (Evergreen Standalone Installer, x64 — NovaFox собран под x64);
 /// ведёт на `MicrosoftEdgeWebView2RuntimeInstallerX64.exe`.
 const STANDALONE: &str = "https://go.microsoft.com/fwlink/?linkid=2124701";
 const STANDALONE_FILE: &str = "MicrosoftEdgeWebView2RuntimeInstallerX64.exe";
@@ -55,12 +55,12 @@ pub fn shown(err: &anyhow::Error) -> bool {
 }
 
 // Строки разбиты вручную: сам MessageBox переносит русский текст посреди слова.
-const ASK: &str = "Axiom показывает страницы с помощью компонента\n\
+const ASK: &str = "NovaFox показывает страницы с помощью компонента\n\
 Microsoft Edge WebView2, а в этой Windows его нет.\n\
 Так бывает, если Microsoft Edge удалили.\n\n\
-Установить WebView2 сейчас? Axiom скачает установщик\n\
+Установить WebView2 сейчас? NovaFox скачает установщик\n\
 с сайта Microsoft (около 2 МБ), дальше он сам докачает\n\
-остальное. Когда установка закончится, Axiom откроется.";
+остальное. Когда установка закончится, NovaFox откроется.";
 
 /// WebView2 есть или его удалось поставить — можно строить окно.
 pub fn ensure() -> Result<()> {
@@ -70,7 +70,7 @@ pub fn ensure() -> Result<()> {
     eprintln!("WebView2 не найден — предлагаем установить");
     if !ask(ASK) {
         tell(&format!(
-            "Без WebView2 Axiom не сможет открыться.\n\n\
+            "Без WebView2 NovaFox не сможет открыться.\n\n\
              Установить его можно и позже со страницы Microsoft:\n\
              {PAGE}\n\
              (Ctrl+C скопирует этот текст.)"
@@ -88,7 +88,7 @@ pub fn ensure() -> Result<()> {
     edge_update_log(&marks);
     let offline = format!(
         "Не получилось установить WebView2:\n{err:#}.\n\n\
-         Попробовать полный установщик? Axiom скачает его\n\
+         Попробовать полный установщик? NovaFox скачает его\n\
          с сайта Microsoft (около 290 МБ) и запустит: он\n\
          ставит WebView2 целиком, ничего не докачивая."
     );
@@ -116,12 +116,12 @@ pub fn ensure() -> Result<()> {
          {PAGE_HINT}:\n\
          {PAGE}\n\
          (Ctrl+C скопирует этот текст.)\n\n\
-         После установки запустите Axiom снова."
+         После установки запустите NovaFox снова."
     ));
     Err(err.context(Shown("WebView2 не найден, установить не вышло")))
 }
 
-/// Axiom не смог открыть окно: сказать об этом человеку. Раньше процесс просто
+/// NovaFox не смог открыть окно: сказать об этом человеку. Раньше процесс просто
 /// исчезал — после двух минут ожидания WebView2 (отчёт №61, 0x800705B4) человек
 /// не видел ничего и не знал, что делать.
 pub fn tell_start_failed(err: &anyhow::Error) {
@@ -132,7 +132,7 @@ pub fn tell_start_failed(err: &anyhow::Error) {
     }
     let text = if detail.contains("WebView2") {
         format!(
-            "Axiom не смог открыться: не запустился компонент\n\
+            "NovaFox не смог открыться: не запустился компонент\n\
              Microsoft Edge WebView2, которым он показывает страницы.\n\n\
              {detail}\n\n\
              Обычно помогает перезагрузить компьютер. Если нет —\n\
@@ -143,7 +143,7 @@ pub fn tell_start_failed(err: &anyhow::Error) {
         )
     } else {
         format!(
-            "Axiom не смог открыться:\n\n{detail}\n\n\
+            "NovaFox не смог открыться:\n\n{detail}\n\n\
              Попробуйте запустить его ещё раз.\n\
              (Ctrl+C скопирует этот текст.)"
         )
@@ -299,20 +299,20 @@ fn error_lines(text: &str, max: usize) -> Vec<String> {
 
 fn installed() -> bool {
     // Только для проверки этого окна (debug-сборка): будто WebView2 нет.
-    if cfg!(debug_assertions) && std::env::var_os("AXIOM_NO_WEBVIEW2").is_some() {
+    if cfg!(debug_assertions) && std::env::var_os("NOVAFOX_NO_WEBVIEW2").is_some() {
         return false;
     }
     wry::webview_version().is_ok()
 }
 
 /// Только для проверки окон установки (debug-сборка): установщики берутся с
-/// подставного сервера `AXIOM_WEBVIEW2_URL=http://127.0.0.1:<порт>` (`/bootstrapper`,
+/// подставного сервера `NOVAFOX_WEBVIEW2_URL=http://127.0.0.1:<порт>` (`/bootstrapper`,
 /// `/standalone`), а не с сайта Microsoft.
 fn test_server() -> Option<String> {
     if !cfg!(debug_assertions) {
         return None;
     }
-    let base = std::env::var("AXIOM_WEBVIEW2_URL").ok()?;
+    let base = std::env::var("NOVAFOX_WEBVIEW2_URL").ok()?;
     base.starts_with("http://127.0.0.1:")
         .then(|| base.trim_end_matches('/').to_string())
 }
@@ -324,7 +324,7 @@ fn install(url: &str, name: &str) -> Result<()> {
 /// Скачать установщик `url` под именем `name`, после скачивания позвать `downloaded`
 /// (как бы оно ни прошло), запустить установщик и дождаться WebView2.
 fn install_downloaded(url: &str, name: &str, downloaded: impl FnOnce()) -> Result<()> {
-    let dir = std::env::temp_dir().join(format!("axiom-webview2-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("novafox-webview2-{}", std::process::id()));
     fs::create_dir_all(&dir).context("не удалось создать временную папку")?;
     let setup = dir.join(name);
     let fetched = download(url, &setup);
@@ -439,7 +439,7 @@ const MB_OK: u32 = 0x0;
 const MB_YESNO: u32 = 0x4;
 const MB_ICONWARNING: u32 = 0x30;
 const MB_ICONINFORMATION: u32 = 0x40;
-/// Окна Axiom ещё нет: без этих флагов вопрос мог бы встать позади других окон.
+/// Окна NovaFox ещё нет: без этих флагов вопрос мог бы встать позади других окон.
 const MB_SETFOREGROUND: u32 = 0x1_0000;
 const MB_TOPMOST: u32 = 0x4_0000;
 const IDYES: i32 = 6;
@@ -449,7 +449,7 @@ fn wide(s: &str) -> Vec<u16> {
 }
 
 fn message(text: &str, kind: u32) -> i32 {
-    let (text, caption) = (wide(text), wide("Axiom"));
+    let (text, caption) = (wide(text), wide("NovaFox"));
     // SAFETY: строки с нулём на конце живут до конца вызова; окна-владельца нет.
     unsafe {
         MessageBoxW(
@@ -512,7 +512,7 @@ mod tests {
         let text = lines.join("\r\n");
         let mut bytes = vec![0xFF, 0xFE];
         bytes.extend(text.encode_utf16().flat_map(u16::to_le_bytes));
-        let path = std::env::temp_dir().join(format!("axiom-edge-log-{}.log", std::process::id()));
+        let path = std::env::temp_dir().join(format!("novafox-edge-log-{}.log", std::process::id()));
         fs::write(&path, &bytes)?;
         // Весь файл и нечётный конец: середина символа UTF-16 не должна сбить чтение.
         let whole = log_since(&path, 0, 1 << 20);

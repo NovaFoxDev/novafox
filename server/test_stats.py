@@ -28,7 +28,7 @@ KEY = "testkey123"
 
 def report(**over):
     r = {"kind": "crash", "version": "0.5.4", "os": "windows",
-         "text": "Axiom 0.5.4 · Windows 11 · WebView2 142\n\nПаника: всё сломалось", "log": "строка журнала\n"}
+         "text": "NovaFox 0.5.4 · Windows 11 · WebView2 142\n\nПаника: всё сломалось", "log": "строка журнала\n"}
     r.update(over)
     return r
 
@@ -136,15 +136,15 @@ class Server(unittest.TestCase):
         self.assertEqual(len(json.dumps(payload).encode()), stats.MAX_REPORT_BODY)
         self.assertEqual(self.request("POST", "/r", payload)[0], 204)
 
-    def test_github_downloads_count_only_axiom_files(self):
+    def test_github_downloads_count_only_novafox_files(self):
         releases = [
             {"prerelease": False, "assets": [
-                {"name": "Axiom-windows-x64.exe", "download_count": 62},
-                {"name": "axiom_amd64.deb", "download_count": 4},
-                {"name": "axiom-x86_64.pkg.tar.zst", "download_count": 8},
+                {"name": "NovaFox-windows-x64.exe", "download_count": 62},
+                {"name": "novafox_amd64.deb", "download_count": 4},
+                {"name": "novafox-x86_64.pkg.tar.zst", "download_count": 8},
                 {"name": "SHA256SUMS.txt", "download_count": 14}]},
             {"prerelease": True, "assets": [
-                {"name": "Axiom-windows-x64.exe", "download_count": 4},
+                {"name": "NovaFox-windows-x64.exe", "download_count": 4},
                 {"name": "VERSION", "download_count": 71},
                 {"name": "bad.exe", "download_count": "много"}]},
             "мусор",
@@ -177,8 +177,8 @@ class Server(unittest.TestCase):
 
     def beta_files(self, files):
         root = tempfile.mkdtemp(dir=self.tmp.name)
-        os.environ["AXIOM_STATS_BETA"] = root
-        self.addCleanup(os.environ.pop, "AXIOM_STATS_BETA", None)
+        os.environ["NOVAFOX_STATS_BETA"] = root
+        self.addCleanup(os.environ.pop, "NOVAFOX_STATS_BETA", None)
         for name, data in files.items():
             with open(os.path.join(root, name), "wb") as f:
                 f.write(data)
@@ -196,7 +196,7 @@ class Server(unittest.TestCase):
 
     def test_beta_application_is_approved_from_the_dashboard(self):
         token = secrets.token_hex(16)
-        self.beta_files({"VERSION": b"0.6.3-beta.400\nabc\n", "Axiom-windows-x64.exe": b"MZ beta"})
+        self.beta_files({"VERSION": b"0.6.3-beta.400\nabc\n", "NovaFox-windows-x64.exe": b"MZ beta"})
         auth = {"Authorization": f"Bearer {token}"}
         # До заявки: ключа сервер не знает.
         self.assertEqual(json.loads(self.request("POST", "/bs", {"t": token})[1]), {"status": "none"})
@@ -221,7 +221,7 @@ class Server(unittest.TestCase):
         self.assertEqual(json.loads(self.request("POST", "/bs", {"t": token})[1]), {"status": "approved"})
         st, body, _ = self.request("GET", "/b/VERSION", headers=auth)
         self.assertEqual((st, body), (200, "0.6.3-beta.400\nabc\n"))
-        self.assertEqual(self.request("GET", "/b/Axiom-windows-x64.exe", headers=auth)[1], "MZ beta")
+        self.assertEqual(self.request("GET", "/b/NovaFox-windows-x64.exe", headers=auth)[1], "MZ beta")
         # Чужой ключ и файл не из списка — нет.
         self.assertEqual(self.request("GET", "/b/VERSION",
                                       headers={"Authorization": "Bearer " + "c" * 32})[0], 401)
@@ -348,7 +348,7 @@ class Server(unittest.TestCase):
         self.assertEqual(self.request("GET", f"/d/{KEY}x")[0], 404)
 
     def test_first_line_skips_the_about_line(self):
-        self.assertEqual(stats.first_line("Axiom 0.5.4 · Windows · WebView2\n\nПаника: x"), "Паника: x")
+        self.assertEqual(stats.first_line("NovaFox 0.5.4 · Windows · WebView2\n\nПаника: x"), "Паника: x")
         self.assertEqual(stats.first_line("  \nВкладка не грузится\nподробности"), "Вкладка не грузится")
         self.assertEqual(stats.first_line(""), "")
 
@@ -446,7 +446,7 @@ class Server(unittest.TestCase):
 
     # ---------- старые сообщения: без ключа, узнаются по журналу ----------
 
-    HEADS = [f"=== Axiom 0.6.1-beta.14{i} · windows · 2026-11-26 1{i}:00:0{i} UTC ===" for i in range(4)]
+    HEADS = [f"=== NovaFox 0.6.1-beta.14{i} · windows · 2026-11-26 1{i}:00:0{i} UTC ===" for i in range(4)]
 
     def ask_full(self, **body):
         status, text, _ = self.request("POST", "/a", body)
@@ -455,7 +455,7 @@ class Server(unittest.TestCase):
 
     def test_old_message_is_claimed_by_its_journal(self):
         log = "\n".join(f"\n{h}\nсистема: Windows 11" for h in self.HEADS) + "\nещё строка\n"
-        text = "Axiom 0.6.1-beta.143 · Windows 11 · WebView2 158\n\nДобавьте «Что нового»"
+        text = "NovaFox 0.6.1-beta.143 · Windows 11 · WebView2 158\n\nДобавьте «Что нового»"
         self.assertEqual(self.request("POST", "/r", report(kind="user", text=text, log=log))[0], 204)
         rid = self.last_id()
         # Без ответа старых сообщений в списке нет; с ответом — только хэши, без текста.
@@ -486,7 +486,7 @@ class Server(unittest.TestCase):
         self.assertIn("исправлено ✓", self.request("GET", f"/d/{KEY}")[1])
 
     def test_old_message_without_journal_is_found_by_system_and_hour(self):
-        text = "Axiom 0.6.1-beta.137 · Windows 11 (сборка 26200) · WebView2 158\n\nбез журнала"
+        text = "NovaFox 0.6.1-beta.137 · Windows 11 (сборка 26200) · WebView2 158\n\nбез журнала"
         self.assertEqual(self.request("POST", "/r", report(kind="user", text=text, log=""))[0], 204)
         rid = self.last_id()
         self.assertEqual(self.answer(rid, s="reply", text="Уточните")[0], 303)
@@ -578,7 +578,7 @@ class Server(unittest.TestCase):
 
     def post_files(self, body, **kw):
         return self.request("POST", "/rf", body,
-                            headers={"Content-Type": "application/x-axiom-report"}, **kw)
+                            headers={"Content-Type": "application/x-novafox-report"}, **kw)
 
     def last_id(self):
         con = stats.db()
@@ -927,10 +927,10 @@ class Foreign(unittest.TestCase):
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
-        self.saved = stats.DB, stats.utcnow, os.environ.get("AXIOM_STATS_BETA")
+        self.saved = stats.DB, stats.utcnow, os.environ.get("NOVAFOX_STATS_BETA")
         stats.DB = os.path.join(self.tmp.name, "foreign.db")
-        os.environ["AXIOM_STATS_BETA"] = os.path.join(self.tmp.name, "beta")
-        os.makedirs(os.environ["AXIOM_STATS_BETA"])
+        os.environ["NOVAFOX_STATS_BETA"] = os.path.join(self.tmp.name, "beta")
+        os.makedirs(os.environ["NOVAFOX_STATS_BETA"])
         stats.init()
         stats.save_releases(self.RELEASES)
         self.beta("0.7.5-beta.255")
@@ -938,14 +938,14 @@ class Foreign(unittest.TestCase):
     def tearDown(self):
         stats.DB, stats.utcnow, beta = self.saved
         if beta is None:
-            os.environ.pop("AXIOM_STATS_BETA", None)
+            os.environ.pop("NOVAFOX_STATS_BETA", None)
         else:
-            os.environ["AXIOM_STATS_BETA"] = beta
+            os.environ["NOVAFOX_STATS_BETA"] = beta
         self.tmp.cleanup()
 
     def beta(self, version):
         """Бета, которую CI залил на сервер последней (файл VERSION: номер и коммит)."""
-        with open(os.path.join(os.environ["AXIOM_STATS_BETA"], "VERSION"), "w", encoding="utf-8") as f:
+        with open(os.path.join(os.environ["NOVAFOX_STATS_BETA"], "VERSION"), "w", encoding="utf-8") as f:
             f.write(f"{version}\n717f05d8f88eb0090d6d5463ff6ac8338fb1d8ea\n")
 
     def ping(self, v, at=None, **flags):
@@ -1013,7 +1013,7 @@ class Foreign(unittest.TestCase):
         self.assertEqual(self.ours("0.7.6"), 1)
         self.assertEqual(self.ours("0.7.5-beta.260"), 1)
         # Беты на сервере нет: в счёт — выпуски и беты от них, без предела номера.
-        os.remove(os.path.join(os.environ["AXIOM_STATS_BETA"], "VERSION"))
+        os.remove(os.path.join(os.environ["NOVAFOX_STATS_BETA"], "VERSION"))
         self.assertEqual(self.ours("0.7.6"), 0)
         self.assertEqual(self.ours("0.7.5-beta.999"), 1)
 

@@ -16,7 +16,7 @@ const SEARCH_ENGINES = [
 
 // ---------- подмена для сайтов (те же, что в src/tabs/identity.rs) ----------
 const AGENTS = [
-  { id: 'default', name: 'Как есть', note: 'Сайты видят настоящий Axiom' },
+  { id: 'default', name: 'Как есть', note: 'Сайты видят настоящий NovaFox' },
   { id: 'chrome', name: 'Chrome', note: 'Google Chrome на Windows — самый частый браузер' },
   { id: 'firefox', name: 'Firefox', note: 'Firefox на Windows' },
   { id: 'safari', name: 'Safari', note: 'Safari на Mac' },
@@ -49,7 +49,7 @@ const BUG_ACCEPT = 'image/png,image/jpeg,image/gif,image/webp,image/avif,video/*
 // ---------- сайты, которые не усыпляем (как в src/tabs/sleep.rs) ----------
 const MAX_SLEEP_SITES = 200;
 // Что браузер отправляет сам и как это выключить (её же показывает приветствие).
-const PRIVACY_URL = 'https://github.com/mylifeitsbest/axiom/blob/main/PRIVACY.md';
+const PRIVACY_URL = 'https://github.com/NovaFoxDev/NovaFox/blob/main/PRIVACY.md';
 // Страница донатов автора. Обычная ссылка: открывается во вкладке только по нажатию (ей пользуется и update.js).
 const DONATE_URL = 'https://www.donationalerts.com/r/senzorix';
 // Сайт для списка «не усыплять» (как sleep::site в Rust): https://www.YouTube.com/watch → youtube.com.
@@ -107,7 +107,7 @@ function searchQueryOf(href, custom) {
   if (search && (domain('bing.com') || domain('ecosia.org') || host === 'search.brave.com')) return clean(p('q'));
   if (domain('startpage.com') && (search || /^\/(sp\/search|do\/d?search)$/.test(u.pathname))) return clean(p('query') || p('q'));
   if (!searchTemplateOk(custom)) return null;
-  const MARK = 'axiomquerymark';
+  const MARK = 'novafoxquerymark';
   const t = new URL(String(custom).trim().replaceAll('%s', MARK));
   if (t.hostname !== u.hostname) return null;
   const cut = (s, tpl) => {
@@ -245,9 +245,9 @@ function createPanels(ax) {
         <h4>Темы</h4><div class="presets">${presetCards(false)}</div>
         <div class="card">
           ${ax.betaBuild ? row('Жидкое стекло', 'Эксперимент в бете. Полупрозрачные вкладки, блики и мягкое размытие в поиске. На слабых устройствах может снизить плавность.', toggle('data-key', 'liquidGlass'), 'data-kw="liquid glass стекло прозрачность бета эксперимент"') : ''}
-          <div class="srow col" data-kw="иконка логотип приложение панель задач окно значок axiom">
-            <span class="sl"><b>Значок Axiom</b><small>Для окон и новых вкладок. Значок ярлыка на рабочем столе останется прежним.</small></span>
-            <div class="seg ax-icons" data-key="windowIcon" role="group" aria-label="Значок Axiom">
+          <div class="srow col" data-kw="иконка логотип приложение панель задач окно значок novafox">
+            <span class="sl"><b>Значок NovaFox</b><small>Для окон и новых вкладок. Значок ярлыка на рабочем столе останется прежним.</small></span>
+            <div class="seg ax-icons" data-key="windowIcon" role="group" aria-label="Значок NovaFox">
               ${Object.entries(ax.WINDOW_ICONS).map(([v, name], i) => `<button data-v="${v}"><i class="ax-mark" style="--window-icon:${i * 25}%"></i>${name}</button>`).join('')}
             </div>
           </div>
@@ -265,7 +265,7 @@ function createPanels(ax) {
           ${row('Цвет фона', '', '<label class="cp big"><input type="color" data-key="bgColor" aria-label="Цвет фона"></label>', 'data-show="bgKind=color"')}
           ${row('Цвета градиента', 'Средний можно убрать крестиком', `<span class="cps"><label class="cp" title="Начало"><input type="color" data-key="bgFrom" aria-label="Начало градиента"></label>${colorPick('bgVia', 'Середина градиента', 'Без середины')}<label class="cp" title="Конец"><input type="color" data-key="bgTo" aria-label="Конец градиента"></label></span>`, 'data-show="bgKind=gradient"')}
           ${row('Направление', '', range('min="0" max="360" step="5" data-key="bgAngle"'), 'data-show="bgKind=gradient"')}
-          ${row('Картинка', 'Файл с компьютера. Axiom уменьшает его до размера экрана и хранит в своём профиле — в сеть картинка не уходит', `<span class="wp"><span class="wp-thumb" id="wpThumb"></span><button class="btn" data-act="wp-pick" id="wpPick">Выбрать…</button><button class="ib sm" data-act="wp-clear" id="wpClear" title="Убрать картинку" aria-label="Убрать картинку">${icon('trash')}</button><input type="file" id="wpFile" hidden accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp"></span>`, 'data-show="bgKind=image" data-kw="картинка обои фото изображение wallpaper"')}
+          ${row('Картинка', 'Файл с компьютера. NovaFox уменьшает его до размера экрана и хранит в своём профиле — в сеть картинка не уходит', `<span class="wp"><span class="wp-thumb" id="wpThumb"></span><button class="btn" data-act="wp-pick" id="wpPick">Выбрать…</button><button class="ib sm" data-act="wp-clear" id="wpClear" title="Убрать картинку" aria-label="Убрать картинку">${icon('trash')}</button><input type="file" id="wpFile" hidden accept="image/png,image/jpeg,image/webp,image/gif,image/avif,image/bmp"></span>`, 'data-show="bgKind=image" data-kw="картинка обои фото изображение wallpaper"')}
           ${row('Затемнение', 'Фон тонет в цвете темы — текст на нём читается лучше', range('min="0" max="0.8" step="0.05" data-key="bgDim"'), 'data-show="bgKind!=theme"')}
           ${row('Фон на новой вкладке', 'Вместо свечения — сам фон, чёткий', toggle('data-key', 'bgNewtab'), 'data-show="bgKind!=theme"')}
         </div>
@@ -283,8 +283,8 @@ function createPanels(ax) {
           ${row('Значки кнопок', '', colorPick('colIcons', 'Цвет значков'), 'data-kw="цвет значков иконки кнопки"')}
         </div>
         <h4>Сайты</h4><div class="card">
-          ${row('Тема сайтов', 'Сайты получают тему Axiom: в тёмном режиме DuckDuckGo, GitHub, YouTube и другие сами становятся тёмными', '<span class="pill-v" id="siteScheme"></span>')}
-          ${row('Тёмные сайты принудительно', 'Затемняет и сайты без своей тёмной темы. Применится после перезапуска Axiom.', toggle('data-bkey', 'force_dark'), 'id="forceDarkRow"')}
+          ${row('Тема сайтов', 'Сайты получают тему NovaFox: в тёмном режиме DuckDuckGo, GitHub, YouTube и другие сами становятся тёмными', '<span class="pill-v" id="siteScheme"></span>')}
+          ${row('Тёмные сайты принудительно', 'Затемняет и сайты без своей тёмной темы. Применится после перезапуска NovaFox.', toggle('data-bkey', 'force_dark'), 'id="forceDarkRow"')}
         </div>
         <h4>Текст</h4><div class="card">
           ${row('Шрифт', '', '<select data-key="font"><option value="system">Системный</option><option value="rounded">Округлый</option><option value="mono">Моноширинный</option><option value="serif">С засечками</option><option value="custom">Свой…</option></select>')}
@@ -344,15 +344,15 @@ function createPanels(ax) {
       home: `
         <div class="card">
           <div class="srow col" data-kw="главная домашняя стартовая новая вкладка свой сайт адрес запуск ctrl+t">
-            <span class="sl"><b>Свой сайт</b><small>Вместо страницы Axiom в новых вкладках и окнах. При запуске откроется, если вкладки не восстанавливаются. В инкогнито всегда открывается страница Axiom.</small></span>
+            <span class="sl"><b>Свой сайт</b><small>Вместо страницы NovaFox в новых вкладках и окнах. При запуске откроется, если вкладки не восстанавливаются. В инкогнито всегда открывается страница NovaFox.</small></span>
             <div class="inline home-url">
               <input id="homeUrl" type="text" spellcheck="false" autocomplete="off" maxlength="2048" placeholder="https://example.com" aria-label="Адрес главной страницы">
               <button class="btn primary" data-act="home-apply">Сохранить</button>
-              <button class="btn" data-act="home-clear" hidden>Вернуть Axiom</button>
+              <button class="btn" data-act="home-clear" hidden>Вернуть NovaFox</button>
             </div>
           </div>
         </div>
-        <h4>Страница Axiom</h4><div class="card">
+        <h4>Страница NovaFox</h4><div class="card">
           ${row('Часы', '', toggle('data-key', 'homeClock'))}
           ${row('Дата', '', toggle('data-key', 'homeDate'))}
           ${row('Строка поиска', 'Без неё текст сразу попадёт в адресную строку', toggle('data-key', 'homeSearch'))}
@@ -382,7 +382,7 @@ function createPanels(ax) {
       passwords: ax.passwords.sectionHtml(),
       security: ax.adblock.sectionHtml() + ax.perms.sectionHtml(),
       extensions: `
-        <div class="card" id="extUnavailable" hidden><div class="srow">Магазин расширений доступен в Axiom для Windows.</div></div>
+        <div class="card" id="extUnavailable" hidden><div class="srow">Магазин расширений доступен в NovaFox для Windows.</div></div>
         <div id="extWindows" hidden>
           <div class="ext-nav">
             <button type="button" class="btn primary" data-act="extension-store">${icon('puzzle')} Открыть Chrome Web Store</button>
@@ -422,7 +422,7 @@ function createPanels(ax) {
           <div class="srow" data-kw="добавить сайт напрямую домен"><span class="inline"><input type="text" id="pxBypassIn" placeholder="yandex.ru" spellcheck="false" maxlength="2048"><button class="btn primary" data-act="px-bypass-add">Добавить</button></span></div>
           <div class="ns-list" id="pxBypassList"></div>
         </div>
-        <div class="note">${icon('net')}<span>Прокси включается и выключается здесь или щитом на панели. Выключили WARP щитом — щит остаётся на месте, выключили здесь — щит прячется. Правый клик по щиту показывает состояние подключения. Через прокси идут вкладки и панель ИИ, а остальные программы на компьютере — напрямую, как и локальная сеть (роутер, localhost). Свой прокси в первый раз подключится после перезапуска Axiom — он произойдёт сам.</span></div>`,
+        <div class="note">${icon('net')}<span>Прокси включается и выключается здесь или щитом на панели. Выключили WARP щитом — щит остаётся на месте, выключили здесь — щит прячется. Правый клик по щиту показывает состояние подключения. Через прокси идут вкладки и панель ИИ, а остальные программы на компьютере — напрямую, как и локальная сеть (роутер, localhost). Свой прокси в первый раз подключится после перезапуска NovaFox — он произойдёт сам.</span></div>`,
       memory: `
         <div class="card">
           ${row('Диспетчер задач', 'Сколько оперативной памяти и процессора занимает каждая вкладка и сам браузер. Там же — усыпить тяжёлую вкладку. Сколько занимает вкладка, видно и при наведении на неё', '<button class="btn" data-act="tasks">Открыть · Shift+Esc</button>', 'data-kw="диспетчер задач память оперативка процессор нагрузка мегабайты тормозит жрёт shift esc"')}
@@ -455,21 +455,21 @@ function createPanels(ax) {
           <div class="srow" id="refCustomRow" data-kw="свой referer адрес"><span class="inline"><input type="text" id="refCustomIn" placeholder="https://www.google.com/" spellcheck="false"><button class="btn primary" data-act="ref-custom">Применить</button></span></div>
         </div>
         <div class="note">${icon('globe')}<span id="idNote"></span></div>
-        <div class="note">${icon('lock')}<span>Пароли и входы на сайты не переносятся: браузеры шифруют их так, что прочитать их может только сам браузер. Войдите на нужные сайты один раз — Axiom предложит сохранить пароль.</span></div>`,
+        <div class="note">${icon('lock')}<span>Пароли и входы на сайты не переносятся: браузеры шифруют их так, что прочитать их может только сам браузер. Войдите на нужные сайты один раз — NovaFox предложит сохранить пароль.</span></div>`,
       system: `
         <h4>Запуск</h4><div class="card">
-          ${row('Восстанавливать вкладки', 'Открывать вкладки, которые были при закрытии. Выключите — Axiom начнёт с новой вкладки (закреплённые останутся). После обновления, перезапуска самим Axiom и аварийного закрытия вкладки вернутся всегда', toggle('data-bkey', 'restore_tabs'), 'data-kw="восстанавливать вкладки сессия сохранение вкладок при перезапуске запуске открывать прошлые продолжить с того же места"')}
-          ${row('Открывать развёрнутым', 'Окно Axiom при запуске — на весь экран, как бы его ни закрыли', toggle('data-bkey', 'start_maximized'), 'data-kw="развёрнутым развернуть на весь экран полноэкранный максимизировать окно при запуске размер окна"')}
+          ${row('Восстанавливать вкладки', 'Открывать вкладки, которые были при закрытии. Выключите — NovaFox начнёт с новой вкладки (закреплённые останутся). После обновления, перезапуска самим NovaFox и аварийного закрытия вкладки вернутся всегда', toggle('data-bkey', 'restore_tabs'), 'data-kw="восстанавливать вкладки сессия сохранение вкладок при перезапуске запуске открывать прошлые продолжить с того же места"')}
+          ${row('Открывать развёрнутым', 'Окно NovaFox при запуске — на весь экран, как бы его ни закрыли', toggle('data-bkey', 'start_maximized'), 'data-kw="развёрнутым развернуть на весь экран полноэкранный максимизировать окно при запуске размер окна"')}
         </div>
         <div class="card">
           <div class="srow" id="instRow"><span class="sl"><b>Установка</b><small id="instNote"></small></span><span class="sc"><button class="btn primary" data-act="install" id="instBtn">Установить</button></span></div>
           <div class="srow"><span class="sl"><b>Браузер по умолчанию</b><small id="defNote"></small></span><span class="sc"><button class="btn" data-act="default" id="defBtn">Открыть параметры</button></span></div>
-          ${row('Отрисовка страниц', 'Если страницы мигают, когда двигаете окно, или Axiom закрывается сам (чаще на NVIDIA). «Без DMA-BUF» и «Без ускорения» — крайние меры: страницы рисует процессор, и на видео (например, YouTube) Axiom может вылетать. После трёх вылетов подряд вернётся «Авто». Применится после перезапуска Axiom', '<select data-bkey="gpu"><option value="auto">Авто</option><option value="no_dmabuf">Без DMA-BUF (может вылетать на видео)</option><option value="no_compositing">Без ускорения (может вылетать на видео)</option><option value="off">Ничего не менять</option></select>', 'id="gpuRow" hidden data-kw="nvidia мигание видеокарта wayland hyprland dmabuf видео вылет краш youtube"')}
-          ${row('Интерфейс без видеокарты', 'Панель, вкладки и островок рисует процессор: Axiom занимает меньше оперативной памяти. Страницы по-прежнему рисует видеокарта. Анимации интерфейса могут стать менее плавными. Применится после перезапуска Axiom', toggle('data-bkey', 'ui_cpu'), 'id="uiCpuRow" hidden data-kw="память оперативка озу ram видеокарта gpu ускорение интерфейс"')}
+          ${row('Отрисовка страниц', 'Если страницы мигают, когда двигаете окно, или NovaFox закрывается сам (чаще на NVIDIA). «Без DMA-BUF» и «Без ускорения» — крайние меры: страницы рисует процессор, и на видео (например, YouTube) NovaFox может вылетать. После трёх вылетов подряд вернётся «Авто». Применится после перезапуска NovaFox', '<select data-bkey="gpu"><option value="auto">Авто</option><option value="no_dmabuf">Без DMA-BUF (может вылетать на видео)</option><option value="no_compositing">Без ускорения (может вылетать на видео)</option><option value="off">Ничего не менять</option></select>', 'id="gpuRow" hidden data-kw="nvidia мигание видеокарта wayland hyprland dmabuf видео вылет краш youtube"')}
+          ${row('Интерфейс без видеокарты', 'Панель, вкладки и островок рисует процессор: NovaFox занимает меньше оперативной памяти. Страницы по-прежнему рисует видеокарта. Анимации интерфейса могут стать менее плавными. Применится после перезапуска NovaFox', toggle('data-bkey', 'ui_cpu'), 'id="uiCpuRow" hidden data-kw="память оперативка озу ram видеокарта gpu ускорение интерфейс"')}
         </div>
         <div class="card">
           <div class="srow" id="updRow"><span class="sl"><b>Обновления</b><small id="updNote"></small></span><span class="sc"><button class="btn ghost" data-act="notes" id="notesSet">Что нового</button><button class="btn" data-act="update" id="updSet">Проверить</button></span></div>
-          ${row('Проверять автоматически', 'Раз в несколько часов Axiom узнаёт у GitHub номер последней версии', toggle('data-bkey', 'check_updates'))}
+          ${row('Проверять автоматически', 'Раз в несколько часов NovaFox узнаёт у GitHub номер последней версии', toggle('data-bkey', 'check_updates'))}
           ${row('Бета-версии', 'Исправления и новинки сразу, не дожидаясь выхода версии. Возможны ошибки. Выключите — со следующей версии вернётесь на обычные', toggle('data-bkey', 'beta'), 'id="betaRow" hidden data-kw="бета тест beta ранние сборки"')}
           <div class="srow" id="betaApplyRow" hidden data-kw="бета тест beta ранние сборки заявка закрытая"><span class="sl"><b>Бета-тест</b><small id="betaNote"></small></span><span class="sc"><button class="btn" data-act="beta-open" id="betaOpen">Подать заявку</button></span></div>
           <div class="bug-box beta-box" id="betaBox" hidden>
@@ -479,29 +479,29 @@ function createPanels(ax) {
           </div>
         </div>
         <div class="card">
-          ${row('Статистика использования', 'Раз в час Axiom сообщает разработчику номер версии, систему и запускали ли его сегодня, на этой неделе, в этом месяце. Без адресов, истории и номера браузера — по этим данным не узнать, кто вы', toggle('data-bkey', 'usage_stats'), 'data-kw="статистика телеметрия пинг счётчик приватность конфиденциальность данные"')}
-          ${row('Что отправляет Axiom', 'Всё, что браузер отправляет сам, куда и как это выключить', '<button class="btn" data-act="privacy">Политика конфиденциальности</button>', 'data-kw="приватность конфиденциальность политика данные privacy телеметрия"')}
-          ${row('Отправлять отчёты об ошибках', 'Автоматически отправлять разработчику отчёт, если Axiom вылетит. Без адресов страниц и личных данных.', toggle('data-bkey', 'crash_reports'), 'data-kw="отчёт ошибка вылет краш crash баг падение"')}
+          ${row('Статистика использования', 'Раз в час NovaFox сообщает разработчику номер версии, систему и запускали ли его сегодня, на этой неделе, в этом месяце. Без адресов, истории и номера браузера — по этим данным не узнать, кто вы', toggle('data-bkey', 'usage_stats'), 'data-kw="статистика телеметрия пинг счётчик приватность конфиденциальность данные"')}
+          ${row('Что отправляет NovaFox', 'Всё, что браузер отправляет сам, куда и как это выключить', '<button class="btn" data-act="privacy">Политика конфиденциальности</button>', 'data-kw="приватность конфиденциальность политика данные privacy телеметрия"')}
+          ${row('Отправлять отчёты об ошибках', 'Автоматически отправлять разработчику отчёт, если NovaFox вылетит. Без адресов страниц и личных данных.', toggle('data-bkey', 'crash_reports'), 'data-kw="отчёт ошибка вылет краш crash баг падение"')}
           <div class="srow" data-kw="баг ошибка отчёт проблема жалоба не работает ответ разработчика сообщения скриншот снимок экрана фото видео файл"><span class="sl"><b>Сообщить о проблеме</b><small>Что-то сломалось или ведёт себя странно — расскажите, это уйдёт разработчику</small></span><span class="sc"><button class="btn" data-act="bug-open" id="bugOpen">Сообщить о проблеме</button></span></div>
           <div class="bug-box" id="bugBox" hidden>
             <textarea id="bugText" maxlength="4000" placeholder="Что не работает?"></textarea>
             <div class="bug-files" id="bugFiles" hidden></div>
             <div class="bug-attach"><button class="btn" data-act="bug-attach">${icon('clip')}Приложить файлы</button><small id="bugFilesNote">Снимки экрана, фото, видео, текст — до ${BUG_MAX_FILES} файлов и ${BUG_MAX_MB} МБ. Можно перетащить сюда или вставить снимок через Ctrl+V</small></div>
             <input type="file" id="bugPick" multiple hidden accept="${BUG_ACCEPT}">
-            <label class="bug-log"><input type="checkbox" class="tg" id="bugLog" checked><span class="sl"><b>Приложить журнал</b><small id="bugLogNote">Последние записи Axiom о его работе</small></span></label>
-            <div class="btns"><button class="btn primary" data-act="bug-send" id="bugSend">Отправить</button><button class="btn ghost" data-act="bug-cancel">Отмена</button><small class="bug-hint">Если разработчик ответит, ответ появится здесь же, в Axiom</small></div>
+            <label class="bug-log"><input type="checkbox" class="tg" id="bugLog" checked><span class="sl"><b>Приложить журнал</b><small id="bugLogNote">Последние записи NovaFox о его работе</small></span></label>
+            <div class="btns"><button class="btn primary" data-act="bug-send" id="bugSend">Отправить</button><button class="btn ghost" data-act="bug-cancel">Отмена</button><small class="bug-hint">Если разработчик ответит, ответ появится здесь же, в NovaFox</small></div>
           </div>
           <div class="msgs" id="msgList" hidden></div>
         </div>
         <div class="note">${icon('monitor')}<span id="sysNote"></span></div>
-        <div class="about" data-kw="поддержать автора донат донейшен donationalerts помочь деньги спасибо задонатить"><span class="about-logo">${logoSvg(44, 'about')}</span><span class="about-t"><b>Axiom</b><small id="verNote"></small></span><button class="btn donate" data-act="donate" title="Axiom бесплатный. Нравится — поддержите автора на DonationAlerts">${icon('heart')}Поддержать автора</button></div>`,
+        <div class="about" data-kw="поддержать автора донат донейшен donationalerts помочь деньги спасибо задонатить"><span class="about-logo">${logoSvg(44, 'about')}</span><span class="about-t"><b>NovaFox</b><small id="verNote"></small></span><button class="btn donate" data-act="donate" title="NovaFox бесплатный. Нравится — поддержите автора на DonationAlerts">${icon('heart')}Поддержать автора</button></div>`,
       helper: helper.sectionHtml(),
       keys: `<div class="card keys">${KEYS.map(([k, v]) => `<div class="krow"><span>${v}</span><span>${kbd(k)}</span></div>`).join('')}</div>`,
     };
 
     sheet.innerHTML = `<div class="sheet-card">
       <nav class="snav">
-        <div class="snav-head"><i class="ax-mark"></i><span><b>Настройки</b><small>Axiom</small></span></div>
+        <div class="snav-head"><i class="ax-mark"></i><span><b>Настройки</b><small>NovaFox</small></span></div>
         <label class="sfind">${icon('search')}<input id="setFind" type="text" placeholder="Найти настройку" spellcheck="false"></label>
         ${SECTIONS.map((s) => `<button class="snav-b" data-sec="${s.id}">${icon(s.icon)}<span>${s.title}</span></button>`).join('')}
         <span class="grow"></span>
@@ -576,13 +576,13 @@ function createPanels(ax) {
       if (section === 'extensions') syncExtensions();
       syncHistoryNote();
       $('#instRow').hidden = !sys.can_install;
-      $('#instNote').textContent = sys.installed ? 'Установлен в профиль пользователя, есть в меню «Пуск»' : 'Сейчас запущена переносная копия. Установка скопирует Axiom в профиль и добавит в «Пуск».';
+      $('#instNote').textContent = sys.installed ? 'Установлен в профиль пользователя, есть в меню «Пуск»' : 'Сейчас запущена переносная копия. Установка скопирует NovaFox в профиль и добавит в «Пуск».';
       $('#instBtn').textContent = sys.installed ? 'Обновить регистрацию' : 'Установить';
-      $('#defNote').textContent = sys.default_browser ? 'Axiom — браузер по умолчанию' : 'Сейчас по умолчанию другой браузер';
+      $('#defNote').textContent = sys.default_browser ? 'NovaFox — браузер по умолчанию' : 'Сейчас по умолчанию другой браузер';
       $('#defBtn').textContent = win ? 'Открыть параметры' : 'Сделать основным';
       $('#sysNote').textContent = win
-        ? 'Windows не разрешает программам самим становиться браузером по умолчанию: Axiom откроет нужную страницу параметров, там достаточно выбрать Axiom.'
-        : 'Axiom установлен пакетом (apt или pacman) и обновляется вместе с системой. Браузер по умолчанию меняется через xdg-settings.';
+        ? 'Windows не разрешает программам самим становиться браузером по умолчанию: NovaFox откроет нужную страницу параметров, там достаточно выбрать NovaFox.'
+        : 'NovaFox установлен пакетом (apt или pacman) и обновляется вместе с системой. Браузер по умолчанию меняется через xdg-settings.';
       syncUpdate(sys);
       $('#verNote').textContent = `Версия ${sys.version || ''} · Rust + ${win ? 'WebView2' : sys.platform === 'linux' ? 'WebKitGTK' : 'WebKit'}`;
       syncImportList(sys.browsers || []);
@@ -626,8 +626,8 @@ function createPanels(ax) {
     $('#betaRow').hidden = !u?.beta_available || access !== 'approved';
     $('#betaApplyRow').hidden = !u?.beta_available || access === 'approved';
     $('#betaNote').textContent = {
-      none: 'Бета-версии — по заявке. Подайте её. После одобрения Axiom предложит установить бету',
-      pending: 'Заявка отправлена и ждёт решения. После одобрения Axiom предложит установить бету',
+      none: 'Бета-версии — по заявке. Подайте её. После одобрения NovaFox предложит установить бету',
+      pending: 'Заявка отправлена и ждёт решения. После одобрения NovaFox предложит установить бету',
       rejected: 'Заявку отклонили. Можно подать снова',
       revoked: 'Доступ к бета-тесту отозван',
     }[access] || '';
@@ -1009,8 +1009,8 @@ function createPanels(ax) {
     $('#refRow', box).hidden = !spoof;
     $('#refCustomRow', box).hidden = !spoof || !ref.custom;
     $('#idNote', box).textContent = spoof
-      ? 'Только для вкладок: панель ИИ и сам Axiom не меняются. Новые запросы идут с подменой сразу, открытые страницы получат новый User-Agent после обновления. Если сайт перестал пускать или показывать картинки — верните «Как есть».'
-      : 'Только для вкладок: панель ИИ и сам Axiom не меняются. Открытые страницы получат новый User-Agent после обновления.';
+      ? 'Только для вкладок: панель ИИ и сам NovaFox не меняются. Новые запросы идут с подменой сразу, открытые страницы получат новый User-Agent после обновления. Если сайт перестал пускать или показывать картинки — верните «Как есть».'
+      : 'Только для вкладок: панель ИИ и сам NovaFox не меняются. Открытые страницы получат новый User-Agent после обновления.';
     for (const [id, v] of [['uaCustomIn', B.user_agent_custom], ['refCustomIn', B.referer_custom]]) {
       const input = $(`#${id}`, box);
       if (document.activeElement !== input && !input.classList.contains('bad')) input.value = v || '';
@@ -1096,7 +1096,7 @@ function createPanels(ax) {
     input.blur();
     ax.saveSettings(true);
     sync();
-    ax.toast(url ? 'Сайт откроется в новой вкладке' : 'Возвращена страница Axiom');
+    ax.toast(url ? 'Сайт откроется в новой вкладке' : 'Возвращена страница NovaFox');
   }
   function applyCustomSearch() {
     const input = $('#seCustomIn');
@@ -1160,8 +1160,8 @@ function createPanels(ax) {
       ax.B[el.dataset.bkey] = el.dataset.bkey === 'live_tabs' ? rangeToLive(v) : v;
       ax.saveSettings();
       ax.refresh();
-      if (el.dataset.bkey === 'gpu' && (el.value === 'no_dmabuf' || el.value === 'no_compositing')) ax.toast('Перезапустите Axiom, чтобы применить. Начнёт вылетать на видео — верните «Авто»');
-      else if (['force_dark', 'gpu', 'ui_cpu'].includes(el.dataset.bkey)) ax.toast('Перезапустите Axiom, чтобы применить');
+      if (el.dataset.bkey === 'gpu' && (el.value === 'no_dmabuf' || el.value === 'no_compositing')) ax.toast('Перезапустите NovaFox, чтобы применить. Начнёт вылетать на видео — верните «Авто»');
+      else if (['force_dark', 'gpu', 'ui_cpu'].includes(el.dataset.bkey)) ax.toast('Перезапустите NovaFox, чтобы применить');
     }
   }
 
@@ -1297,7 +1297,7 @@ function createPanels(ax) {
     if ($('#bugSend').classList.contains('busy')) return;
     if (!text) { ax.toast('Опишите, что не работает'); input.focus(); return; }
     $('#bugSend').classList.add('busy');
-    // Файлы ещё переписываются в Axiom — отчёт уйдёт, как только они допишутся.
+    // Файлы ещё переписываются в NovaFox — отчёт уйдёт, как только они допишутся.
     if (bugFiles.some((f) => f.state === 'wait' || f.state === 'copy')) { bugSendLater = true; return; }
     const files = bugFiles.filter((f) => f.state === 'ok').map((f) => ({ slot: f.slot, name: f.name }));
     ax.send({ cmd: 'report', text, log: $('#bugLog').checked, files });
@@ -1422,7 +1422,7 @@ function createPanels(ax) {
         <span class="nm"><b title="${esc(f.name)}">${esc(f.name)}</b><small></small></span>
         <button class="ib sm" data-act="bug-unattach" data-slot="${f.slot}" title="Убрать">${icon('x')}</button>
         <span class="bar"><i></i></span></div>`).join('')
-      + (bugFiles.length ? '<p class="bug-files-note">У фото и видео Axiom уберёт место съёмки и данные камеры. То, что видно на самом снимке, уйдёт как есть.</p>' : '');
+      + (bugFiles.length ? '<p class="bug-files-note">У фото и видео NovaFox уберёт место съёмки и данные камеры. То, что видно на самом снимке, уйдёт как есть.</p>' : '');
     for (const f of bugFiles) renderBugFile(f);
     const note = $('#bugFilesNote');
     if (note) {
@@ -1474,7 +1474,7 @@ function createPanels(ax) {
     const n = Math.max(0, +m.log || 0);
     // Журнал WARP Rust прикладывает сам, если WARP включали недавно.
     note.textContent = n
-      ? `${size(n)} — последние записи Axiom о его работе${m.warp ? ' и журнал WARP' : ''}, без адресов страниц и личных данных`
+      ? `${size(n)} — последние записи NovaFox о его работе${m.warp ? ' и журнал WARP' : ''}, без адресов страниц и личных данных`
       : 'Журнал пока пуст';
   }
   // «Написать ещё» из ответа разработчика: открыть форму, когда откроются настройки.
@@ -1516,7 +1516,7 @@ function createPanels(ax) {
   // ---------- WARP и прокси ----------
   // Состояние щита (net::View): галочка включает и выключает сам прокси, как и щит.
   let PX = { ready: false, on: false, state: 'absent', kind: 'warp', addr: '', env: false };
-  // Чем сейчас должны идти вкладки: AXIOM_PROXY важнее настроек.
+  // Чем сейчас должны идти вкладки: NOVAFOX_PROXY важнее настроек.
   const pickedMode = () => (ax.B.proxy_mode === 'custom' ? 'custom' : 'warp');
   const proxyMode = () => (PX.env ? 'custom' : pickedMode());
   function onProxy(m) {
@@ -1548,8 +1548,8 @@ function createPanels(ax) {
       : s === 'absent' ? 'Выключен. Для первого подключения установите WARP'
       : s === 'installing' ? 'Установка WARP…'
       : s === 'unset' ? 'Впишите адрес своего прокси ниже'
-      : s === 'restarting' ? 'Axiom перезапускается, чтобы подключить прокси'
-      : s === 'restart' ? 'Перезапустите Axiom, чтобы подключить прокси'
+      : s === 'restarting' ? 'NovaFox перезапускается, чтобы подключить прокси'
+      : s === 'restart' ? 'Перезапустите NovaFox, чтобы подключить прокси'
       : !PX.on ? 'Выключен: вкладки идут напрямую'
       : s === 'up' ? `Включён: вкладки и панель ИИ идут через ${via}`
       : s === 'down' ? (warp ? 'Включён, но не подключается — страницы не открываются' : 'Включён, но прокси не отвечает — страницы не открываются')
@@ -1557,7 +1557,7 @@ function createPanels(ax) {
     const input = $('#pxIn', box);
     if (document.activeElement !== input) input.value = ax.B.proxy_custom || '';
     syncBypass(box);
-    $('#pxNote', box).textContent = PX.env ? `Сейчас действует AXIOM_PROXY: ${PX.addr} — настройки применятся без неё`
+    $('#pxNote', box).textContent = PX.env ? `Сейчас действует NOVAFOX_PROXY: ${PX.addr} — настройки применятся без неё`
       : picked === 'warp' ? 'Бесплатно и вписывать ничего не нужно: сайты видят адрес Cloudflare, а не ваш'
       : 'Свой SOCKS5- или HTTP-прокси: впишите его адрес ниже';
   }
@@ -1691,7 +1691,7 @@ function createPanels(ax) {
         return `<div class="srow imp-row">${mark(b)}<span class="sl"><b>${esc(b.name)}</b>${sub}</span>
           <span class="sc"><button class="btn${i === 0 ? ' primary' : ''}${importState.busy === b.id ? ' busy' : ''}" data-act="import" data-browser="${esc(b.id)}">Перенести</button></span></div>`;
       }).join('')
-      : `<div class="srow"><span class="sl"><b>Других браузеров не нашлось</b><small>Axiom переносит закладки и историю из Chrome, Edge, Яндекс Браузера, Opera, Brave, Vivaldi, Firefox и Zen.</small></span></div>`;
+      : `<div class="srow"><span class="sl"><b>Других браузеров не нашлось</b><small>NovaFox переносит закладки и историю из Chrome, Edge, Яндекс Браузера, Opera, Brave, Vivaldi, Firefox и Zen.</small></span></div>`;
   }
 
   function bindSheet() {
@@ -1879,7 +1879,7 @@ function createPanels(ax) {
       <div class="onb-card">
         <section class="step" data-step="hello">
           <div class="onb-logo">${logoSvg(112, 'onb', true)}</div>
-          <h1>Axiom</h1>
+          <h1>NovaFox</h1>
           <p class="lead">Лёгкий браузер. Минимум памяти, никакого лишнего шума<br>и ИИ на расстоянии одного сочетания клавиш.</p>
           <div class="onb-actions"><button class="btn primary big" data-onb="next">Начать ${icon('arrowR')}</button></div>
         </section>
@@ -1908,7 +1908,7 @@ function createPanels(ax) {
         <section class="step" data-step="system">
           <div class="step-ic">${icon('monitor')}</div>
           <h2>Сделать основным?</h2>
-          <p class="lead">Ссылки из Telegram, почты и других программ будут открываться в Axiom.</p>
+          <p class="lead">Ссылки из Telegram, почты и других программ будут открываться в NovaFox.</p>
           <div class="card onb-cardw">
             <div class="srow" id="onbInstRow"><span class="sl"><b>Установить в систему</b><small id="onbInst"></small></span><span class="sc"><button class="btn primary" data-act="install" id="onbInstBtn">Установить</button></span></div>
             <div class="srow"><span class="sl"><b>Браузер по умолчанию</b><small id="onbDef"></small></span><span class="sc"><button class="btn" data-act="default" id="onbDefBtn">Выбрать</button></span></div>
@@ -1916,14 +1916,14 @@ function createPanels(ax) {
         </section>
         <section class="step" data-step="privacy">
           <div class="step-ic">${icon('shield')}</div>
-          <h2>Что Axiom отправляет</h2>
-          <p class="lead">Ваши страницы, история и закладки остаются на компьютере. Сам Axiom отправляет только это — и всё можно выключить.</p>
+          <h2>Что NovaFox отправляет</h2>
+          <p class="lead">Ваши страницы, история и закладки остаются на компьютере. Сам NovaFox отправляет только это — и всё можно выключить.</p>
           <div class="card onb-cardw">
-            ${row('Статистика использования', 'Раз в час: версия, система и запускали ли Axiom сегодня. Без адресов и номера браузера', toggle('data-bkey', 'usage_stats'))}
-            ${row('Отчёты об ошибках', 'Если Axiom вылетит: что сломалось и конец журнала, без адресов страниц', toggle('data-bkey', 'crash_reports'))}
-            ${row('Проверять обновления', 'Раз в несколько часов Axiom узнаёт у GitHub номер последней версии', toggle('data-bkey', 'check_updates'))}
+            ${row('Статистика использования', 'Раз в час: версия, система и запускали ли NovaFox сегодня. Без адресов и номера браузера', toggle('data-bkey', 'usage_stats'))}
+            ${row('Отчёты об ошибках', 'Если NovaFox вылетит: что сломалось и конец журнала, без адресов страниц', toggle('data-bkey', 'crash_reports'))}
+            ${row('Проверять обновления', 'Раз в несколько часов NovaFox узнаёт у GitHub номер последней версии', toggle('data-bkey', 'check_updates'))}
             ${row('Подсказки поиска', 'Пока вы набираете запрос, текст уходит в выбранную поисковую систему — она подсказывает популярные запросы', toggle('data-bkey', 'search_suggest'))}
-            ${row('Списки фильтров рекламы', 'Раз в 4 дня Axiom скачивает свежие EasyList и RuAdList — только сами списки, ничего о вас', toggle('data-bkey', 'adblock_updates'))}
+            ${row('Списки фильтров рекламы', 'Раз в 4 дня NovaFox скачивает свежие EasyList и RuAdList — только сами списки, ничего о вас', toggle('data-bkey', 'adblock_updates'))}
           </div>
           <p class="onb-small">Подробно — в Настройки → Система → «Политика конфиденциальности»</p>
         </section>
@@ -1984,14 +1984,14 @@ function createPanels(ax) {
     const sys = ax.system();
     const win = sys.platform === 'windows';
     $('#onbInstRow').hidden = !sys.can_install;
-    $('#onbInst').textContent = sys.installed ? 'Готово: Axiom в профиле и в меню «Пуск»' : 'Скопирует Axiom в профиль и добавит в меню «Пуск»';
+    $('#onbInst').textContent = sys.installed ? 'Готово: NovaFox в профиле и в меню «Пуск»' : 'Скопирует NovaFox в профиль и добавит в меню «Пуск»';
     const btn = $('#onbInstBtn');
     btn.classList.remove('busy');
     btn.innerHTML = sys.installed ? `${icon('check')} Установлен` : 'Установить';
     btn.disabled = !!sys.installed;
     $('#onbDef').textContent = sys.default_browser
-      ? 'Axiom уже браузер по умолчанию'
-      : win ? 'Windows откроет параметры — выберите там Axiom' : 'Одна кнопка — и ссылки откроются в Axiom';
+      ? 'NovaFox уже браузер по умолчанию'
+      : win ? 'Windows откроет параметры — выберите там NovaFox' : 'Одна кнопка — и ссылки откроются в NovaFox';
     $('#onbDefBtn').textContent = win ? 'Выбрать' : 'Сделать основным';
   }
   function syncOnbImport() {
@@ -2001,7 +2001,7 @@ function createPanels(ax) {
     const one = list.length === 1 ? list[0] : null;
     $('#onbImpTitle').textContent = !list.length ? 'Других браузеров не нашлось'
       : one ? `Перенести из ${one.from}?` : 'Откуда перенести?';
-    $('#onbImpLead').textContent = !list.length ? 'Начнём с чистого листа: закладки и история появятся сами, пока вы пользуетесь Axiom.'
+    $('#onbImpLead').textContent = !list.length ? 'Начнём с чистого листа: закладки и история появятся сами, пока вы пользуетесь NovaFox.'
       : one ? 'Закладки и история переедут за пару секунд. Браузер можно не закрывать.'
         : 'Нашли несколько браузеров — выберите, где ваши закладки. Браузер можно не закрывать.';
     const pick = $('#onbPick');
@@ -2035,7 +2035,7 @@ function createPanels(ax) {
   }
   function onInstalled(m) {
     $$('[data-act=install]').forEach((b) => b.classList.remove('busy'));
-    ax.toast(m.ok ? 'Axiom установлен' : `Не удалось установить: ${m.error}`);
+    ax.toast(m.ok ? 'NovaFox установлен' : `Не удалось установить: ${m.error}`);
   }
   // Только для разработки (#import:браузер): начать перенос, когда придёт список браузеров.
   let pendingImport = '';

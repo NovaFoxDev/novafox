@@ -8,11 +8,11 @@
   'use strict';
   // До любых обработчиков: во фреймах (реклама, чужие виджеты) менеджер молчит.
   if (window !== window.top) return;
-  if (window.__axiomPasswordCapture) return;
-  Object.defineProperty(window, '__axiomPasswordCapture', { value: true });
+  if (window.__novafoxPasswordCapture) return;
+  Object.defineProperty(window, '__novafoxPasswordCapture', { value: true });
 
   // Транспорт берём сразу, пока скрипты сайта ещё не начали работать.
-  const webkit = window.webkit?.messageHandlers?.axiomPassword;
+  const webkit = window.webkit?.messageHandlers?.novafoxPassword;
   const webview = window.chrome?.webview;
   const post = webkit ? body => webkit.postMessage(body)
     : webview?.postMessage ? webview.postMessage.bind(webview) : null;
@@ -21,13 +21,13 @@
   // При смене настройки тот же канал отключает уже загруженные страницы.
   let enabled = false;
   if (webkit) {
-    window.__axiomPasswordSet = on => { enabled = on === true; };
+    window.__novafoxPasswordSet = on => { enabled = on === true; };
   } else {
     webview.addEventListener('message', e => {
-      if (typeof e.data?.axiomCapture === 'boolean') enabled = e.data.axiomCapture;
+      if (typeof e.data?.novafoxCapture === 'boolean') enabled = e.data.novafoxCapture;
     });
   }
-  post('axiomCaptureReady');
+  post('novafoxCaptureReady');
   const stringify = JSON.stringify;
   // Сайт документа, прочитанный здесь: Rust сверяет его со своим адресом вкладки.
   const send = message => post(stringify({ ...message, origin: location.origin }));
@@ -41,7 +41,7 @@
       (/\busername\b/.test(input.autocomplete) || !!input.form?.querySelector('input[type="password"]:not([autocomplete~="new-password"])'));
     if (!login && input.type !== 'password') return;
     const rect = input.getBoundingClientRect();
-    send({ axiomPasswordField: true, x: Math.max(0, Math.min(1, rect.left / innerWidth)),
+    send({ novafoxPasswordField: true, x: Math.max(0, Math.min(1, rect.left / innerWidth)),
       y: Math.max(0, Math.min(1, rect.bottom / innerHeight)) });
   }, true);
 
@@ -67,7 +67,7 @@
       const username = user ? user.value : '';
       const password = fields[0].value;
       if (!password || password.length > 4096 || username.length > 1024) return;
-      send({ axiomPassword: 1, username, password });
+      send({ novafoxPassword: 1, username, password });
     } catch {
       // Страница может заменить DOM-API; менеджер при этом просто молчит.
     }

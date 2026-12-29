@@ -1,9 +1,9 @@
 [package]
-name = "mybrowser"
+name = "novafox"
 version = "1.0.0"
 edition = "2024"
 description = "Легкий десктопний браузер на Rust: мінімум пам'яті, DuckDuckGo та панель Google AI Mode"
-repository = "https://github.com/veterpustyni514-alt/mybrowser"
+repository = "https://github.com/NovaFoxDev/NovaFox"
 readme = "README.md"
 license = "MIT"
 publish = false
@@ -53,7 +53,7 @@ windows = { version = "0.62", features = [
     "Win32_Foundation",
     "Win32_System_Com",
     "Win32_System_Com_StructuredStorage",
-    # WARP: usque в задании, которое система закрывает вместе с Axiom (src/net/warp.rs).
+    # WARP: usque в задании, которое система закрывает вместе с NovaFox (src/net/warp.rs).
     "Win32_Security",
     "Win32_System_JobObjects",
     "Win32_System_Threading",
@@ -70,7 +70,7 @@ windows = { version = "0.62", features = [
     # Окно выбора папки загрузок и файла CSV (src/system/dialog.rs).
     "Win32_UI_Shell_Common",
     "Win32_UI_WindowsAndMessaging",
-    # Подпись звука Axiom в микшере громкости (src/system/mixer.rs).
+    # Подпись звука NovaFox в микшере громкости (src/system/mixer.rs).
     "Win32_Media_Audio",
     "Win32_System_Variant",
 ] }
@@ -98,14 +98,14 @@ miniz_oxide = "0.9.1"
 winresource = "0.1.34"
 
 # Пакет для Debian, Ubuntu і Kali: `cargo deb --no-build` після `cargo build --release`.
-# Ім'я `mybrowser`: в Debian вже є пакет `axiom` (система комп'ютерної алгебри).
+# Ім'я `novafox`: в Debian вже є пакет `novafox` (система комп'ютерної алгебри).
 [package.metadata.deb]
-name = "mybrowser"
-# Наш перший .deb (1.0.0) називається `mybrowser`; система алгебри з версією 2021xxxx під умову не потрапляє.
-replaces = "mybrowser (<< 1.0.1)"
-breaks = "mybrowser (<< 1.0.1)"
-maintainer = "MyBrowser contributors <mybrowser@users.noreply.github.com>"
-copyright = "2026, MyBrowser contributors"
+name = "novafox"
+# Наш перший .deb (1.0.0) називається `novafox`; система алгебри з версією 2021xxxx під умову не потрапляє.
+replaces = "novafox (<< 1.0.1)"
+breaks = "novafox (<< 1.0.1)"
+maintainer = "NovaFox contributors <novafox@users.noreply.github.com>"
+copyright = "2026, NovaFox contributors"
 section = "web"
 priority = "optional"
 depends = "$auto, xdg-utils, curl, gstreamer1.0-plugins-good"
@@ -117,18 +117,18 @@ extended-description = """\
 DuckDuckGo у вкладці та Google AI Mode в бічній панелі, проксі тільки для \
 панелі ІІ, спящі вкладки і тонка налаштування вигляду."""
 assets = [
-    ["target/release/mybrowser", "usr/bin/mybrowser", "755"],
-    ["packaging/linux/axiom-browser.desktop", "usr/share/applications/", "644"],
-    ["assets/logo.svg", "usr/share/icons/hicolor/scalable/apps/mybrowser.svg", "644"],
-    ["assets/linux/axiom-16.png", "usr/share/icons/hicolor/16x16/apps/mybrowser.png", "644"],
-    ["assets/linux/axiom-24.png", "usr/share/icons/hicolor/24x24/apps/mybrowser.png", "644"],
-    ["assets/linux/axiom-32.png", "usr/share/icons/hicolor/32x32/apps/mybrowser.png", "644"],
-    ["assets/linux/axiom-48.png", "usr/share/icons/hicolor/48x48/apps/mybrowser.png", "644"],
-    ["assets/linux/axiom-64.png", "usr/share/icons/hicolor/64x64/apps/mybrowser.png", "644"],
-    ["assets/linux/axiom-128.png", "usr/share/icons/hicolor/128x128/apps/mybrowser.png", "644"],
-    ["assets/linux/axiom-256.png", "usr/share/icons/hicolor/256x256/apps/mybrowser.png", "644"],
-    ["assets/linux/axiom-512.png", "usr/share/icons/hicolor/512x512/apps/mybrowser.png", "644"],
-    ["LICENSES/byedpi.txt", "usr/share/doc/mybrowser/byedpi-LICENSE", "644"],
+    ["target/release/novafox", "usr/bin/novafox", "755"],
+    ["packaging/linux/novafox-browser.desktop", "usr/share/applications/", "644"],
+    ["assets/logo.svg", "usr/share/icons/hicolor/scalable/apps/novafox.svg", "644"],
+    ["assets/linux/novafox-16.png", "usr/share/icons/hicolor/16x16/apps/novafox.png", "644"],
+    ["assets/linux/novafox-24.png", "usr/share/icons/hicolor/24x24/apps/novafox.png", "644"],
+    ["assets/linux/novafox-32.png", "usr/share/icons/hicolor/32x32/apps/novafox.png", "644"],
+    ["assets/linux/novafox-48.png", "usr/share/icons/hicolor/48x48/apps/novafox.png", "644"],
+    ["assets/linux/novafox-64.png", "usr/share/icons/hicolor/64x64/apps/novafox.png", "644"],
+    ["assets/linux/novafox-128.png", "usr/share/icons/hicolor/128x128/apps/novafox.png", "644"],
+    ["assets/linux/novafox-256.png", "usr/share/icons/hicolor/256x256/apps/novafox.png", "644"],
+    ["assets/linux/novafox-512.png", "usr/share/icons/hicolor/512x512/apps/novafox.png", "644"],
+    ["LICENSES/byedpi.txt", "usr/share/doc/novafox/byedpi-LICENSE", "644"],
 ]
 
 [lints.clippy]

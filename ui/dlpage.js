@@ -1,5 +1,5 @@
 'use strict';
-// Все загрузки — вкладка axiom://downloads. Своего webview у неё нет: пока она
+// Все загрузки — вкладка novafox://downloads. Своего webview у неё нет: пока она
 // активна, app.js показывает эту страницу в области контента (как историю).
 // Список тот же, что у кнопки загрузок (сообщение `downloads` из Rust), здесь — весь:
 // по дням, с поиском по имени файла и сайту и выбором нескольких строк.
@@ -21,7 +21,7 @@ function createDlPage(ax) {
   page.id = 'dpg';
   page.innerHTML = `<div class="dpg-in">
       <header class="dpg-head">
-        <span class="dpg-t"><h2>Загрузки</h2><p>Файлы, скачанные в Axiom. Убранное из списка остаётся на диске, удалённые файлы уходят в корзину.</p></span>
+        <span class="dpg-t"><h2>Загрузки</h2><p>Файлы, скачанные в NovaFox. Убранное из списка остаётся на диске, удалённые файлы уходят в корзину.</p></span>
         <span class="dpg-hb">
           <button class="btn" data-p="folder" title="Открыть папку «Загрузки»">${icon('folder')}<span>Папка</span></button>
           <button class="btn" id="dpgPruneBtn" title="Очистить список — файлы останутся на диске" aria-expanded="false" aria-controls="dpgPrune">${icon('trash')}<span>Очистить список</span></button>
@@ -449,7 +449,7 @@ function createDlPage(ax) {
     // Сначала то, что есть: первое условие, под которое что-то попадает.
     what = PRUNE.find((p) => pruneCount(p.id) > 0)?.id || 'all';
     syncPrune();
-    // Файлы могли удалить мимо Axiom: «Файлов нет на диске» считаем по свежему списку.
+    // Файлы могли удалить мимо NovaFox: «Файлов нет на диске» считаем по свежему списку.
     ax.send({ cmd: 'downloads_list' });
   }
   function syncPrune() {

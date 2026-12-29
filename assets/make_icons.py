@@ -1,4 +1,4 @@
-"""Рисует логотип Axiom во всех размерах: axiom.ico (Windows) и PNG для Linux.
+"""Рисует логотип NovaFox во всех размерах: novafox.ico (Windows) и PNG для Linux.
 
 Только стандартная библиотека: фигуры заданы как SDF (signed distance field),
 сглаживание — суперсэмплингом. Запуск: python assets/make_icons.py
@@ -131,13 +131,13 @@ def main():
             cache[size] = png(size, render(size, 6 if size <= 32 else 4 if size <= 256 else 2))
         return cache[size]
 
-    (HERE / "axiom.ico").write_bytes(ico([(s, get(s)) for s in (16, 20, 24, 32, 40, 48, 64, 128, 256)]))
+    (HERE / "novafox.ico").write_bytes(ico([(s, get(s)) for s in (16, 20, 24, 32, 40, 48, 64, 128, 256)]))
     linux = HERE / "linux"
     linux.mkdir(exist_ok=True)
     for size in (16, 24, 32, 48, 64, 128, 256, 512):
-        (linux / f"axiom-{size}.png").write_bytes(get(size))
+        (linux / f"novafox-{size}.png").write_bytes(get(size))
     (HERE / "logo-512.png").write_bytes(get(512))
-    print("axiom.ico, logo-512.png и assets/linux/*.png готовы")
+    print("novafox.ico, logo-512.png и assets/linux/*.png готовы")
 
 
 if __name__ == "__main__":

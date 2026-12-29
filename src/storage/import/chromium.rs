@@ -213,7 +213,7 @@ mod tests {
 
     #[test]
     fn reads_opera_roots() {
-        let dir = std::env::temp_dir().join(format!("axiom-opera-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-opera-{}", std::process::id()));
         fs::create_dir_all(&dir).unwrap();
         let file = dir.join("Bookmarks");
         let link = |url: &str| json!({"type": "url", "name": url, "url": url});
@@ -240,7 +240,7 @@ mod tests {
 
     #[test]
     fn finds_profile() {
-        let dir = std::env::temp_dir().join(format!("axiom-chromium-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-chromium-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(dir.join("Profile 2")).unwrap();
         fs::write(dir.join("Profile 2").join("History"), b"").unwrap();

@@ -363,7 +363,7 @@ pub enum UiCmd {
         master: Secret,
     },
     /// Импорт в контейнер: `source` — `csv` (файл, выбранный в системном окне),
-    /// `axiom` (пароли прежних версий) или браузер (`chrome`, `edge`…).
+    /// `novafox` (пароли прежних версий) или браузер (`chrome`, `edge`…).
     PasswordImport {
         request: u64,
         container: String,
@@ -381,11 +381,11 @@ pub enum UiCmd {
     PasswordExportShow,
     /// Удалить файл CSV, из которого только что перенесены пароли: в нём они открыты.
     PasswordImportDelete,
-    /// Откуда можно перенести пароли: браузеры и прежние версии Axiom.
+    /// Откуда можно перенести пароли: браузеры и прежние версии NovaFox.
     PasswordSources {
         request: u64,
     },
-    /// Убрать пароли, которые сохранял сам движок прежних версий Axiom (после переноса).
+    /// Убрать пароли, которые сохранял сам движок прежних версий NovaFox (после переноса).
     PasswordEngineClear,
     PasswordContainerCreate {
         request: u64,
@@ -460,7 +460,7 @@ pub enum UiCmd {
     ExtensionInstall {
         id: String,
     },
-    /// «Установить в Axiom» на странице расширения в магазине Firefox.
+    /// «Установить в NovaFox» на странице расширения в магазине Firefox.
     #[cfg(windows)]
     FirefoxAddonInstall {
         slug: String,
@@ -491,7 +491,7 @@ pub enum UiCmd {
     /// Лист закрытых настроек плавно ушёл: можно показывать страницу под ним.
     SettingsLeft,
     /// Ctrl+H, ссылка «История»: открыть вкладку истории (или перейти на неё).
-    /// `own` — историю Axiom, даже если её заменило расширение (кнопка в настройках).
+    /// `own` — историю NovaFox, даже если её заменило расширение (кнопка в настройках).
     OpenHistory {
         #[serde(default)]
         own: bool,
@@ -792,7 +792,7 @@ pub enum UiCmd {
     /// «Все загрузки»: открыть вкладку загрузок (или перейти на неё).
     OpenDownloads,
     /// Страница загрузок на экране: прислать список заново — файлы могли удалить
-    /// или перенести мимо Axiom.
+    /// или перенести мимо NovaFox.
     DownloadsList,
     /// Убрать из списка выбранные загрузки (файлы остаются).
     DownloadsRemove {
@@ -2708,7 +2708,7 @@ mod tests {
         ));
         // Журнал читает Rust: интерфейс передаёт только «приложить или нет».
         assert!(parse(r#"{"cmd":"report","text":"x"}"#).is_err());
-        assert!(parse(r#"{"cmd":"report","text":"x","log":"C:\\axiom.log"}"#).is_err());
+        assert!(parse(r#"{"cmd":"report","text":"x","log":"C:\\novafox.log"}"#).is_err());
         let empty = parse(r#"{"cmd":"report","text":"  \n ","log":false}"#);
         assert!(matches!(&empty, Err(e) if e.user_text() == Some("Опишите, что не работает")));
         let long = format!(

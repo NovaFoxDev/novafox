@@ -1,33 +1,33 @@
-# Інсталяція MyBrowser на Windows однією командою (PowerShell):
-#   irm https://raw.githubusercontent.com/veterpustyni514-alt/mybrowser/main/install.ps1 | iex
+# Інсталяція NovaFox на Windows однією командою (PowerShell):
+#   irm https://raw.githubusercontent.com/NovaFoxDev/NovaFox/main/install.ps1 | iex
 #
-# Скачує останній реліз, перевіряє SHA256, ставить в %LOCALAPPDATA%\Programs\MyBrowser
-# (без прав адміністратора) і запускає MyBrowser.
+# Скачує останній реліз, перевіряє SHA256, ставить в %LOCALAPPDATA%\Programs\NovaFox
+# (без прав адміністратора) і запускає NovaFox.
 #
 # Бета-версія (кожен коміт у main, до виходу версії) — по заявці, з ключем копії
-# MyBrowser, чу заявку схвалили:
-#   $env:MYBROWSER_BETA='<ключ>'; irm https://raw.githubusercontent.com/veterpustyni514-alt/mybrowser/main/install.ps1 | iex
-# Дальше нові бета-версії MyBrowser пропонує сам.
+# NovaFox, чу заявку схвалили:
+#   $env:NOVAFOX_BETA='<ключ>'; irm https://raw.githubusercontent.com/NovaFoxDev/NovaFox/main/install.ps1 | iex
+# Дальше нові бета-версії NovaFox пропонує сам.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
-$beta = $env:MYBROWSER_BETA -and $env:MYBROWSER_BETA -notin @('0', 'no', 'false')
-if ($beta -and $env:MYBROWSER_BETA -notmatch '^[0-9a-f]{32}$') {
-    throw 'Бета-версія — по заявці. Подайте її в MyBrowser: Налаштування → Система → «Бета-тест». Коли її схвалять, MyBrowser включить бета сам.'
+$beta = $env:NOVAFOX_BETA -and $env:NOVAFOX_BETA -notin @('0', 'no', 'false')
+if ($beta -and $env:NOVAFOX_BETA -notmatch '^[0-9a-f]{32}$') {
+    throw 'Бета-версія — по заявці. Подайте її в NovaFox: Налаштування → Система → «Бета-тест». Коли її схвалять, NovaFox включить бета сам.'
 }
 $headers = @{}
 $base = if ($beta) {
-    $headers['Authorization'] = "Bearer $($env:MYBROWSER_BETA)"
+    $headers['Authorization'] = "Bearer $($env:NOVAFOX_BETA)"
     'https://179-254-172-240.sslip.io/b'
 } else {
-    'https://github.com/veterpustyni514-alt/mybrowser/releases/latest/download'
+    'https://github.com/NovaFoxDev/NovaFox/releases/latest/download'
 }
-$name = 'MyBrowser-windows-x64.exe'
-$tmp = Join-Path ([IO.Path]::GetTempPath()) ("mybrowser-" + [guid]::NewGuid())
+$name = 'NovaFox-windows-x64.exe'
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ("novafox-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $tmp | Out-Null
 
 try {
-    Write-Host $(if ($beta) { 'Скачую бета-версію MyBrowser...' } else { 'Скачую MyBrowser...' })
+    Write-Host $(if ($beta) { 'Скачую бета-версію NovaFox...' } else { 'Скачую NovaFox...' })
     # Замість сторінки помилки GitHub цілком — одна зрозуміла строка.
     function Get-File($url, $out) {
         try { Invoke-WebRequest $url -OutFile $out -UseBasicParsing -Headers $headers }
@@ -57,21 +57,21 @@ try {
     # перевірити видавця» при кожному запуску.
     Unblock-File "$tmp\$name" -ErrorAction SilentlyContinue
     Start-Process -FilePath "$tmp\$name" -ArgumentList '--install' -Wait
-    $exe = Join-Path $env:LOCALAPPDATA 'Programs\MyBrowser\mybrowser.exe'
+    $exe = Join-Path $env:LOCALAPPDATA 'Programs\NovaFox\novafox.exe'
     if (-not (Test-Path $exe) -or (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower() -ne $actual) {
-        throw 'Не вдалося замінити mybrowser.exe. Закрийте MyBrowser і запустіть інсталяцію ще раз.'
+        throw 'Не вдалося замінити novafox.exe. Закрийте NovaFox і запустіть інсталяцію ще раз.'
     }
     if ($beta) {
-        # Ключ бети — в профіль MyBrowser (src/update/beta.rs): інакше бета-збірка без ключа
+        # Ключ бети — в профіль NovaFox (src/update/beta.rs): інакше бета-збірка без ключа
         # повернулася б на звичайну версію.
-        $profileDir = Join-Path $env:LOCALAPPDATA 'MyBrowser\data'
+        $profileDir = Join-Path $env:LOCALAPPDATA 'NovaFox\data'
         New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
-        $json = '{"token":"' + $env:MYBROWSER_BETA + '","status":"approved"}'
+        $json = '{"token":"' + $env:NOVAFOX_BETA + '","status":"approved"}'
         [IO.File]::WriteAllText((Join-Path $profileDir 'beta.json'), $json)
     }
     Unblock-File $exe -ErrorAction SilentlyContinue
     Write-Host "Готово: $exe"
-    Write-Host 'Що MyBrowser надсилає сам і як це вимкнути: https://github.com/veterpustyni514-alt/mybrowser/blob/main/PRIVACY.md'
+    Write-Host 'Що NovaFox надсилає сам і як це вимкнути: https://github.com/NovaFoxDev/NovaFox/blob/main/PRIVACY.md'
     Start-Process $exe
 }
 finally {

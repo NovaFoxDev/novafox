@@ -152,7 +152,7 @@ fn parse_records(mut data: &[u8]) -> Vec<(u8, Vec<u8>)> {
 #[test]
 #[ignore = "нагрузка или внешние программы: cargo test -- --ignored"]
 fn real_tls_through_every_strategy() {
-    let dir = std::env::temp_dir().join(format!("axiom-dpi-tls-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("novafox-dpi-tls-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let (mut server, port) = tls_server(&dir);
     let (cap, seen) = capture(port);

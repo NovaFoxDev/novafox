@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 
 /// Отправляет файлы в корзину и говорит по каждому, ушёл ли он с места
 /// (в том же порядке). Может ждать диска и окна Windows с вопросом —
-/// звать из фонового потока. `owner` — окно Axiom для такого вопроса (Windows).
+/// звать из фонового потока. `owner` — окно NovaFox для такого вопроса (Windows).
 pub fn trash(files: &[PathBuf], owner: isize) -> Vec<bool> {
     let files: Vec<&Path> = files.iter().map(PathBuf::as_path).collect();
     to_bin(&files, owner);
@@ -115,7 +115,7 @@ mod tests {
 
     #[test]
     fn only_plain_files() {
-        let dir = std::env::temp_dir().join(format!("axiom-dl-trash-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-dl-trash-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let file = dir.join("a.bin");
         let _ = std::fs::write(&file, b"x");

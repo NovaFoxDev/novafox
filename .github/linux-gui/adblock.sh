@@ -7,7 +7,7 @@
 set -u
 OUT=$1
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
-BIN=$ROOT/target/debug/axiom
+BIN=$ROOT/target/debug/novafox
 WWW=$ROOT/.github/linux-gui/www
 mkdir -p "$OUT"
 
@@ -26,9 +26,9 @@ sleep 1
 # страница открывается как сайт: news.localhost (тот же 127.0.0.1).
 PAGE=http://news.localhost:8000/ads.html
 
-export AXIOM_PROFILE
-AXIOM_PROFILE=$(mktemp -d)
-cat >"$AXIOM_PROFILE/settings.json" <<'JSON'
+export NOVAFOX_PROFILE
+NOVAFOX_PROFILE=$(mktemp -d)
+cat >"$NOVAFOX_PROFILE/settings.json" <<'JSON'
 {"onboarded":true,"check_updates":false,"usage_stats":false,"crash_reports":false,"adblock_updates":false}
 JSON
 
@@ -42,21 +42,21 @@ stop() {
 }
 
 # 1. Первый запуск: правила компилируются; страница — когда они готовы.
-"$BIN" "about:blank" >"$OUT/axiom-1.log" 2>&1 &
+"$BIN" "about:blank" >"$OUT/novafox-1.log" 2>&1 &
 pid=$!
-for _ in $(seq 120); do grep -qE "правила WebKit|не принял" "$OUT/axiom-1.log" && break; sleep 1; done
-grep "блокировка рекламы" "$OUT/axiom-1.log"
+for _ in $(seq 120); do grep -qE "правила WebKit|не принял" "$OUT/novafox-1.log" && break; sleep 1; done
+grep "блокировка рекламы" "$OUT/novafox-1.log"
 "$BIN" "$PAGE?run=1" >>"$OUT/second.log" 2>&1
 sleep 12
 import -window root "$OUT/1-compiled.png"
 stop "$pid"
 
 # 2. Новый запуск с теми же правилами: страница сразу при старте.
-"$BIN" "$PAGE?run=2" >"$OUT/axiom-2.log" 2>&1 &
+"$BIN" "$PAGE?run=2" >"$OUT/novafox-2.log" 2>&1 &
 pid=$!
 sleep 15
 import -window root "$OUT/2-restart.png"
-grep "блокировка рекламы" "$OUT/axiom-2.log"
+grep "блокировка рекламы" "$OUT/novafox-2.log"
 stop "$pid"
 
 fail=0
@@ -79,7 +79,7 @@ if bad:
     sys.exit(f"запуск {run}: " + ", ".join(bad))
 PY
 done
-count=$(grep -c "заблокировано во вкладке" "$OUT/axiom-2.log" || true)
+count=$(grep -c "заблокировано во вкладке" "$OUT/novafox-2.log" || true)
 echo "счётчик (второй запуск): $count"
 [ "$count" -gt 0 ] || { echo "счётчик не работает"; fail=1; }
 exit $fail

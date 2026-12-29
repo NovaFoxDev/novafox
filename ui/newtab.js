@@ -56,7 +56,7 @@ function createNewtab(ax) {
   // ---------- плитки ----------
   // Есть ли у сайта значок: запоминаем, чтобы при следующем открытии
   // не мелькала буква, пока значок грузится из кэша.
-  const ICONS_KEY = 'axiom.newtab.icons';
+  const ICONS_KEY = 'novafox.newtab.icons';
   let known = {};
   try { known = JSON.parse(localStorage.getItem(ICONS_KEY) || '{}') || {}; } catch { known = {}; }
   function remember(origin, ok) {
@@ -540,7 +540,7 @@ function createNewtab(ax) {
     const note = document.createElement('div');
     note.className = 'nt-incog';
     note.innerHTML = `<span class="nt-incog-h">${icon('incognito')}<b>Инкогнито</b></span>`
-      + '<p>Axiom не запомнит сайты из этого окна: их не будет в истории и подсказках, а вкладки не вернутся после перезапуска. Cookies и данные сайтов пропадут, когда закроется последнее окно инкогнито.</p>'
+      + '<p>NovaFox не запомнит сайты из этого окна: их не будет в истории и подсказках, а вкладки не вернутся после перезапуска. Cookies и данные сайтов пропадут, когда закроется последнее окно инкогнито.</p>'
       + '<p>Скачанные файлы и закладки останутся. Сайты, провайдер и администратор сети по-прежнему видят, куда вы заходите.</p>';
     tilesEl.after(note);
   }

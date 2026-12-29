@@ -1,4 +1,4 @@
-//! Статистика использования: раз в час Axiom шлёт на наш сервер всего несколько
+//! Статистика использования: раз в час NovaFox шлёт на наш сервер всего несколько
 //! байт — версию, систему и флаги «первый запуск за день/неделю/месяц», «новая
 //! установка», «только что обновился», «перенёс данные из другого браузера»
 //! (один раз на профиль, без названия браузера и без того, что перенесено) и
@@ -29,7 +29,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 
-/// Куда слать. В debug-сборке адрес можно подменить (`AXIOM_STATS_URL=...`),
+/// Куда слать. В debug-сборке адрес можно подменить (`NOVAFOX_STATS_URL=...`),
 /// чтобы проверить всё на локальном сервере. В release менять нельзя.
 pub(crate) const STATS_URL: &str = "https://179-254-172-240.sslip.io";
 
@@ -101,12 +101,12 @@ enum Import {
     Sent,
 }
 
-/// 2026-11-23 00:00 UTC — до этого Axiom не было (0.1.0 вышла 23 ноября), так
+/// 2026-11-23 00:00 UTC — до этого NovaFox не было (0.1.0 вышла 23 ноября), так
 /// что посещение старше в истории могло попасть туда только импортом.
-const AXIOM_BORN: u64 = 1_795_392_000;
+const NOVAFOX_BORN: u64 = 1_795_392_000;
 
 /// `stats.json` этого профиля; пусто, пока счётчик выключен (debug-сборка,
-/// `AXIOM_NO_STATS`) — тогда и импорт не отмечаем.
+/// `NOVAFOX_NO_STATS`) — тогда и импорт не отмечаем.
 static FILE: OnceLock<PathBuf> = OnceLock::new();
 /// Файл пишут два потока: счётчик и импорт. Без замка отметка об импорте,
 /// сделанная, пока идёт отправка, затёрлась бы.
@@ -208,8 +208,8 @@ fn flags(
 }
 
 /// Был ли импорт до этого счётчика. Видно по самим данным: свои закладки
-/// (звёздочка) Axiom кладёт без папки, а импорт — всегда в папку («Панель
-/// закладок», «Другие закладки»…); посещений раньше [`AXIOM_BORN`] сам браузер
+/// (звёздочка) NovaFox кладёт без папки, а импорт — всегда в папку («Панель
+/// закладок», «Другие закладки»…); посещений раньше [`NOVAFOX_BORN`] сам браузер
 /// записать не мог. Читается только локально, на сервер уходит один флаг.
 fn imported_before(root: &Path) -> bool {
     #[derive(Deserialize)]
@@ -229,7 +229,7 @@ fn imported_before(root: &Path) -> bool {
     }
     let visits: Vec<Visit> =
         crate::storage::read_json(&root.join("history.json")).unwrap_or_default();
-    visits.iter().any(|v| v.last > 0 && v.last < AXIOM_BORN)
+    visits.iter().any(|v| v.last > 0 && v.last < NOVAFOX_BORN)
 }
 
 /// Один раз на профиль: поискать импорт, сделанный до счётчика.
@@ -294,11 +294,11 @@ const USED_PROFILE: [&str; 3] = ["settings.json", "session.json", "history.json"
 pub fn start(profile_root: &Path) {
     // В debug молчим, пока адрес не подменили вручную.
     #[cfg(debug_assertions)]
-    if std::env::var_os("AXIOM_STATS_URL").is_none() {
+    if std::env::var_os("NOVAFOX_STATS_URL").is_none() {
         return;
     }
     // Для тестовых запусков release-сборки: не засорять статистику.
-    if std::env::var_os("AXIOM_NO_STATS").is_some_and(|v| !v.is_empty() && v != "0") {
+    if std::env::var_os("NOVAFOX_NO_STATS").is_some_and(|v| !v.is_empty() && v != "0") {
         return;
     }
     let file = profile_root.join("stats.json");
@@ -470,7 +470,7 @@ fn now_secs() -> u64 {
 /// Им же пользуются отчёты об ошибках (`reports`).
 pub(crate) fn base_url() -> String {
     #[cfg(debug_assertions)]
-    if let Ok(url) = std::env::var("AXIOM_STATS_URL") {
+    if let Ok(url) = std::env::var("NOVAFOX_STATS_URL") {
         let url = url.trim_end_matches('/');
         if url.starts_with("http://127.0.0.1:") || url.starts_with("http://localhost:") {
             return url.to_string();
@@ -524,7 +524,7 @@ pub(crate) fn curl() -> Command {
         "20",
     ])
     .arg("--user-agent")
-    .arg(concat!("Axiom/", env!("CARGO_PKG_VERSION")))
+    .arg(concat!("NovaFox/", env!("CARGO_PKG_VERSION")))
     .stdin(Stdio::null())
     .stdout(Stdio::null())
     .stderr(Stdio::null());
@@ -557,7 +557,7 @@ mod tests {
     }
 
     fn profile(name: &str, bookmarks: &str, history: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("axiom-stats-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-stats-{name}-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("bookmarks.json"), bookmarks).unwrap();
         std::fs::write(dir.join("history.json"), history).unwrap();
@@ -589,7 +589,7 @@ mod tests {
         );
         assert!(imported_before(&old));
 
-        let empty = std::env::temp_dir().join(format!("axiom-stats-none-{}", std::process::id()));
+        let empty = std::env::temp_dir().join(format!("novafox-stats-none-{}", std::process::id()));
         assert!(!imported_before(&empty), "нет файлов — нет импорта");
 
         for dir in [own, marks, old] {
@@ -745,7 +745,7 @@ mod tests {
 
     #[test]
     fn restart_keeps_the_hour_of_the_previous_run() {
-        let dir = std::env::temp_dir().join(format!("axiom-stats-tick-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-stats-tick-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("stats.json");
         let _ = std::fs::remove_file(&file);
@@ -767,7 +767,7 @@ mod tests {
 
         let sent = sent.into_inner();
         assert_eq!(sent.len(), 3);
-        // Бета-сборка (AXIOM_BETA_BUILD=N) отмечается своим номером.
+        // Бета-сборка (NOVAFOX_BETA_BUILD=N) отмечается своим номером.
         let v = format!(r#"{{"v":"{}","#, crate::update::current_string());
         assert!(sent[0].starts_with(&v), "{}", sent[0]);
         assert!(sent[0].ends_with(r#""o":true}"#), "{}", sent[0]);
@@ -817,7 +817,7 @@ mod tests {
 
     #[test]
     fn beta_tester_is_counted_once_per_period_and_can_leave() {
-        let dir = std::env::temp_dir().join(format!("axiom-stats-beta-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-stats-beta-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("stats.json");
         let _ = std::fs::remove_file(&file);

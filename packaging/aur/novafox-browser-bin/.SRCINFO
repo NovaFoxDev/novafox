@@ -1,8 +1,8 @@
-pkgbase = axiom-browser-bin
+pkgbase = novafox-browser-bin
 	pkgdesc = Lightweight Rust browser with DuckDuckGo and a Google AI Mode side panel (prebuilt binary)
 	pkgver = 0.8.3
 	pkgrel = 1
-	url = https://github.com/mylifeitsbest/axiom
+	url = https://github.com/NovaFoxDev/NovaFox
 	arch = x86_64
 	license = MIT
 	depends = webkit2gtk-4.1
@@ -20,11 +20,11 @@ pkgbase = axiom-browser-bin
 	depends = gst-plugins-good
 	depends = gst-libav
 	optdepends = libsecret: password manager via Secret Service
-	provides = axiom-browser=0.8.3
-	conflicts = axiom-browser
+	provides = novafox-browser=0.8.3
+	conflicts = novafox-browser
 	options = !strip
 	options = !debug
-	source = axiom-browser-bin-0.8.3.tar.gz::https://github.com/mylifeitsbest/axiom/releases/download/v0.8.3/axiom-linux-x86_64.tar.gz
+	source = novafox-browser-bin-0.8.3.tar.gz::https://github.com/NovaFoxDev/NovaFox/releases/download/v0.8.3/novafox-linux-x86_64.tar.gz
 	sha256sums = 76f357032ffbf2a2598e38e67f959aa54fc63b59d52c155389318f0ba90e2eea
 
-pkgname = axiom-browser-bin
+pkgname = novafox-browser-bin

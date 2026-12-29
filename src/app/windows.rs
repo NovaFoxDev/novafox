@@ -171,7 +171,7 @@ impl App {
             .unwrap_or_else(|| self.known(self.last_win))
     }
 
-    /// Окно Axiom на переднем плане; `None` — человек в другой программе.
+    /// Окно NovaFox на переднем плане; `None` — человек в другой программе.
     pub(super) fn foreground(&self) -> Option<WinId> {
         #[cfg(windows)]
         let is_front = {
@@ -586,7 +586,7 @@ impl App {
         });
     }
 
-    /// Окно Axiom (кроме `except`) в точке экрана `screen` (физические px).
+    /// Окно NovaFox (кроме `except`) в точке экрана `screen` (физические px).
     fn window_at(&self, screen: (f64, f64), except: WinId) -> Option<WinId> {
         // Windows: какое окно сверху в этой точке — чужое окно поверх нашего тоже в счёт.
         #[cfg(windows)]
@@ -715,7 +715,7 @@ impl App {
 
     // ---------- закрыть ----------
 
-    /// Кнопка × окна или Alt+F4: последнее окно закрывает Axiom (`Flow::Exit`,
+    /// Кнопка × окна или Alt+F4: последнее окно закрывает NovaFox (`Flow::Exit`,
     /// `shutdown` сохранит его вкладки), остальные закрываются с вкладками, которые
     /// можно вернуть по Ctrl+Shift+T.
     pub(super) fn close_window(&mut self, win: WinId) -> Flow {
@@ -727,7 +727,7 @@ impl App {
     }
 
     /// Закрывает окно `win` вместе с его вкладками (`remember` — для Ctrl+Shift+T).
-    /// Последнее окно не закрывает: это выход из Axiom.
+    /// Последнее окно не закрывает: это выход из NovaFox.
     pub(super) fn close_window_now(&mut self, win: WinId, remember: bool) {
         if self.wins.len() < 2 {
             self.quit = true;
@@ -737,7 +737,7 @@ impl App {
             return;
         };
         // Закрывают последнее обычное окно, а окна инкогнито ещё открыты: сессия
-        // запоминает его, как при выходе из Axiom, — окна инкогнито её уже не меняют.
+        // запоминает его, как при выходе из NovaFox, — окна инкогнито её уже не меняют.
         if !self.wins[index].private && self.wins.iter().filter(|w| !w.private).count() == 1 {
             self.save_session();
         }
@@ -929,7 +929,7 @@ fn rect_contains(rect: Rect, scale: f64, x: f64, y: f64) -> bool {
 pub(super) fn send_ui(ui: &WebView, message: &ToUi<'_>) {
     match serde_json::to_string(message) {
         Ok(json) => {
-            let js = format!("window.axiom&&window.axiom.recv({json})");
+            let js = format!("window.novafox&&window.novafox.recv({json})");
             if let Err(err) = ui.evaluate_script(&js) {
                 eprintln!("интерфейс недоступен: {err}");
             }

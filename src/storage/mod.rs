@@ -22,16 +22,16 @@ use serde::{Serialize, de::DeserializeOwned};
 
 #[derive(Debug, Clone)]
 pub struct Paths {
-    /// Корень профиля: `%LOCALAPPDATA%\Axiom\data` на Windows.
+    /// Корень профиля: `%LOCALAPPDATA%\NovaFox\data` на Windows.
     pub root: PathBuf,
 }
 
 impl Paths {
-    /// `AXIOM_PROFILE=<папка>` — отдельный профиль (портативный режим, тесты).
+    /// `NOVAFOX_PROFILE=<папка>` — отдельный профиль (портативный режим, тесты).
     pub fn resolve() -> Result<Self> {
-        let root = match std::env::var_os("AXIOM_PROFILE").filter(|v| !v.is_empty()) {
+        let root = match std::env::var_os("NOVAFOX_PROFILE").filter(|v| !v.is_empty()) {
             Some(dir) => PathBuf::from(dir),
-            None => ProjectDirs::from("", "", "Axiom")
+            None => ProjectDirs::from("", "", "NovaFox")
                 .ok_or_else(|| anyhow!("не найдена домашняя папка пользователя"))?
                 .data_local_dir()
                 .to_path_buf(),
@@ -69,7 +69,7 @@ pub fn drop_dir(dir: PathBuf) {
         return;
     }
     let _ = std::thread::Builder::new()
-        .name("axiom-old-data".into())
+        .name("novafox-old-data".into())
         .spawn(move || {
             if let Err(err) = fs::remove_dir_all(&dir) {
                 eprintln!("не удалось убрать {}: {err}", dir.display());
@@ -94,7 +94,7 @@ pub fn drop_ai_data(root: &Path) {
         return;
     }
     let _ = std::thread::Builder::new()
-        .name("axiom-ai-data".into())
+        .name("novafox-ai-data".into())
         .spawn(move || {
             for dir in old {
                 if let Err(err) = fs::remove_dir_all(&dir) {
@@ -212,7 +212,7 @@ pub fn open_private(path: &Path) -> io::Result<fs::File> {
 ///
 /// На Linux куки WebKitGTK лежат в профиле открытым текстом, а домашняя папка
 /// бывает открыта другим пользователям (`0755`), и профиль можно вынести
-/// на общий диск (`AXIOM_PROFILE`). Поэтому папки профиля — `0700`,
+/// на общий диск (`NOVAFOX_PROFILE`). Поэтому папки профиля — `0700`,
 /// наши файлы — `0600`. Ошибки смены прав молча пропускаем: на флешке с FAT
 /// права не меняются вовсе, а профиль должен работать и там.
 #[cfg(unix)]
@@ -251,7 +251,7 @@ mod owner {
 
     /// Профиль, созданный прежними версиями (`0755`), закрываем при запуске.
     /// Только сам корень, не родителей. Общую папку со sticky-битом не трогаем,
-    /// даже если `AXIOM_PROFILE` указывает прямо на неё.
+    /// даже если `NOVAFOX_PROFILE` указывает прямо на неё.
     pub fn close_root(root: &Path) {
         let Ok(meta) = fs::metadata(root) else {
             return;
@@ -291,7 +291,7 @@ mod tests {
 
     #[test]
     fn huge_file_is_set_aside() {
-        let root = std::env::temp_dir().join(format!("axiom-json-huge-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("novafox-json-huge-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         let file = root.join("history.json");
@@ -312,7 +312,7 @@ mod tests {
 
     #[test]
     fn stale_tmp_is_replaced() {
-        let root = std::env::temp_dir().join(format!("axiom-json-tmp-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("novafox-json-tmp-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         fs::create_dir_all(&root).unwrap();
         let file = root.join("settings.json");
@@ -338,7 +338,7 @@ mod tests {
 
     #[test]
     fn broken_file_is_set_aside() {
-        let root = std::env::temp_dir().join(format!("axiom-json-test-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("novafox-json-test-{}", std::process::id()));
         let _ = fs::create_dir_all(&root);
         let file = root.join("settings.json");
         let _ = fs::write(&file, b"{\"onboarded\": tru");
@@ -356,7 +356,7 @@ mod tests {
 
     #[test]
     fn profile_is_created_with_parents() {
-        let base = std::env::temp_dir().join(format!("axiom-private-test-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("novafox-private-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         let root = base.join("nested").join("profile");
         let paths = Paths::open(root.clone());
@@ -389,7 +389,7 @@ mod tests {
                 .map(|m| m.permissions().mode() & 0o7777)
                 .unwrap_or(0)
         }
-        let base = std::env::temp_dir().join(format!("axiom-owner-test-{}", std::process::id()));
+        let base = std::env::temp_dir().join(format!("novafox-owner-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         let _ = fs::create_dir_all(&base);
 
@@ -414,7 +414,7 @@ mod tests {
 
         // Профиль прежних версий: корень закрывается, родитель — нет.
         let parent = base.join("shared");
-        let old = parent.join("axiom");
+        let old = parent.join("novafox");
         let _ = fs::create_dir_all(&old);
         let _ = fs::set_permissions(&parent, fs::Permissions::from_mode(0o755));
         let _ = fs::set_permissions(&old, fs::Permissions::from_mode(0o755));

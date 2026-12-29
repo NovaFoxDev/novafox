@@ -1,22 +1,22 @@
-// Axiom: «какая вкладка сейчас открыта» — для окна расширения и для его фона.
+// NovaFox: «какая вкладка сейчас открыта» — для окна расширения и для его фона.
 //
-// В WebView2 каждая вкладка Axiom и окно расширения — отдельные окна API расширений, и все
+// В WebView2 каждая вкладка NovaFox и окно расширения — отдельные окна API расширений, и все
 // они типа «popup». А расширения узнают открытую страницу так:
 //   tabs.query({active: true, currentWindow: true})   (или lastFocusedWindow, windowType: 'normal')
 // и получают пустой список (окон «normal» нет) или само окно расширения: текущим и
 // последним в фокусе WebView2 считает его.
-// Отвечаем, как Chrome: вкладкой, над которой открыто окно. Её адрес Axiom вписывает в само
+// Отвечаем, как Chrome: вкладкой, над которой открыто окно. Её адрес NovaFox вписывает в само
 // окно (`page`), а фон расширения спрашивает окно через BroadcastChannel. Вкладку ищем по
 // адресу среди тех, что API и так отдаёт расширению: адрес оно видит, только если ему
 // разрешён этот сайт; иначе — прежний ответ.
 (() => {
   // Адрес вкладки под окном расширения; в фоне расширения — null.
-  const page = __AXIOM_PAGE__;
+  const page = __NOVAFOX_PAGE__;
   const api = globalThis.chrome;
   const tabs = api && api.tabs;
   if (!tabs || typeof tabs.query !== 'function' || !api.runtime) return;
   const CURRENT = -2; // windows.WINDOW_ID_CURRENT
-  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('axiom:current-tab') : null;
+  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('novafox:current-tab') : null;
   const bare = (url) => String(url).split('#')[0];
   const path = (url) => {
     try {
@@ -26,7 +26,7 @@
       return '';
     }
   };
-  // Окно расширения — страница его кнопки на панели (так её выбирает и Axiom).
+  // Окно расширения — страница его кнопки на панели (так её выбирает и NovaFox).
   const manifest = api.runtime.getManifest();
   const button = ['action', 'browser_action', 'page_action']
     .map((key) => manifest[key])
@@ -36,7 +36,7 @@
   const isPopup = (tab) => !!popup && !!tab
     && [tab.url, tab.pendingUrl].some((url) => typeof url === 'string' && path(url) === popup);
   // Ответ не про страницу: окно расширения или пустая about:blank — так выглядит скрытый
-  // служебный webview Axiom. «Текущим» для фона WebView2 считает окно, показанное последним.
+  // служебный webview NovaFox. «Текущим» для фона WebView2 считает окно, показанное последним.
   const stray = (tab) => isPopup(tab) || (!!tab && tab.url === 'about:blank');
 
   let under;
@@ -49,7 +49,7 @@
     }
     under = () => Promise.resolve(page);
   } else {
-    // Фон: спрашиваем открытое окно расширения (у Axiom оно одно); нет ответа — нет окна.
+    // Фон: спрашиваем открытое окно расширения (у NovaFox оно одно); нет ответа — нет окна.
     let asked = 0;
     const waiting = new Map();
     if (channel) {
@@ -77,7 +77,7 @@
 
   const answer = async (wanted, ask) => {
     const info = Object.assign({}, wanted);
-    // Окон «normal» в WebView2 нет: вкладки Axiom — окна «popup».
+    // Окон «normal» в WebView2 нет: вкладки NovaFox — окна «popup».
     const normal = info.windowType === 'normal';
     if (normal) delete info.windowType;
     const list = await ask(info);

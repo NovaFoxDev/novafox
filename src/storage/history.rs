@@ -192,7 +192,7 @@ impl History {
         self.entries.len()
     }
 
-    /// Страница истории (`axiom://history`): свежие посещения сверху. С запросом —
+    /// Страница истории (`novafox://history`): свежие посещения сверху. С запросом —
     /// только записи, где все его слова есть в адресе или заголовке, по всей истории.
     pub fn page(&self, query: &str, offset: usize, limit: usize) -> Page<'_> {
         let words = words(query);
@@ -485,7 +485,7 @@ mod tests {
         h.record("https://docs.rs/wry/latest/wry/", "wry - Rust");
         h.record("https://github.com/tauri-apps/wry", "tauri-apps/wry");
         h.record("https://github.com/tauri-apps/wry", "tauri-apps/wry");
-        h.record("axiom://newtab", "skip me");
+        h.record("novafox://newtab", "skip me");
         h.record("https://duckduckgo.com/?q=wry", "wry at DuckDuckGo");
         h.record("https://yandex.ru/search/?text=wry", "wry — Яндекс");
 
@@ -714,7 +714,7 @@ mod tests {
 
     #[test]
     fn removal_is_saved() {
-        let root = std::env::temp_dir().join(format!("axiom-history-rm-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("novafox-history-rm-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&root);
         let paths = Paths { root: root.clone() };
         let mut h = with(&[

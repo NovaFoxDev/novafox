@@ -148,7 +148,7 @@ mod tests {
 
     #[test]
     fn round_trip_and_sanitize() {
-        let root = std::env::temp_dir().join(format!("axiom-zoom-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("novafox-zoom-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&root);
         let file = root.join(FILE);
         let raw = serde_json::json!({ "entries": [

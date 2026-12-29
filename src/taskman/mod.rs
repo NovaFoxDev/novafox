@@ -1,7 +1,7 @@
-//! Диспетчер задач (`axiom://tasks`, Shift+Esc): сколько памяти и процессора
+//! Диспетчер задач (`novafox://tasks`, Shift+Esc): сколько памяти и процессора
 //! занимает каждая вкладка и сам браузер.
 //!
-//! Замер — по процессам Axiom (`os`): сам Axiom и все его потомки. Чьи они, говорит
+//! Замер — по процессам NovaFox (`os`): сам NovaFox и все его потомки. Чьи они, говорит
 //! движок (`engine`): процессы страниц — вкладкам по их главным фреймам, остальное —
 //! службам браузера. Процесс, который делят несколько вкладок, делится между ними
 //! поровну, поэтому строки в сумме дают итог.
@@ -22,7 +22,7 @@ use self::{
 };
 use crate::tabs::TabId;
 
-/// Чья страница: вкладки, интерфейса Axiom или панели ИИ.
+/// Чья страница: вкладки, интерфейса NovaFox или панели ИИ.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Owner {
     Tab(TabId),
@@ -34,7 +34,7 @@ pub enum Owner {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
 #[serde(rename_all = "snake_case")]
 pub enum Part {
-    /// Процесс axiom.exe: окно, вкладки, загрузки, история.
+    /// Процесс novafox.exe: окно, вкладки, загрузки, история.
     App,
     /// Главный процесс движка WebView2.
     Engine,
@@ -49,7 +49,7 @@ pub enum Part {
     /// Процессы страниц без вкладки: запасной, фоновые скрипты сайтов. На Linux — все
     /// процессы страниц (чей из них чей, WebKitGTK не говорит).
     Pages,
-    /// Прочие потомки Axiom (например, сборщик отчётов о вылетах).
+    /// Прочие потомки NovaFox (например, сборщик отчётов о вылетах).
     Other,
 }
 
@@ -94,7 +94,7 @@ pub struct View {
     pub per_tab: bool,
     pub tabs: Vec<TabUse>,
     pub parts: Vec<PartUse>,
-    /// Весь Axiom: каждый процесс один раз.
+    /// Весь NovaFox: каждый процесс один раз.
     pub total: Usage,
     /// Процессор уже посчитан: для этого нужны два замера подряд.
     pub cpu_ready: bool,
@@ -141,7 +141,7 @@ impl Sampler {
         out
     }
 
-    /// Раскладывает процессы `tree` (Axiom первым) по вкладкам и частям браузера.
+    /// Раскладывает процессы `tree` (NovaFox первым) по вкладкам и частям браузера.
     /// `engine` — ответы движка: главный процесс окружения → его процессы;
     /// `owners` — (главный процесс окружения, главный фрейм) → чья страница.
     pub fn measure(
@@ -236,7 +236,7 @@ impl Sampler {
             }
         }
 
-        // Остальные процессы Axiom: сам он, а без ответа движка — все по имени.
+        // Остальные процессы NovaFox: сам он, а без ответа движка — все по имени.
         let me = tree.first().map(|p| p.pid);
         for p in tree {
             if seen.contains(&p.pid) {
@@ -312,7 +312,7 @@ mod tests {
     #[test]
     fn processes_go_to_their_tabs() {
         let tree = vec![
-            p(1, 0, 40, 0, "axiom.exe"),
+            p(1, 0, 40, 0, "novafox.exe"),
             p(10, 1, 100, 0, "msedgewebview2.exe"),
             p(11, 10, 200, 0, "msedgewebview2.exe"),
             p(12, 10, 300, 0, "msedgewebview2.exe"),
@@ -401,7 +401,7 @@ mod tests {
     #[test]
     fn linux_without_engine_by_name() {
         let tree = vec![
-            p(1, 0, 90, 0, "axiom"),
+            p(1, 0, 90, 0, "novafox"),
             p(2, 1, 300, 0, "WebKitWebProces"),
             p(3, 1, 200, 0, "WebKitWebProces"),
             p(4, 1, 40, 0, "WebKitNetworkPr"),

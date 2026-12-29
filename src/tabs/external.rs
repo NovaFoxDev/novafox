@@ -2,7 +2,7 @@
 //! другие не-веб схемы, для которых в системе есть программа.
 //!
 //! Сайт открывает приложение только по клику и только после «Открыть» в окошке
-//! Axiom (или сразу, если для этого сайта и схемы выбрали «Всегда разрешать»
+//! NovaFox (или сразу, если для этого сайта и схемы выбрали «Всегда разрешать»
 //! и на странице только что был настоящий клик, см. [`INPUT_PROBE`]).
 //! «Всегда разрешать» — только если движок сам назвал, кто просит (`InitiatingOrigin`,
 //! фрейм нового окна): иначе просить мог чужой фрейм на странице, и на WebKitGTK
@@ -78,7 +78,7 @@ const NEVER: &[&str] = &[
     "blob",
     "data",
     "view-source",
-    "axiom",
+    "novafox",
     "chrome",
     "chrome-extension",
     "chrome-untrusted",
@@ -145,10 +145,10 @@ pub struct Request {
 ///
 /// Флагу жеста от движка одному не верим: его нет на WebKitGTK и старом WebView2,
 /// а у WebView2 он держится секунд пять после любого действия пользователя.
-/// Скрипты самого Axiom жеста больше не дают (см. `script`), но «Всегда разрешать»
+/// Скрипты самого NovaFox жеста больше не дают (см. `script`), но «Всегда разрешать»
 /// открывает программу без вопроса — только после настоящего клика в самой странице.
 pub const INPUT_PROBE: &str =
-    "typeof window.__axiomInputAgo === 'function' ? window.__axiomInputAgo() : -1";
+    "typeof window.__novafoxInputAgo === 'function' ? window.__novafoxInputAgo() : -1";
 
 /// Клик по ссылке и запрос приходят почти сразу: от нажатия до ответа страницы
 /// на [`INPUT_PROBE`] — обычно десятки, на тяжёлой странице сотни миллисекунд.
@@ -357,7 +357,7 @@ pub fn install(webview: &WebView, tab: TabId, events: EventLoopProxy<UserEvent>)
         let (mut uri, mut origin, mut user) = (PWSTR::null(), PWSTR::null(), BOOL::default());
         // SAFETY: args — живой COM-объект события, указатели на локальные переменные.
         unsafe {
-            // Окно и запуск WebView2 — никогда: решает Axiom.
+            // Окно и запуск WebView2 — никогда: решает NovaFox.
             args.SetCancel(true)?;
             args.Uri(&mut uri)?;
             args.InitiatingOrigin(&mut origin)?;
@@ -702,7 +702,7 @@ mod tests {
             "javascript:alert(1)",
             "vbscript:msgbox(1)",
             "http://example.com/",
-            "axiom://newtab",
+            "novafox://newtab",
             "C:\\Windows\\System32\\calc.exe",
             "не ссылка",
         ] {

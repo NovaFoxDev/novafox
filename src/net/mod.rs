@@ -1,8 +1,8 @@
 //! Прокси для всех вкладок и панели ИИ — кнопкой на панели: бесплатный WARP
-//! от Cloudflare, который Axiom ставит и держит сам (см. [`warp`]).
+//! от Cloudflare, который NovaFox ставит и держит сам (см. [`warp`]).
 //!
 //! Первое нажатие: человек соглашается с условиями Cloudflare в окошке кнопки,
-//! Axiom скачивает `usque`, регистрирует WARP и один раз перезапускается. Дальше
+//! NovaFox скачивает `usque`, регистрирует WARP и один раз перезапускается. Дальше
 //! кнопка включает и выключает прокси сразу: движок ходит через свой релей на
 //! 127.0.0.1 (см. [`relay`]), а тот ведёт соединения напрямую или в WARP.
 //!
@@ -12,7 +12,7 @@
 //!
 //! Вместо WARP можно выбрать свой прокси («Настройки → Прокси»): например, свой
 //! `usque socks` на `socks5://127.0.0.1:18080`. Кнопка включает и выключает его так же.
-//! `AXIOM_PROXY=socks5://…` подставляет свой прокси на один запуск — для проверок.
+//! `NOVAFOX_PROXY=socks5://…` подставляет свой прокси на один запуск — для проверок.
 //!
 //! Локальная сеть и сам компьютер (`localhost`, 192.168.…, 10.…) идут мимо прокси,
 //! как у WARP: роутер и домашний сервер открываются и с включённым прокси.
@@ -51,12 +51,12 @@ pub fn engine_proxy() -> Option<SocketAddr> {
     ENGINE.get().copied().flatten()
 }
 
-/// Загрузки Axiom (расширения из магазинов) и вопросы помощника к ИИ идут той же
+/// Загрузки NovaFox (расширения из магазинов) и вопросы помощника к ИИ идут той же
 /// дорогой, что и вкладки:
 /// через релей движка, а он — напрямую или в WARP/свой прокси, как сейчас стоит
 /// кнопка. Иначе страница магазина открывается через WARP, а сам пакет curl
 /// пытается взять напрямую — и там, где магазин доступен только через прокси,
-/// «Установить в Axiom» не работает. `socks5h`: имя сайта разрешает релей, как
+/// «Установить в NovaFox» не работает. `socks5h`: имя сайта разрешает релей, как
 /// у вкладок. Релея нет — curl идёт напрямую, как раньше.
 pub fn route_curl(cmd: &mut std::process::Command) {
     if let Some(relay) = engine_proxy() {
@@ -155,7 +155,7 @@ enum Source {
     Unset,
     /// Свой WARP.
     Warp,
-    /// Свой прокси: из настроек или из `AXIOM_PROXY` (`env`, на этот запуск).
+    /// Свой прокси: из настроек или из `NOVAFOX_PROXY` (`env`, на этот запуск).
     Custom {
         addr: String,
         route: Route,
@@ -174,7 +174,7 @@ impl Source {
 #[derive(Debug, PartialEq, Eq)]
 pub enum Reconf {
     Applied,
-    /// Движок запущен без релея: Axiom перезапускается.
+    /// Движок запущен без релея: NovaFox перезапускается.
     Restart,
 }
 
@@ -206,7 +206,7 @@ pub enum After {
     Show,
     /// WARP поставлен и сразу включён.
     Ready,
-    /// WARP поставлен, но движок запущен без релея: Axiom перезапускается.
+    /// WARP поставлен, но движок запущен без релея: NovaFox перезапускается.
     Restart,
     /// Туннель отвалился, хотя работал.
     Lost,
@@ -226,7 +226,7 @@ pub struct TabProxy {
     setup: Setup,
     /// «Отменить» в окошке: поток установки видит флаг и выходит.
     cancel: Arc<AtomicBool>,
-    /// WARP поставлен, Axiom вот-вот перезапустится.
+    /// WARP поставлен, NovaFox вот-вот перезапустится.
     restarting: bool,
     /// IPv6 внутри туннеля WARP.
     ipv6: bool,
@@ -249,7 +249,7 @@ pub struct View<'a> {
     pub kind: &'static str,
     /// Адрес своего прокси.
     pub addr: &'a str,
-    /// Свой прокси задан переменной `AXIOM_PROXY`: настройки на этот запуск не действуют.
+    /// Свой прокси задан переменной `NOVAFOX_PROXY`: настройки на этот запуск не действуют.
     pub env: bool,
     /// Под эту систему есть WARP.
     pub supported: bool,
@@ -267,7 +267,7 @@ impl TabProxy {
         choice: &Choice,
         events: &EventLoopProxy<UserEvent>,
     ) -> Self {
-        let env = std::env::var("AXIOM_PROXY")
+        let env = std::env::var("NOVAFOX_PROXY")
             .ok()
             .map(|raw| raw.trim().to_string())
             .filter(|raw| !raw.is_empty())
@@ -278,7 +278,7 @@ impl TabProxy {
                     env: true,
                 }),
                 _ => {
-                    eprintln!("AXIOM_PROXY не подошёл ({raw}) — берём настройки");
+                    eprintln!("NOVAFOX_PROXY не подошёл ({raw}) — берём настройки");
                     None
                 }
             });
@@ -377,12 +377,12 @@ impl TabProxy {
         self.on && self.relay.is_some() && self.source.relayed()
     }
 
-    /// Свой прокси (из настроек или `AXIOM_PROXY`).
+    /// Свой прокси (из настроек или `NOVAFOX_PROXY`).
     pub fn is_custom(&self) -> bool {
         matches!(self.source, Source::Custom { .. })
     }
 
-    /// Прокси из `AXIOM_PROXY`: его «включён» не сохраняется.
+    /// Прокси из `NOVAFOX_PROXY`: его «включён» не сохраняется.
     pub fn is_env(&self) -> bool {
         matches!(self.source, Source::Custom { env: true, .. })
     }
@@ -486,7 +486,7 @@ impl TabProxy {
         let cancel = Arc::clone(&self.cancel);
         let (root, events) = (self.root.clone(), self.events.clone());
         let spawned = std::thread::Builder::new()
-            .name("axiom-warp-setup".into())
+            .name("novafox-warp-setup".into())
             .spawn(move || {
                 let step = |step| send(&events, WarpEvent::Step(step));
                 let result = warp::install(&root, &step, &cancel);

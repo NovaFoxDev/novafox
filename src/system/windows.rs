@@ -11,21 +11,21 @@ use windows_registry::CURRENT_USER;
 
 use super::{install_path, same_file};
 
-const APP: &str = "Axiom";
-const URL_PROGID: &str = "AxiomURL";
-const HTML_PROGID: &str = "AxiomHTML";
-const CLIENT_KEY: &str = r"Software\Clients\StartMenuInternet\Axiom";
+const APP: &str = "NovaFox";
+const URL_PROGID: &str = "NovaFoxURL";
+const HTML_PROGID: &str = "NovaFoxHTML";
+const CLIENT_KEY: &str = r"Software\Clients\StartMenuInternet\NovaFox";
 
-/// Копирует себя в `%LOCALAPPDATA%\Programs\Axiom`, создаёт ярлык и регистрирует браузер.
+/// Копирует себя в `%LOCALAPPDATA%\Programs\NovaFox`, создаёт ярлык и регистрирует браузер.
 pub fn install() -> Result<PathBuf> {
-    let current = std::env::current_exe().context("не найден путь к axiom.exe")?;
+    let current = std::env::current_exe().context("не найден путь к novafox.exe")?;
     let target = install_path().ok_or_else(|| anyhow!("не найдена папка LOCALAPPDATA"))?;
     if !same_file(&current, &target) {
         if let Some(dir) = target.parent() {
             fs::create_dir_all(dir).context("не удалось создать папку установки")?;
         }
         fs::copy(&current, &target).context(
-            "не удалось скопировать axiom.exe — закройте установленную копию и повторите",
+            "не удалось скопировать novafox.exe — закройте установленную копию и повторите",
         )?;
     }
     // fs::copy (CopyFileExW) переносит и потоки NTFS, с ними — метку «скачано из
@@ -38,7 +38,7 @@ pub fn install() -> Result<PathBuf> {
 }
 
 /// Снимает с файла метку «скачано из интернета» (поток `Zone.Identifier`, Mark of the
-/// Web). Метки нет — ничего не делает. Только для файлов, которые Axiom сам положил
+/// Web). Метки нет — ничего не делает. Только для файлов, которые NovaFox сам положил
 /// в свою папку: установленной копии и её обновления.
 pub fn strip_web_mark(path: &Path) {
     let mut stream = path.as_os_str().to_owned();
@@ -74,8 +74,8 @@ fn register(exe: &std::path::Path) -> Result<()> {
     let open_url = format!("\"{exe}\" \"%1\"");
 
     for (progid, name) in [
-        (URL_PROGID, "Axiom URL"),
-        (HTML_PROGID, "Axiom HTML Document"),
+        (URL_PROGID, "NovaFox URL"),
+        (HTML_PROGID, "NovaFox HTML Document"),
     ] {
         let key = CURRENT_USER.create(format!(r"Software\Classes\{progid}"))?;
         key.set_string("", name)?;
@@ -125,7 +125,7 @@ fn start_menu_link() -> Option<PathBuf> {
     Some(
         base.data_dir()
             .join(r"Microsoft\Windows\Start Menu\Programs")
-            .join("Axiom.lnk"),
+            .join("NovaFox.lnk"),
     )
 }
 
@@ -179,7 +179,7 @@ fn write_link(exe: &Path, link: &Path) -> Result<()> {
     result.map_err(|err| anyhow!("не удалось создать ярлык в меню «Пуск»: {err}"))
 }
 
-/// Убирает регистрацию и ярлык (`axiom.exe --uninstall`). Профиль не трогает.
+/// Убирает регистрацию и ярлык (`novafox.exe --uninstall`). Профиль не трогает.
 pub fn uninstall() -> Result<()> {
     let _ = CURRENT_USER.remove_tree(CLIENT_KEY);
     let _ = CURRENT_USER.remove_tree(format!(r"Software\Classes\{URL_PROGID}"));
@@ -202,7 +202,7 @@ pub fn is_default_browser() -> bool {
         .is_some_and(|id| id.eq_ignore_ascii_case(URL_PROGID))
 }
 
-/// Открывает «Приложения по умолчанию» (на Windows 11 — сразу страницу Axiom).
+/// Открывает «Приложения по умолчанию» (на Windows 11 — сразу страницу NovaFox).
 /// Адрес отдаём самой Windows через `ShellExecute`, а не `explorer.exe`: Проводник
 /// в Windows 11 26H2 не принимает `ms-settings:` с `?…` и открывает «Документы».
 /// Может ждать, пока запустятся «Параметры», — звать не из потока окна.
@@ -242,7 +242,7 @@ mod tests {
     fn start_menu_link_is_written_in_process() -> Result<()> {
         let dir = tempfile::tempdir()?;
         let exe = std::env::current_exe()?;
-        let link = dir.path().join("Programs").join("Axiom.lnk");
+        let link = dir.path().join("Programs").join("NovaFox.lnk");
         write_link(&exe, &link)?;
         let bytes = fs::read(&link)?;
         // Заголовок .lnk: размер 0x4C и CLSID ShellLink.
@@ -254,7 +254,7 @@ mod tests {
     #[test]
     fn web_mark_is_stripped() -> Result<()> {
         let dir = tempfile::tempdir()?;
-        let file = dir.path().join("axiom.exe");
+        let file = dir.path().join("novafox.exe");
         fs::write(&file, b"exe")?;
         let mut stream = file.as_os_str().to_owned();
         stream.push(":Zone.Identifier");
@@ -272,11 +272,11 @@ mod tests {
     fn default_apps_page_by_build() {
         assert_eq!(
             default_apps_uri(Some(26_300)),
-            "ms-settings:defaultapps?registeredAppUser=Axiom"
+            "ms-settings:defaultapps?registeredAppUser=NovaFox"
         );
         assert_eq!(
             default_apps_uri(Some(22_000)),
-            "ms-settings:defaultapps?registeredAppUser=Axiom"
+            "ms-settings:defaultapps?registeredAppUser=NovaFox"
         );
         assert_eq!(default_apps_uri(Some(19_045)), "ms-settings:defaultapps");
         assert_eq!(default_apps_uri(None), "ms-settings:defaultapps");

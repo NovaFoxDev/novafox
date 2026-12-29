@@ -29,7 +29,7 @@ const PAGE: &str = include_str!("page.js");
 /// переведена ли она уже (страница из кэша «назад-вперёд» или переход по якорю)
 /// и текст ли это вообще, а не PDF, картинка или видео, открытые во вкладке.
 pub const PROBE: &str = r#"(() => {
-  const t = window.__axiomTr;
+  const t = window.__novafoxTr;
   const root = document.querySelector('main,article,[role=main]') || document.body;
   const skip = 'script,style,noscript,template,code,pre,textarea,svg,[translate="no"],.notranslate';
   let text = '';
@@ -49,7 +49,7 @@ pub const PROBE: &str = r#"(() => {
 })()"#;
 
 /// Вернуть оригинал и снять наблюдение за страницей.
-pub const REVERT: &str = "window.__axiomTr&&window.__axiomTr.revert()";
+pub const REVERT: &str = "window.__novafoxTr&&window.__novafoxTr.revert()";
 
 /// Языки, на которые переводим (код Google, кроме `zh` → `zh-CN`).
 pub const TARGETS: [&str; 10] = ["ru", "en", "uk", "de", "fr", "es", "zh", "ja", "ko", "tr"];
@@ -84,7 +84,7 @@ pub const MAX_PROBES: u8 = 3;
 /// Подряд неудачных запросов, после которых бросаем дозапросы нового текста.
 pub const MAX_ERRORS: u8 = 3;
 
-/// Можно ли перевести страницу по адресу: сайты и файлы. Свои страницы Axiom,
+/// Можно ли перевести страницу по адресу: сайты и файлы. Свои страницы NovaFox,
 /// страницы расширений и исходный код (`view-source:`) — нет.
 pub fn can_translate(url: &str) -> bool {
     url::Url::parse(url).is_ok_and(|u| matches!(u.scheme(), "http" | "https" | "file"))
@@ -327,17 +327,17 @@ impl Page {
 
 /// Скрипт, который ставит перевод на страницу: вернуть оригинал, если он был, и начать заново.
 pub fn start_script() -> String {
-    format!("{PAGE}\n;window.__axiomTr.revert();window.__axiomTr.start();")
+    format!("{PAGE}\n;window.__novafoxTr.revert();window.__novafoxTr.start();")
 }
 
 pub fn take_script(limit: usize) -> String {
-    format!("window.__axiomTr?window.__axiomTr.take({limit}):null")
+    format!("window.__novafoxTr?window.__novafoxTr.take({limit}):null")
 }
 
 /// Перевод — странице. Простой текст в JSON: никакого HTML страница не разбирает.
 pub fn apply_script(items: &[(u64, String)]) -> Option<String> {
     let json = serde_json::to_string(items).ok()?;
-    Some(format!("window.__axiomTr&&window.__axiomTr.apply({json})"))
+    Some(format!("window.__novafoxTr&&window.__novafoxTr.apply({json})"))
 }
 
 /// Ограничения одной страницы: всего текста и запросов в минуту.
@@ -704,8 +704,8 @@ mod tests {
         assert!(can_translate("http://127.0.0.1:8000/a.html"));
         assert!(can_translate("file:///C:/docs/readme.html"));
         for url in [
-            "axiom://newtab",
-            "axiom://settings",
+            "novafox://newtab",
+            "novafox://settings",
             "view-source:https://example.com/",
             "chrome-extension://abcdefghijklmnop/options.html",
             "about:blank",

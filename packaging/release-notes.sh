@@ -15,7 +15,7 @@ elif git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then
 else
     REF=HEAD
 fi
-REPO=${GITHUB_REPOSITORY:-mylifeitsbest/axiom}
+REPO=${GITHUB_REPOSITORY:-NovaFoxDev/NovaFox}
 
 # Прошлая версия — предыдущий тег vX.Y.Z по номеру (сам тег может ещё не существовать).
 PREV=$( { git tag --list 'v*'; echo "$TAG"; } | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' \
@@ -36,7 +36,7 @@ else
     echo "## Что нового"
     echo
     git log --no-merges --format='- %s' "${PREV:+$PREV..}$REF" \
-        | grep -vE '^- (AUR|CI|README|Axiom [0-9]+\.[0-9]+\.[0-9]+$)' || true
+        | grep -vE '^- (AUR|CI|README|NovaFox [0-9]+\.[0-9]+\.[0-9]+$)' || true
 fi
 
 echo

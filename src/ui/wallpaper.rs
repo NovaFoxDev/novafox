@@ -123,7 +123,7 @@ mod tests {
 
     #[test]
     fn chunks_commit_serve_clear() {
-        let dir = std::env::temp_dir().join(format!("axiom-wallpaper-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-wallpaper-{}", std::process::id()));
         fs::create_dir_all(&dir).ok();
         start(&dir);
         let root = ROOT.get().cloned().unwrap_or_default();

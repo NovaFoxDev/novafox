@@ -31,7 +31,7 @@ pub(crate) struct Info {
     pub(super) name: String,
     hosts: Vec<String>,
     permissions: Vec<String>,
-    /// Что не заработает в Axiom (расширения Firefox на API только Firefox).
+    /// Что не заработает в NovaFox (расширения Firefox на API только Firefox).
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub(super) unsupported: Vec<String>,
 }

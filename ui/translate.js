@@ -171,7 +171,7 @@ function createTranslate(ax) {
       </div>
       <h4>Всегда переводить</h4>
       <div class="card" id="trAlways"></div>
-      <div class="note">${icon('lock')}<span>Текст страницы уходит в Google Переводчик, только когда вы нажали 文A или «Перевести страницу» в меню правого щелчка по странице либо включили «Всегда переводить» для её языка. Сам по себе Axiom ничего не отправляет.</span></div>`;
+      <div class="note">${icon('lock')}<span>Текст страницы уходит в Google Переводчик, только когда вы нажали 文A или «Перевести страницу» в меню правого щелчка по странице либо включили «Всегда переводить» для её языка. Сам по себе NovaFox ничего не отправляет.</span></div>`;
   }
   function syncSheet() {
     const offer = $('[data-tr=offer]', sheet);
@@ -211,7 +211,7 @@ function createTranslate(ax) {
   // Из app.js при каждой отрисовке адресной строки.
   function render(t, tabs) {
     if (Array.isArray(tabs)) for (const id of views.keys()) if (!tabs.some((x) => x.id === id)) views.delete(id);
-    const id = t && !t.sleeping && !/^axiom:/.test(t.url) ? t.id : null;
+    const id = t && !t.sleeping && !/^novafox:/.test(t.url) ? t.id : null;
     if (id !== tab) { tab = id; close(); }
     renderBtn();
   }

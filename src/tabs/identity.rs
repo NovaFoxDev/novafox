@@ -3,7 +3,7 @@
 //! User-Agent меняется штатно: WebView2 — `ICoreWebView2Settings2::UserAgent`,
 //! WebKitGTK — настройка `user-agent` webview. Это и заголовок, и
 //! `navigator.userAgent`. Пресеты собираются от настоящей версии движка
-//! (а где её нет — от сегодняшней даты), так что «Chrome» не стареет вместе с Axiom.
+//! (а где её нет — от сегодняшней даты), так что «Chrome» не стареет вместе с NovaFox.
 //!
 //! WebView2: Referer переписываем в `WebResourceRequested` у всех запросов
 //! вкладки, там же убираем подсказки `Sec-CH-UA*` — иначе они выдали бы WebView2
@@ -12,7 +12,7 @@
 //!
 //! WebKitGTK заголовки запросов отдаёт только внутри веб-процесса, поэтому Referer
 //! там меняет наше расширение веб-процесса (src/tabs/webext.c, собирает build.rs).
-//! Оно встроено в axiom и перед первой вкладкой ложится в профиль. Выбор и id
+//! Оно встроено в novafox и перед первой вкладкой ложится в профиль. Выбор и id
 //! страниц вкладок оно получает от нас сообщениями.
 //!
 //! `document.referrer`, `navigator.platform` и `navigator.userAgentData` на обоих
@@ -783,7 +783,7 @@ mod platform {
     use super::Prefs;
 
     /// Расширение веб-процесса (src/tabs/webext.c), собранное build.rs.
-    const EXTENSION: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/axiom-webext.so"));
+    const EXTENSION: &[u8] = include_bytes!(concat!(env!("OUT_DIR"), "/novafox-webext.so"));
 
     /// Папка с расширением в профиле, если его удалось туда положить.
     static DIR: OnceLock<PathBuf> = OnceLock::new();
@@ -809,16 +809,16 @@ mod platform {
         }
     }
 
-    /// `<профиль>/webext/axiom.so`. WebKit грузит все `.so` из папки, поэтому
+    /// `<профиль>/webext/novafox.so`. WebKit грузит все `.so` из папки, поэтому
     /// папка только наша. Новое — через временный файл: процессы, которые уже
     /// держат прежний файл, его не потеряют.
     fn unpack(dir: &Path) -> io::Result<()> {
         crate::storage::private_dir(dir)?;
-        let path = dir.join("axiom.so");
+        let path = dir.join("novafox.so");
         if fs::read(&path).is_ok_and(|old| old == EXTENSION) {
             return Ok(());
         }
-        let tmp = dir.join("axiom.so.tmp");
+        let tmp = dir.join("novafox.so.tmp");
         fs::write(&tmp, EXTENSION)?;
         fs::rename(&tmp, &path)
     }
@@ -846,7 +846,7 @@ mod platform {
     fn send_referer(context: &WebContext, prefs: &Prefs) {
         send(
             context,
-            "axiom-referer",
+            "novafox-referer",
             &super::referer_mode(prefs).to_variant(),
         );
     }
@@ -900,7 +900,7 @@ mod platform {
             // А этот запустился раньше — ему сообщением.
             send_referer(&context, &super::prefs());
         }
-        send(&context, "axiom-tab", &(id,).to_variant());
+        send(&context, "novafox-tab", &(id,).to_variant());
     }
 
     pub fn install_ui(_webview: &WebView) {}

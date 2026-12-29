@@ -171,7 +171,7 @@ impl Relay {
         });
         let accept = Arc::clone(&shared);
         thread::Builder::new()
-            .name("axiom-relay".into())
+            .name("novafox-relay".into())
             .spawn(move || accept_loop(&listener, &accept))?;
         Ok(Self { addr, shared })
     }
@@ -219,7 +219,7 @@ impl Relay {
     pub fn check(&self) {
         let shared = Arc::clone(&self.shared);
         let _ = thread::Builder::new()
-            .name("axiom-relay-check".into())
+            .name("novafox-relay-check".into())
             .stack_size(512 * 1024)
             .spawn(move || {
                 let (route, _, epoch) = shared.snapshot();
@@ -311,7 +311,7 @@ fn accept_loop(listener: &TcpListener, shared: &Arc<Shared>) {
                 let shared = Arc::clone(shared);
                 // Стек с запасом: в этом потоке и разрешение имён (NSS на Linux).
                 let spawned = thread::Builder::new()
-                    .name("axiom-relay-conn".into())
+                    .name("novafox-relay-conn".into())
                     .stack_size(512 * 1024)
                     .spawn(move || serve(&shared, stream));
                 if let Err(err) = spawned {
@@ -680,7 +680,7 @@ fn pipe(client: &TcpStream, upstream: &TcpStream) {
         return;
     };
     let up = thread::Builder::new()
-        .name("axiom-relay-pipe".into())
+        .name("novafox-relay-pipe".into())
         .stack_size(128 * 1024)
         .spawn(move || forward(&from_client, &to_upstream));
     forward(upstream, client);
@@ -931,14 +931,14 @@ mod tests {
             pipe(&c, &s);
         });
         let mut up = upstream(proxy);
-        up.auth = Some(("axiom".into(), "s3cret".into()));
+        up.auth = Some(("novafox".into(), "s3cret".into()));
         let relay = Relay::start(Route::Socks5(up), |_| {}).unwrap();
         let (mut s, code) = connect(relay.addr(), "example.com", 443);
         assert_eq!(code, reply::OK);
         assert!(roundtrip(&mut s));
         assert_eq!(
             rx.recv_timeout(Duration::from_secs(5)).unwrap(),
-            ("axiom".to_string(), "s3cret".to_string())
+            ("novafox".to_string(), "s3cret".to_string())
         );
     }
 

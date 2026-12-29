@@ -1,4 +1,4 @@
-//! Служебный webview интерфейса: раздача файлов `ui/` по протоколу `axiom://`
+//! Служебный webview интерфейса: раздача файлов `ui/` по протоколу `novafox://`
 //! и проверка, что IPC пришёл именно отсюда.
 
 pub mod hotkeys;
@@ -8,11 +8,11 @@ use std::borrow::Cow;
 
 use wry::http::{Request, Response, StatusCode, header::CONTENT_TYPE};
 
-/// На Windows wry отдаёт свой протокол как `https://axiom.localhost/`.
+/// На Windows wry отдаёт свой протокол как `https://novafox.localhost/`.
 #[cfg(windows)]
-pub const ORIGIN: &str = "https://axiom.localhost/";
+pub const ORIGIN: &str = "https://novafox.localhost/";
 #[cfg(not(windows))]
-pub const ORIGIN: &str = "axiom://localhost/";
+pub const ORIGIN: &str = "novafox://localhost/";
 
 /// Профиль WebView2 интерфейса (папка `webview/EBWebView/WV2Profile_ui`). Окружение у интерфейса
 /// общее со вкладками — свой набор служебных процессов движка стоил бы ~60 МБ, — а
@@ -22,9 +22,9 @@ pub const ORIGIN: &str = "axiom://localhost/";
 pub const PROFILE: &str = "ui";
 
 pub fn url() -> String {
-    // Только для разработки: открыть нужный экран сразу (`AXIOM_UI_HASH=settings:look`).
+    // Только для разработки: открыть нужный экран сразу (`NOVAFOX_UI_HASH=settings:look`).
     #[cfg(debug_assertions)]
-    if let Ok(hash) = std::env::var("AXIOM_UI_HASH")
+    if let Ok(hash) = std::env::var("NOVAFOX_UI_HASH")
         && hash.bytes().all(|b| b.is_ascii_alphanumeric() || b == b':')
     {
         return format!("{ORIGIN}index.html#{hash}");
@@ -308,8 +308,8 @@ mod tests {
         assert!(is_ui_origin(&url_for(true)));
         assert!(url_for(true).contains("index.html?incognito"));
         assert!(!url_for(false).contains("incognito"));
-        assert!(!is_ui_origin("https://evil.example/axiom.localhost/"));
-        assert!(!is_ui_origin("https://axiom.localhost.evil.example/"));
+        assert!(!is_ui_origin("https://evil.example/novafox.localhost/"));
+        assert!(!is_ui_origin("https://novafox.localhost.evil.example/"));
     }
 
     #[test]
@@ -344,7 +344,7 @@ mod tests {
         let ok = req("app.js").map(|r| serve(&r).status());
         assert_eq!(ok.ok(), Some(StatusCode::OK));
         let glass = req("liquid.css").map(|r| serve(&r).status());
-        let expected = if option_env!("AXIOM_BETA_BUILD").is_some() {
+        let expected = if option_env!("NOVAFOX_BETA_BUILD").is_some() {
             StatusCode::OK
         } else {
             StatusCode::NOT_FOUND

@@ -37,7 +37,7 @@ use crate::{
 
 const FILE: &str = "downloads.json";
 /// Сколько последних загрузок помнить. Список целиком видно на странице загрузок
-/// (`axiom://downloads`), а у кнопки — только последние; ста на странице мало.
+/// (`novafox://downloads`), а у кнопки — только последние; ста на странице мало.
 pub const MAX_ITEMS: usize = 1000;
 /// Длинные адреса (особенно `data:`) не храним целиком.
 const MAX_URL: usize = 2048;
@@ -245,7 +245,7 @@ impl Downloads {
     }
 
     /// Закрылось последнее окно инкогнито: его загрузки — из списка (файлы остаются).
-    /// Идущие доживают до конца: их строка пропадёт при выходе из Axiom.
+    /// Идущие доживают до конца: их строка пропадёт при выходе из NovaFox.
     pub fn forget_private(&mut self) -> bool {
         let before = self.items.len();
         self.items
@@ -898,7 +898,7 @@ mod tests {
 
     #[test]
     fn private_downloads_stay_off_disk() {
-        let root = std::env::temp_dir().join(format!("axiom-dl-private-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("novafox-dl-private-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let _ = std::fs::create_dir_all(&root);
         let paths = Paths { root: root.clone() };
@@ -1042,7 +1042,7 @@ mod tests {
 
     #[test]
     fn prune_by_condition() {
-        let dir = std::env::temp_dir().join(format!("axiom-dl-prune-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-dl-prune-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let mut store = Downloads::default();
         let finish = |store: &mut Downloads, outcome: Outcome, path: &str| {
@@ -1207,7 +1207,7 @@ mod tests {
         assert!(!program_in(Cursor::new(b"MZ")));
 
         // И с диска: программа под видом картинки.
-        let dir = std::env::temp_dir().join(format!("axiom-dl-pe-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-dl-pe-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let file = dir.join("photo.jpg");
         let _ = std::fs::write(&file, pe_at(0x2000, 0x3000));
@@ -1218,7 +1218,7 @@ mod tests {
 
     #[test]
     fn disguised_file_waits_for_answer() {
-        let dir = std::env::temp_dir().join(format!("axiom-dl-disguised-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-dl-disguised-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let mut store = Downloads::default();
         let kept = started(&mut store, Some(5));
@@ -1257,7 +1257,7 @@ mod tests {
 
     #[test]
     fn places_files_in_downloads_only() {
-        let dir = std::env::temp_dir().join(format!("axiom-dl-place-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-dl-place-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let _ = std::fs::create_dir_all(&dir);
         // Путь движка — только подсказка имени: папки и точки в начале отбрасываются.
@@ -1298,7 +1298,7 @@ mod tests {
 
     #[test]
     fn held_file_gets_its_name_when_kept() {
-        let dir = std::env::temp_dir().join(format!("axiom-dl-held-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-dl-held-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let _ = std::fs::create_dir_all(&dir);
         let mut store = Downloads::default();
@@ -1341,7 +1341,7 @@ mod tests {
 
     #[test]
     fn unique_names() {
-        let dir = std::env::temp_dir().join(format!("axiom-dl-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-dl-test-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let file = dir.join("report.pdf");
         assert_eq!(unique_path(&file), file);

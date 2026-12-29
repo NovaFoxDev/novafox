@@ -1,14 +1,14 @@
-# Maintainer: Axiom contributors <192708983+mylifeitsbest@users.noreply.github.com>
-# Готовый бинарник из релиза на GitHub (архив axiom-linux-x86_64.tar.gz).
-# Сборка из исходников — packaging/arch/PKGBUILD (пакет axiom-browser).
+# Maintainer: NovaFoxDev <NovaFoxDev@users.noreply.github.com>
+# Готовый бинарник из релиза на GitHub (архив novafox-linux-x86_64.tar.gz).
+# Сборка из исходников — packaging/arch/PKGBUILD (пакет novafox-browser).
 # После правки: makepkg --printsrcinfo > .SRCINFO (CI сверяет их).
-pkgname=axiom-browser-bin
-_pkgname=axiom-browser
+pkgname=novafox-browser-bin
+_pkgname=novafox-browser
 pkgver=0.8.3
 pkgrel=1
 pkgdesc='Lightweight Rust browser with DuckDuckGo and a Google AI Mode side panel (prebuilt binary)'
 arch=('x86_64')
-url='https://github.com/mylifeitsbest/axiom'
+url='https://github.com/NovaFoxDev/NovaFox'
 license=('MIT')
 # Видео: H.264/HEVC/AAC (mp4) декодирует gst-libav, VP8/VP9 — gst-plugins-good. Без них
 # WebKitGTK показывает вместо видео чёрный прямоугольник.
@@ -20,18 +20,18 @@ provides=("$_pkgname=$pkgver")
 conflicts=("$_pkgname")
 # Бинарник в архиве уже без отладочных символов.
 options=('!strip' '!debug')
-source=("$pkgname-$pkgver.tar.gz::$url/releases/download/v$pkgver/axiom-linux-x86_64.tar.gz")
+source=("$pkgname-$pkgver.tar.gz::$url/releases/download/v$pkgver/novafox-linux-x86_64.tar.gz")
 sha256sums=('76f357032ffbf2a2598e38e67f959aa54fc63b59d52c155389318f0ba90e2eea')
 
 package() {
-  cd axiom
-  install -Dm755 axiom-browser "$pkgdir/usr/bin/axiom-browser"
-  install -Dm644 axiom-browser.desktop "$pkgdir/usr/share/applications/axiom-browser.desktop"
-  install -Dm644 icons/axiom-browser.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/axiom-browser.svg"
+  cd novafox
+  install -Dm755 novafox-browser "$pkgdir/usr/bin/novafox-browser"
+  install -Dm644 novafox-browser.desktop "$pkgdir/usr/share/applications/novafox-browser.desktop"
+  install -Dm644 icons/novafox-browser.svg "$pkgdir/usr/share/icons/hicolor/scalable/apps/novafox-browser.svg"
   local size
   for size in 16 24 32 48 64 128 256 512; do
-    install -Dm644 "icons/axiom-$size.png" \
-      "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/axiom-browser.png"
+    install -Dm644 "icons/novafox-$size.png" \
+      "$pkgdir/usr/share/icons/hicolor/${size}x${size}/apps/novafox-browser.png"
   done
   install -Dm644 README.md "$pkgdir/usr/share/doc/$_pkgname/README.md"
   # В архивах до 0.6.2 файла лицензии ещё не было.

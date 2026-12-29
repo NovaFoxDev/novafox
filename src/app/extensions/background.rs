@@ -1,8 +1,8 @@
-//! Прослойки Axiom в фоне расширений, которые Axiom ставит сам (из Chrome Web Store и из
+//! Прослойки NovaFox в фоне расширений, которые NovaFox ставит сам (из Chrome Web Store и из
 //! магазина Firefox): их скрипты выполняются раньше скриптов расширения.
 //!
 //! Общая для всех — «какая вкладка сейчас открыта» (`current_tab.js`): фон расширения
-//! получает вкладку под окном расширения, а не само окно. Тот же скрипт Axiom вставляет и в
+//! получает вкладку под окном расширения, а не само окно. Тот же скрипт NovaFox вставляет и в
 //! само окно расширения (`popup.rs`).
 
 use std::{
@@ -17,9 +17,9 @@ use url::Url;
 use super::store::{self, MAX_MANIFEST};
 
 /// Файл прослойки «текущей вкладки» в корне расширения.
-const CURRENT_TAB: &str = "axiom-current-tab.js";
-/// Приставка к имени service worker расширения, когда на его место встаёт обёртка Axiom.
-const ORIGINAL: &str = "axiom-original-";
+const CURRENT_TAB: &str = "novafox-current-tab.js";
+/// Приставка к имени service worker расширения, когда на его место встаёт обёртка NovaFox.
+const ORIGINAL: &str = "novafox-original-";
 const CURRENT_TAB_CODE: &str = include_str!("current_tab.js");
 
 /// Скрипт «текущей вкладки»: `page` — адрес вкладки под окном расширения, `None` — для фона.
@@ -28,7 +28,7 @@ pub(super) fn current_tab_script(page: Option<&str>) -> String {
         || "null".to_owned(),
         |page| serde_json::to_string(page).unwrap_or_else(|_| "\"\"".to_owned()),
     );
-    CURRENT_TAB_CODE.replace("__AXIOM_PAGE__", &page)
+    CURRENT_TAB_CODE.replace("__NOVAFOX_PAGE__", &page)
 }
 
 /// Путь прослойки «текущей вкладки» от корня расширения — для `prepend`.
@@ -43,7 +43,7 @@ pub(super) fn write_current_tab(root: &Path) -> Result<()> {
         .context("Не удалось записать прослойку расширения")
 }
 
-/// Ставит `shims` — пути прослоек от корня расширения (`/axiom-current-tab.js`) — перед его
+/// Ставит `shims` — пути прослоек от корня расширения (`/novafox-current-tab.js`) — перед его
 /// фоном: в начало `background.scripts`, первыми `<script>` фоновой страницы или в service
 /// worker. Повторный вызов ничего не добавляет. `true` — что-то поменялось.
 pub(super) fn prepend(
@@ -95,7 +95,7 @@ pub(super) fn prepend(
 }
 
 /// Service worker: на его место — обёртка, которая загружает прослойки, а затем его самого,
-/// переехавшего рядом (`axiom-original-…`). Адрес в manifest.json не меняется: под этим
+/// переехавшего рядом (`novafox-original-…`). Адрес в manifest.json не меняется: под этим
 /// адресом движок service worker и зарегистрировал, а с новым адресом при прежней версии
 /// расширения не запустил бы его вовсе. Папка та же — относительные пути в скрипте значат
 /// то же, что и раньше.
@@ -149,12 +149,12 @@ pub(super) fn worker_code(scripts: &[&str], module: bool) -> String {
         format!("importScripts({});\n", quoted.join(", "))
     };
     format!(
-        "// Axiom: фоновая часть расширения — сначала прослойки Axiom, затем скрипты\n\
+        "// NovaFox: фоновая часть расширения — сначала прослойки NovaFox, затем скрипты\n\
          // самого расширения.\n{body}"
     )
 }
 
-/// Расширения из магазинов, поставленные прежними версиями Axiom: прослойки ещё нет — ставим,
+/// Расширения из магазинов, поставленные прежними версиями NovaFox: прослойки ещё нет — ставим,
 /// есть, но прежняя — обновляем. Вызывать до запуска движка вкладок: фон расширения он
 /// читает с диска, когда загружает расширение. Возвращает ID расширений, которые надо
 /// выключить и включить: service worker (и всё, что он загружает) движок берёт из своей
@@ -271,7 +271,7 @@ mod tests {
     fn current_tab_script_embeds_the_page_as_a_js_string() {
         let script = current_tab_script(Some("https://a.test/\"';</script>\n"));
         assert!(script.contains(r#"const page = "https://a.test/\"';</script>\n";"#));
-        assert!(!script.contains("__AXIOM_PAGE__"));
+        assert!(!script.contains("__NOVAFOX_PAGE__"));
         assert!(current_tab_script(Some("")).contains(r#"const page = "";"#));
         assert!(current_tab_script(None).contains("const page = null;"));
     }
@@ -291,12 +291,12 @@ mod tests {
         let worker = fs::read_to_string(root.path().join("background/index.js"))?;
         assert!(
             worker.contains(
-                r#"importScripts("/axiom-current-tab.js", "/background/axiom-original-index.js");"#
+                r#"importScripts("/novafox-current-tab.js", "/background/novafox-original-index.js");"#
             ),
             "{worker}"
         );
         assert_eq!(
-            fs::read_to_string(root.path().join("background/axiom-original-index.js"))?,
+            fs::read_to_string(root.path().join("background/novafox-original-index.js"))?,
             "self.x = 1;"
         );
 
@@ -315,7 +315,7 @@ mod tests {
         let worker = fs::read_to_string(root.path().join("sw.js"))?;
         assert!(
             worker
-                .contains("import \"/axiom-current-tab.js\";\nimport \"/axiom-original-sw.js\";\n"),
+                .contains("import \"/novafox-current-tab.js\";\nimport \"/novafox-original-sw.js\";\n"),
             "{worker}"
         );
 
@@ -385,11 +385,11 @@ mod tests {
 
         // Новые прослойки: service worker надо перезапустить, фоновую страницу — нет.
         assert_eq!(refresh(managed.path()), ["aaa"]);
-        assert!(worker.join("axiom-original-sw.js").is_file());
+        assert!(worker.join("novafox-original-sw.js").is_file());
         let manifest: Value = serde_json::from_slice(&fs::read(page.join("manifest.json"))?)?;
         assert_eq!(
             manifest["background"]["scripts"],
-            json!(["axiom-current-tab.js", "a.js"])
+            json!(["novafox-current-tab.js", "a.js"])
         );
         for folder in [&worker, &page] {
             assert_eq!(

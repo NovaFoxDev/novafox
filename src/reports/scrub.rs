@@ -505,7 +505,7 @@ mod tests {
         assert_eq!(scrub("blob:https://a.example/123-456"), "<url>");
         assert_eq!(scrub("javascript:alert(document.cookie)"), "<url>");
         assert_eq!(scrub("mailto:someone@example.com"), "<url>");
-        assert_eq!(scrub("axiom://settings"), "<url>");
+        assert_eq!(scrub("novafox://settings"), "<url>");
         // Не адреса: двоеточие в обычном тексте, время и «metadata:».
         assert_eq!(scrub("Файл: готов"), "Файл: готов");
         assert_eq!(scrub("metadata: ok, data: 5"), "metadata: ok, data: 5");
@@ -515,15 +515,15 @@ mod tests {
     #[test]
     fn home_and_user_names_go_away() {
         assert_eq!(
-            scrub(r"не удалось записать C:\Users\Roman\AppData\Local\Axiom\data\x.json"),
-            r"не удалось записать ~\AppData\Local\Axiom\data\x.json"
+            scrub(r"не удалось записать C:\Users\Roman\AppData\Local\NovaFox\data\x.json"),
+            r"не удалось записать ~\AppData\Local\NovaFox\data\x.json"
         );
         assert_eq!(scrub(r"c:\users\roman\Downloads"), r"~\Downloads");
         assert_eq!(scrub("C:/Users/Roman/Desktop"), "~/Desktop");
         assert_eq!(scrub(r#"path: "C:\\Users\\Roman\\x""#), r#"path: "~\\x""#);
         assert_eq!(
-            scrub("/home/roman/.local/share/axiom"),
-            "~/.local/share/axiom"
+            scrub("/home/roman/.local/share/novafox"),
+            "~/.local/share/novafox"
         );
         // Чужие и короткие имена папок тоже.
         assert_eq!(
@@ -548,7 +548,7 @@ mod tests {
     #[test]
     fn emails_and_tokens() {
         assert_eq!(
-            scrub("пишите на john.doe+axiom@mail.example.co.uk."),
+            scrub("пишите на john.doe+novafox@mail.example.co.uk."),
             "пишите на <email>."
         );
         assert_eq!(scrub("user@localhost и a@b"), "user@localhost и a@b");
@@ -573,7 +573,7 @@ mod tests {
             "this_is_a_rather_long_function_name_2024",
             "  12:     0x7ff6a1b2c3d4 - core::panicking::panic::h1a2b3c4d5e6f7a8b",
             "не удалось создать webview вкладки: WebView2 error 0x80070002",
-            "Axiom 0.5.4-beta.312 · Windows 11 (сборка 26200) · WebView2 142.0.3595.53",
+            "NovaFox 0.5.4-beta.312 · Windows 11 (сборка 26200) · WebView2 142.0.3595.53",
         ] {
             assert_eq!(scrub(keep), keep);
         }

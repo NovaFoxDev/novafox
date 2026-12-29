@@ -598,7 +598,7 @@ mod tests {
 
     #[test]
     fn settings_tab_restores_once() {
-        let root = std::env::temp_dir().join(format!("axiom-session-set-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("novafox-session-set-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&root);
         let paths = Paths { root: root.clone() };
         let saved = Session {
@@ -639,7 +639,7 @@ mod tests {
 
     #[test]
     fn active_survives_dropped_tabs() {
-        let root = std::env::temp_dir().join(format!("axiom-session-test-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("novafox-session-test-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&root);
         let paths = Paths { root: root.clone() };
         let saved = Session {
@@ -693,7 +693,7 @@ mod tests {
     fn closed_all_tabs_starts_fresh() {
         // Последняя вкладка закрывает окно, и сессия сохраняется пустой:
         // следующий запуск начинается с новой вкладки, а не со старых.
-        let root = std::env::temp_dir().join(format!("axiom-session-empty-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("novafox-session-empty-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&root);
         let paths = Paths { root: root.clone() };
         let saved = Session {

@@ -1,0 +1,23 @@
+<!-- NovaFox Horizontal Logo — символ + напис -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 320" width="900" height="320">
+  <defs>
+    <linearGradient id="hGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="50%" stop-color="#C084FC"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="320" rx="80" fill="#171026"/>
+  <!-- Symbol -->
+  <g transform="translate(110, 40)">
+    <path d="M110 40c-24 0-44 14-44 36s20 36 44 36 44-14 44-36-20-36-44-36z" fill="none" stroke="#8B5CF6" stroke-width="10" stroke-linecap="round"/>
+    <path d="M95 65q-10 15-5 25" fill="none" stroke="#C084FC" stroke-width="10" stroke-linecap="round"/>
+    <path d="M161 65q10 15 5 25" fill="none" stroke="#C084FC" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="108" cy="95" r="9" fill="#C084FC"/>
+    <circle cx="148" cy="95" r="9" fill="#C084FC"/>
+    <path d="M125 110Q128 116 131 110" fill="#080610"/>
+  </g>
+  <!-- Text -->
+  <text x="450" y="210" font-family="'Space Grotesk', sans-serif" font-size="90" font-weight="700" fill="url(#hGrad)" text-anchor="middle" letter-spacing="2">NovaFox</text>
+  <text x="450" y="285" font-family="'Inter', sans-serif" font-size="24" fill="#C084FC" text-anchor="middle" letter-spacing="4">BROWSE FURTHER</text>
+</svg>

@@ -36,7 +36,7 @@ fn has_places(dir: &Path) -> bool {
 
 /// Папка профиля — внутри папки Firefox или домашней папки. Свой путь
 /// (`IsRelative=0`) Firefox разрешает, но подправленный profiles.ini не должен
-/// уводить импорт в любое место диска: по адресу из него Axiom копирует
+/// уводить импорт в любое место диска: по адресу из него NovaFox копирует
 /// и открывает базу SQLite. Ссылки раскрываются до сравнения.
 fn allowed(dir: &Path, root: &Path) -> bool {
     let home = directories::BaseDirs::new().map(|dirs| dirs.home_dir().to_path_buf());
@@ -247,7 +247,7 @@ mod tests {
     use super::*;
 
     fn temp(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("axiom-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("novafox-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         dir

@@ -1,24 +1,24 @@
-//! Встраивает иконку и описание в axiom.exe (Windows). На Linux собирает
+//! Встраивает иконку и описание в novafox.exe (Windows). На Linux собирает
 //! расширение веб-процесса WebKitGTK для подмены Referer (src/tabs/webext.c).
 //! Сжимает встроенные списки фильтров рекламы (assets/adblock → src/adblock/lists.rs).
 //!
-//! Бета-версия (`AXIOM_BETA_BUILD=N`, её задаёт .github/workflows/beta.yml)
+//! Бета-версия (`NOVAFOX_BETA_BUILD=N`, её задаёт .github/workflows/beta.yml)
 //! получает версию файла `X.Y.Z.N`: по ней более новая копия узнаёт, что
 //! установленная старее (src/system/refresh.rs). У выпуска четвёртое число — 0.
 
 fn main() {
-    println!("cargo:rerun-if-changed=assets/axiom.ico");
-    println!("cargo:rerun-if-env-changed=AXIOM_BETA_BUILD");
+    println!("cargo:rerun-if-changed=assets/novafox.ico");
+    println!("cargo:rerun-if-env-changed=NOVAFOX_BETA_BUILD");
     let beta = beta_build();
     filter_lists();
     #[cfg(windows)]
     {
         let mut res = winresource::WindowsResource::new();
-        res.set_icon("assets/mybrowser.ico")
-            .set("FileDescription", "MyBrowser")
-            .set("ProductName", "MyBrowser")
-            .set("CompanyName", "MyBrowser")
-            .set("LegalCopyright", "MyBrowser contributors");
+        res.set_icon("assets/novafox.ico")
+            .set("FileDescription", "NovaFox")
+            .set("ProductName", "NovaFox")
+            .set("CompanyName", "NovaFox")
+            .set("LegalCopyright", "NovaFox contributors");
         if let Some(n) = beta {
             let part = |name: &str| -> u64 {
                 std::env::var(name)
@@ -46,7 +46,7 @@ fn main() {
     web_extension();
 }
 
-/// `src/tabs/webext.c` → `OUT_DIR/axiom-webext.so`; его встраивает src/tabs/identity.rs.
+/// `src/tabs/webext.c` → `OUT_DIR/novafox-webext.so`; его встраивает src/tabs/identity.rs.
 /// Заголовки — из того же пакета разработки WebKitGTK, что нужен самому wry.
 #[cfg(target_os = "linux")]
 fn web_extension() {
@@ -85,7 +85,7 @@ fn web_extension() {
     let Some(out_dir) = env::var_os("OUT_DIR") else {
         panic!("cargo не задал OUT_DIR");
     };
-    let out = PathBuf::from(out_dir).join("axiom-webext.so");
+    let out = PathBuf::from(out_dir).join("novafox-webext.so");
     let status = Command::new(&cc[0])
         .args(&cc[1..])
         .args(["-shared", "-fPIC", "-O2", "-Wall"])
@@ -141,15 +141,15 @@ fn filter_lists() {
             panic!("не записать {}: {err}", out.display());
         }
     }
-    println!("cargo:rustc-env=AXIOM_ADBLOCK_LISTS={stamp:016x}");
+    println!("cargo:rustc-env=NOVAFOX_ADBLOCK_LISTS={stamp:016x}");
 }
 
 /// Номер бета-версии: целое от 1 до 65535 (столько вмещает версия файла Windows).
 /// Неверное значение — ошибка сборки, а не тихий выпуск под видом теста.
 fn beta_build() -> Option<u16> {
-    let raw = std::env::var("AXIOM_BETA_BUILD").ok()?;
+    let raw = std::env::var("NOVAFOX_BETA_BUILD").ok()?;
     match raw.parse::<u16>() {
         Ok(n) if n > 0 && raw.bytes().all(|b| b.is_ascii_digit()) => Some(n),
-        _ => panic!("AXIOM_BETA_BUILD должен быть числом от 1 до 65535, а не {raw:?}"),
+        _ => panic!("NOVAFOX_BETA_BUILD должен быть числом от 1 до 65535, а не {raw:?}"),
     }
 }

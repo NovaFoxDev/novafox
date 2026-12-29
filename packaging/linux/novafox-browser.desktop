@@ -1,16 +1,16 @@
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=Axiom
+Name=NovaFox
 GenericName=Web Browser
 GenericName[ru]=Веб-браузер
 Comment=Lightweight browser with DuckDuckGo and Google AI Mode
 Comment[ru]=Лёгкий браузер с DuckDuckGo и Google AI Mode
-Exec=axiom-browser %U
-Icon=axiom-browser
+Exec=novafox-browser %U
+Icon=novafox-browser
 Terminal=false
 StartupNotify=true
-StartupWMClass=axiom-browser
+StartupWMClass=novafox-browser
 Categories=Network;WebBrowser;
 MimeType=text/html;application/xhtml+xml;x-scheme-handler/http;x-scheme-handler/https;
 Keywords=browser;web;internet;ai;браузер;
