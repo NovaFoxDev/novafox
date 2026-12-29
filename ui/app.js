@@ -66,7 +66,7 @@
   }
   const DEFAULTS = {
     preset: 'graphite', mode: 'dark', hue: 268, tint: 0.018, oled: false, accent: '#8B5CF6',
-    layout: 'one', barPos: 'top', radius: 10, gap: 6, font: 'system', customFont: '', fontSize: 12.5, speed: 1,
+    layout: 'two', barPos: 'top', radius: 12, gap: 8, font: 'system', customFont: '', fontSize: 13, speed: 1,
     showNav: true, showAiBtn: true, showNetBtn: true, bookmarksBar: true, fullUrl: false, customCss: '', aiWidth: 400, island: true, islandVideo: true, islandPip: true, islandCollapsed: false, islandSide: 'panel', islandCenter: false,
     // Фон окна: как в теме, свой цвет, градиент или своя картинка (bgImage — метка
     // версии файла wallpaper.jpg в профиле, 0 — картинки нет).
@@ -2202,9 +2202,13 @@
   (function watchScale() {
     matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { renderCaps(); watchScale(); }, { once: true });
   })();
-  $('#nav').addEventListener('click', (e) => {
+    $('#nav').addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
-    if (b) send({ cmd: b.dataset.act });
+    if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'home') { goHome(); return; }
+    send({ cmd: act });
+  });
   });
 
   // ---------- горячие клавиши (когда фокус в интерфейсе) ----------
@@ -2680,6 +2684,16 @@
     },
   });
 
+  // ---------- Helper: goHome ----------
+  function goHome() {
+    const hp = (B.home_page || '').trim();
+    if (hp) {
+      send({ cmd: 'navigate', input: hp });
+      return;
+    }
+    send({ cmd: 'navigate', input: NEWTAB });
+  }
+
   // ---------- старт ----------
   fillIcons();
   renderCaps();
@@ -2687,3 +2701,5 @@
   render();
   send({ cmd: 'ready' });
 })();
+
+
