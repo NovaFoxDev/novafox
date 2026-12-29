@@ -23,21 +23,21 @@
 .hist-head .btn.on{background:color-mix(in oklab,var(--acc) 16%,transparent);color:var(--acc)}
 
 /* ---------- «Очистить историю»: выбор срока и подтверждение ---------- */
-.hist-clear{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:16px;padding:16px 18px;border-radius:calc(var(--r) + 2px);background:var(--hc);box-shadow:var(--hc-sh);animation:rise var(--d2) var(--e) both}
+.hist-clear{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:16px;padding:16px 18px;border-radius:16px;background:var(--hc);box-shadow:var(--hc-sh);border:1px solid var(--line);animation:rise var(--d2) var(--e) both}
 .hc-t{display:flex;flex-direction:column;gap:3px}
 .hc-t b{font-weight:500;font-size:calc(var(--fs) + 1.5px);color:var(--t1)}
 .hc-t small{color:var(--t3);font-size:12px;line-height:1.4;max-width:560px}
 .hist-clear .seg{flex-wrap:wrap}
 .hist-clear .btns{margin-top:0}
 .hist-clear .btn{height:34px}
-.btn.danger{background:#e5484d;color:#fff}
-.btn.danger:hover{background:color-mix(in oklab,#e5484d 86%,#000)}
+.btn.danger{background:var(--err);color:#fff}
+.btn.danger:hover{background:color-mix(in oklab,var(--err) 86%,#000)}
 .btn.danger:disabled{background:var(--s2);color:var(--t3);opacity:1}
 .hist-clear .seg button:focus-visible,.hist-clear .btn:focus-visible,.hist-head .btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 
 /* ---------- поиск: остаётся наверху при прокрутке ---------- */
 .hist-bar{position:sticky;top:0;z-index:2;padding:16px 0 4px;background:var(--pg);transition:background-color var(--d3)}
-.hist-find{display:flex;align-items:center;gap:10px;height:42px;padding:0 6px 0 14px;border-radius:calc(var(--r) + 4px);background:var(--hf);box-shadow:var(--hf-sh);color:var(--t3);cursor:text;transition:box-shadow var(--d2),background-color var(--d3)}
+.hist-find{display:flex;align-items:center;gap:10px;height:42px;padding:0 6px 0 14px;border-radius:18px;background:var(--hf);box-shadow:var(--hf-sh);color:var(--t3);cursor:text;transition:box-shadow var(--d2),background-color var(--d3)}
 .hist-find:focus-within{box-shadow:0 0 0 1.5px color-mix(in oklab,var(--acc) 75%,transparent),0 12px 30px -20px color-mix(in oklab,var(--acc) 60%,transparent)}
 .hist-find>.i{transition:color var(--d2)}
 .hist-find:focus-within>.i{color:var(--acc)}
@@ -52,9 +52,9 @@
 .hg{margin-top:18px}
 .hg.out{overflow:hidden;pointer-events:none}
 .hg-t{margin:0 0 8px 6px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
-.hg-card{display:flex;flex-direction:column;gap:1px;padding:4px;border-radius:calc(var(--r) + 2px);background:var(--hc);box-shadow:var(--hc-sh)}
+.hg-card{display:flex;flex-direction:column;gap:1px;padding:4px;border-radius:16px;background:var(--hc);box-shadow:var(--hc-sh);border:1px solid var(--line)}
 .hist-list>.hg:first-child{animation:rise var(--d3) var(--e) both}
-.hr{display:flex;align-items:center;gap:12px;height:40px;padding:0 4px 0 12px;border-radius:calc(var(--r)*.75);color:var(--t2);outline:0;overflow:hidden;flex:none;transition:background-color var(--d1)}
+.hr{display:flex;align-items:center;gap:12px;height:40px;padding:0 4px 0 12px;border-radius:10px;color:var(--t2);outline:0;overflow:hidden;flex:none;transition:background-color var(--d1)}
 .hr:hover{background:var(--hr-hover)}
 .hr:focus-visible{background:var(--hr-hover);box-shadow:inset 0 0 0 1.5px var(--acc)}
 .hr.out{pointer-events:none}

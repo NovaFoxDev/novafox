@@ -5,7 +5,7 @@
 
 .dpg{
   --hc:var(--s1);--hc-sh:none;--dr-hover:var(--s2);--hf:var(--s1);--hf-sh:0 0 0 1px var(--line);
-  --dl-warn:oklch(.8 .14 75);--bad:#e5484d;--sel:color-mix(in oklab,var(--acc) 13%,transparent);
+  --dl-warn:oklch(.8 .14 75);--bad:var(--err);--sel:color-mix(in oklab,var(--acc) 13%,transparent);
   position:absolute;inset:0;display:none;overflow:hidden auto;scrollbar-gutter:stable;container:dpg/inline-size}
 [data-mode=light] .dpg{
   --hc:#fff;--hc-sh:0 0 0 1px var(--line),0 10px 26px -22px rgb(0 0 0/.35);--dr-hover:var(--bg);
@@ -28,7 +28,7 @@
 .dpg-hb .btn.on{background:color-mix(in oklab,var(--acc) 16%,transparent);color:var(--acc)}
 
 /* ---------- «Очистить список» и «Удалить файлы?» ---------- */
-.dpg-panel{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:16px;padding:16px 18px;border-radius:calc(var(--r) + 2px);background:var(--hc);box-shadow:var(--hc-sh);animation:rise var(--d2) var(--e) both}
+.dpg-panel{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:16px;padding:16px 18px;border-radius:16px;background:var(--hc);box-shadow:var(--hc-sh);border:1px solid var(--line);animation:rise var(--d2) var(--e) both}
 .dpg-panel[hidden]{display:none}
 .dpg-pt{display:flex;flex-direction:column;gap:3px}
 .dpg-pt b{font-weight:500;font-size:calc(var(--fs) + 1.5px);color:var(--t1)}
@@ -36,15 +36,15 @@
 .dpg-panel .seg{flex-wrap:wrap}
 .dpg-panel .btns{display:flex;flex-wrap:wrap;gap:8px}
 .dpg-panel .btn{height:34px}
-.dpg-confirm{margin-top:10px;box-shadow:var(--hc-sh),inset 0 0 0 1.5px color-mix(in oklab,var(--bad) 45%,transparent)}
+.dpg-confirm{margin-top:10px;box-shadow:var(--hc-sh);border:1px solid var(--line),inset 0 0 0 1.5px color-mix(in oklab,var(--bad) 45%,transparent)}
 
 /* ---------- поиск и выбор: остаются наверху при прокрутке ---------- */
 .dpg-bar{position:sticky;top:0;z-index:2;padding:16px 0 4px;background:var(--pg);transition:background-color var(--d3)}
 .dpg-bar[hidden]{display:none}
 .dpg-tools{display:flex;align-items:center;gap:10px}
-.dpg-all{flex:none;display:grid;place-items:center;width:36px;height:42px;border-radius:calc(var(--r) + 4px);cursor:pointer}
+.dpg-all{flex:none;display:grid;place-items:center;width:36px;height:42px;border-radius:18px;cursor:pointer}
 .dpg-all:hover{background:var(--dr-hover)}
-.dpg-find{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:42px;padding:0 6px 0 14px;border-radius:calc(var(--r) + 4px);background:var(--hf);box-shadow:var(--hf-sh);color:var(--t3);cursor:text;transition:box-shadow var(--d2),background-color var(--d3)}
+.dpg-find{flex:1;min-width:0;display:flex;align-items:center;gap:10px;height:42px;padding:0 6px 0 14px;border-radius:18px;background:var(--hf);box-shadow:var(--hf-sh);color:var(--t3);cursor:text;transition:box-shadow var(--d2),background-color var(--d3)}
 .dpg-find:focus-within{box-shadow:0 0 0 1.5px color-mix(in oklab,var(--acc) 75%,transparent),0 12px 30px -20px color-mix(in oklab,var(--acc) 60%,transparent)}
 .dpg-find>.i{transition:color var(--d2)}
 .dpg-find:focus-within>.i{color:var(--acc)}
@@ -56,11 +56,11 @@
 .dpg-find .ib{color:var(--t3)}
 .dpg-find .ib:hover{background:var(--s2);color:var(--t1)}
 .dpg-find .ib[hidden]{display:none}
-.dpg-sel{display:flex;align-items:center;gap:6px;margin-top:8px;padding:6px 6px 6px 14px;border-radius:calc(var(--r) + 4px);background:var(--sel);animation:rise var(--d2) var(--e) both}
+.dpg-sel{display:flex;align-items:center;gap:6px;margin-top:8px;padding:6px 6px 6px 14px;border-radius:18px;background:var(--sel);animation:rise var(--d2) var(--e) both}
 .dpg-sel[hidden]{display:none}
 .dpg-sel-n{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--t1);font-weight:500;font-variant-numeric:tabular-nums;white-space:nowrap}
 .dpg-sel .grow{flex:1}
-.dpg-sel .btn{flex:none;height:30px;padding:0 12px;background:var(--hc);box-shadow:var(--hc-sh)}
+.dpg-sel .btn{flex:none;height:30px;padding:0 12px;background:var(--hc);box-shadow:var(--hc-sh);border:1px solid var(--line)}
 .dpg-sel .btn:hover{background:var(--s3)}
 [data-mode=light] .dpg-sel .btn:hover{background:var(--bg)}
 .dpg-sel .btn .i{width:15px;height:15px}
@@ -78,9 +78,9 @@
 /* ---------- дни и загрузки ---------- */
 .dpg-g{margin-top:18px}
 .dpg-gt{margin:0 0 8px 6px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
-.dpg-card{display:flex;flex-direction:column;gap:1px;padding:4px;border-radius:calc(var(--r) + 2px);background:var(--hc);box-shadow:var(--hc-sh)}
+.dpg-card{display:flex;flex-direction:column;gap:1px;padding:4px;border-radius:16px;background:var(--hc);box-shadow:var(--hc-sh);border:1px solid var(--line)}
 .dpg-list>.dpg-g:first-child{animation:rise var(--d3) var(--e) both}
-.dr{display:flex;align-items:center;gap:12px;min-height:56px;padding:7px 6px 7px 12px;border-radius:calc(var(--r)*.75);color:var(--t2);outline:0;flex:none;transition:background-color var(--d1),opacity var(--d2)}
+.dr{display:flex;align-items:center;gap:12px;min-height:56px;padding:7px 6px 7px 12px;border-radius:10px;color:var(--t2);outline:0;flex:none;transition:background-color var(--d1),opacity var(--d2)}
 .dr:hover{background:var(--dr-hover)}
 .dr:focus-visible{background:var(--dr-hover);box-shadow:inset 0 0 0 1.5px var(--acc)}
 .dr.sel,.dr.sel:hover{background:var(--sel)}

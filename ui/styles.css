@@ -3,35 +3,43 @@
 
 *{box-sizing:border-box}
 :root{
-  --acc:#8b5cf6;--acc-fg:#ffffff;--acc-glow:#c084fc;--r:10px;--gap:6px;--fs:12.5px;--k:1;
-  --r:10px;--gap:6px;--fs:12.5px;--k:1;
-  --ai-w:400px;--side-w:228px;--set-w:340px;
-  /* Откреплённая боковая панель: ширина полосы значков (см. «боковая панель» ниже). */
+  /* NovaFox ? Obsidian Aurora design tokens */
+  --acc:#8B5CF6;--acc-2:#7C3AED;--acc-bright:#A78BFA;--acc-soft:#C4B5FD;
+  --acc-bg:rgba(139,92,246,.12);--acc-bg-hover:rgba(139,92,246,.2);
+  --acc-fg:#ffffff;--acc-glow:#A78BFA;
+  --r:12px;--r-sm:8px;--r-xs:7px;--r-lg:16px;--r-xl:20px;
+  --gap:8px;--fs:12.5px;--k:1;
+  --ai-w:400px;--side-w:236px;--set-w:340px;
+  /* ???????????? ??????? ??????: ?????? ?????? ??????? (??. ???????? ??????? ????). */
   --strip-w:44px;
   --font:"Inter",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI Variable Text","Segoe UI",Roboto,"Helvetica Neue",sans-serif;
-  --logo-font:"Space Grotesk",sans-serif;
-  --d1:calc(140ms*var(--k));--d2:calc(240ms*var(--k));--d3:calc(420ms*var(--k));
-  --e:cubic-bezier(.22,1,.36,1);--sp:cubic-bezier(.34,1.45,.64,1);
+  --logo-font:"Space Grotesk","Inter",sans-serif;
+  --d1:calc(120ms*var(--k));--d2:calc(180ms*var(--k));--d3:calc(260ms*var(--k));
+  --e:cubic-bezier(.2,.8,.2,1);--sp:cubic-bezier(.2,.9,.2,1);
+  --ok:#34D399;--warn:#FBBF24;--err:#FB7185;--info:#60A5FA;
+  --border:rgba(255,255,255,.07);--border-strong:rgba(255,255,255,.12);--border-acc:rgba(139,92,246,.55);
 }
 [data-mode=dark]{
-  --bg:#080610;--s1:#171026;--s2:#1e1a36;--s3:#2a2450;
-  --t1:#e8e4ff;--t2:#b8b0d8;--t3:#8a82b0;
-  --pg:#120c24;--line:rgba(255,255,255,.08);
-  --shadow:0 20px 40px -16px rgb(0 0 0/.7),0 0 0 .5px rgba(255,255,255,.06);
+  --bg:#090810;--s1:#100E19;--s2:#151321;--s3:#1B1828;--s4:#242035;
+  --t1:#F5F3FF;--t2:#B5AEC5;--t3:#777187;--t4:#514B60;
+  --pg:#0D0B15;--line:rgba(255,255,255,.07);--line-strong:rgba(255,255,255,.12);
+  --shadow:0 18px 44px -18px rgb(0 0 0/.72),0 0 0 .5px rgba(255,255,255,.06);
+  --shadow-sm:0 8px 24px -12px rgb(0 0 0/.55),0 0 0 .5px rgba(255,255,255,.05);
 }
 [data-mode=light]{
-  --bg:#faf7ff;--s1:#ffffff;--s2:#efe9ff;--s3:#e3d8ff;
-  --t1:#080610;--t2:#2a2050;--t3:#4a4080;
-  --pg:#f5f0ff;--line:rgba(0,0,0,.08);
-  --shadow:0 20px 40px -16px rgba(0,0,0/.3),0 0 0 .5px rgba(0,0,0,.08);
+  --bg:#F7F6FB;--s1:#FFFFFF;--s2:#F0EDF7;--s3:#E7E2F2;--s4:#DDD6EC;
+  --t1:#14121A;--t2:#3C3650;--t3:#6A6380;--t4:#8A84A0;
+  --pg:#FCFBFE;--line:rgba(20,18,26,.08);--line-strong:rgba(20,18,26,.14);
+  --shadow:0 18px 44px -18px rgba(20,18,26,.22),0 0 0 .5px rgba(20,18,26,.08);
+  --shadow-sm:0 8px 24px -12px rgba(20,18,26,.16),0 0 0 .5px rgba(20,18,26,.06);
 }
-[data-mode=dark][data-oled=true]{--bg:#000;--s1:#111;--s2:#1c1c1c;--s3:#272727;--pg:#0a0a0a}
-/* Окно инкогнито: темнее обычной тёмной темы; оттенок и акцент — incognitoLook в app.js,
-   --bg — и INCOGNITO_BG в src/app.rs (фон окна до загрузки интерфейса). */
-[data-incognito][data-mode=dark]{--bg:#05040a;--s1:#100c20;--s2:#181430;--s3:#221c48;--pg:#0a0814}
+[data-mode=dark][data-oled=true]{--bg:#000;--s1:#0A0A0D;--s2:#121216;--s3:#1A1A20;--s4:#24242C;--pg:#050507;--line:rgba(255,255,255,.08)}
+/* ???? ?????????: ?????? ??????? ?????? ????; ??????? ? ?????? ? incognitoLook ? app.js,
+   --bg ? ? INCOGNITO_BG ? src/app.rs (??? ???? ?? ???????? ??????????). */
+[data-incognito][data-mode=dark]{--bg:#06050C;--s1:#0D0A16;--s2:#131022;--s3:#1A1630;--s4:#221D3A;--pg:#0A0812;--line:rgba(167,139,250,.1)}
 
 html,body{margin:0;height:100%;overflow:hidden}
-body{background:var(--bg);color:var(--t1);font:var(--fs)/1.4 var(--font);-webkit-font-smoothing:antialiased;user-select:none;cursor:default;transition:background-color var(--d3),color var(--d3)}
+body{background:var(--bg);color:var(--t1);font:var(--fs)/1.45 var(--font);-webkit-font-smoothing:antialiased;user-select:none;cursor:default;transition:background-color var(--d3),color var(--d3)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;margin:0;cursor:default}
 input,textarea,select{font:inherit;color:inherit}
 /* Значки: целые размеры (16, 18…), а толщина линии — в пикселях экрана (non-scaling-stroke):
@@ -52,40 +60,40 @@ input,textarea,select{font:inherit;color:inherit}
 
 /* ---------- каркас ---------- */
 .app{display:flex;flex-direction:column;height:100vh}
-.bar{display:flex;align-items:center;gap:6px;height:42px;padding:0 0 0 8px;min-width:0;flex:none}
+.bar{display:flex;align-items:center;gap:8px;height:44px;padding:0 0 0 10px;min-width:0;flex:none}
 .row2{display:none;padding-right:8px}
-[data-layout=two] .row2{display:flex;height:40px}
-[data-layout=two] #row1{height:38px}
+[data-layout=two] .row2{display:flex;height:42px}
+[data-layout=two] #row1{height:40px}
 [data-layout=side] .bar{display:none}
-.main{flex:1;display:flex;min-height:0;padding:0 var(--gap) var(--gap)}
+.main{flex:1;display:flex;min-height:0;padding:0 var(--gap) var(--gap);gap:0}
 [data-layout=side] .main{padding-top:var(--gap)}
-.side{display:none;flex-direction:column;gap:6px;width:var(--side-w);flex:none;margin-right:var(--gap);min-height:0}
+.side{display:none;flex-direction:column;gap:8px;width:var(--side-w);flex:none;margin-right:var(--gap);min-height:0;padding:2px 0}
 [data-layout=side] .side{display:flex}
-.side-top{display:flex;align-items:center;gap:2px;height:32px;flex:none}
-.content{position:relative;flex:1;min-width:0;background:var(--pg);border-radius:var(--r);overflow:hidden;transition:background-color var(--d3),border-radius var(--d2),margin-top var(--d3) var(--e)}
+.side-top{display:flex;align-items:center;gap:4px;height:34px;flex:none;padding:0 2px}
+.content{position:relative;flex:1;min-width:0;background:var(--pg);border-radius:var(--r-lg);overflow:hidden;box-shadow:0 0 0 1px var(--line),0 16px 40px -24px rgb(0 0 0/.55);transition:background-color var(--d3),border-radius var(--d2),margin-top var(--d3) var(--e),box-shadow var(--d3)}
 /* Панель снизу (одна и две строки): тот же каркас, перевёрнутый — страница сверху,
    под ней адресная строка, у нижнего края окна — вкладки. */
 .app[data-bar=bottom]:not([data-layout=side]){flex-direction:column-reverse}
 .app[data-bar=bottom]:not([data-layout=side]) .main{padding:var(--gap) var(--gap) 0}
 
 /* ---------- кнопки ---------- */
-.nav{display:flex;gap:1px}
+.nav{display:flex;gap:2px}
 .app.no-nav .nav{display:none}
-.ib{width:28px;height:28px;display:grid;place-items:center;border-radius:calc(var(--r)*.7);color:var(--ic,var(--t2));flex:none;transition:background-color var(--d1),color var(--d1),transform var(--d1) var(--e)}
-.ib:hover{background:var(--s1);color:var(--t1)}
-.ib:active{transform:scale(.9)}
-.ib.sm{width:24px;height:24px}
+.ib{width:30px;height:30px;display:grid;place-items:center;border-radius:var(--r-sm);color:var(--ic,var(--t2));flex:none;transition:background-color var(--d1),color var(--d1),transform var(--d1) var(--e),box-shadow var(--d1)}
+.ib:hover{background:var(--s2);color:var(--t1)}
+.ib:active{transform:scale(.94)}
+.ib.sm{width:26px;height:26px}
 .ib.sm .i{width:14px;height:14px}
-.ib.on{color:var(--acc)}
+.ib.on{color:var(--acc);background:var(--acc-bg)}
 /* Открытая панель (ИИ, настройки) — кнопка в цвете акцента и на подложке, как включённые кнопки в адресной строке. */
-.acts .ib.on{background:color-mix(in oklab,var(--acc) 16%,transparent)}
-.acts .ib.on:hover{background:color-mix(in oklab,var(--acc) 24%,transparent);color:var(--acc)}
+.acts .ib.on{background:var(--acc-bg);color:var(--acc);box-shadow:inset 0 0 0 1px rgba(139,92,246,.18)}
+.acts .ib.on:hover{background:var(--acc-bg-hover);color:var(--acc-bright)}
 /* Панель (навигация, вкладки, адресная строка, ИИ, загрузки, настройки): кнопка 28px, значок 18px. */
 .nav .ib>.i,.acts .ib>.i,.dl-ic>.i,.omni .ib>.i,.nt-btn .i{width:18px;height:18px}
 
 /* ---------- вкладки ---------- */
-.tabs{display:flex;align-items:center;gap:2px;min-width:0;flex:1 1 auto;align-self:stretch}
-.tablist{display:flex;align-items:center;gap:2px;min-width:0;flex:0 1 auto}
+.tabs{display:flex;align-items:center;gap:4px;min-width:0;flex:1 1 auto;align-self:stretch}
+.tablist{display:flex;align-items:center;gap:4px;min-width:0;flex:0 1 auto}
 /* Полоса прокручивается независимо от кнопок окна и «+». Даже со звуком
    крестик активной вкладки должен целиком помещаться в минимальную ширину. */
 .app:not([data-layout=side]) .tablist{position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain;align-self:stretch}
@@ -103,12 +111,12 @@ input,textarea,select{font:inherit;color:inherit}
 .app:not([data-layout=side]) .tablist.tight .tab.mem .tmem{display:none}
 .app:not([data-layout=side]) .tab.mem:not(.pin) .tt{flex:1 1 0}
 .app[data-layout=one] .tab:not(.on) .tmem{display:none}
-.tab{position:relative;display:flex;align-items:center;gap:7px;height:30px;padding:0 5px 0 9px;border-radius:calc(var(--r)*.8);color:var(--t2);flex:0 1 190px;width:190px;max-width:190px;min-width:34px;white-space:nowrap;overflow:hidden;transition:max-width var(--d3) var(--e),background-color var(--d2),color var(--d2),opacity var(--d2),transform var(--d2) var(--e)}
-.tab:hover{background:color-mix(in oklab,var(--s1) 55%,transparent);color:var(--t1)}
-.tab.on{background:var(--tab-on,var(--s1));color:var(--t1)}
+.tab{position:relative;display:flex;align-items:center;gap:8px;height:32px;padding:0 6px 0 10px;border-radius:var(--r-sm);color:var(--t2);flex:0 1 200px;width:200px;max-width:200px;min-width:36px;white-space:nowrap;overflow:hidden;border:1px solid transparent;transition:max-width var(--d3) var(--e),background-color var(--d2),color var(--d2),opacity var(--d2),transform var(--d2) var(--e),border-color var(--d2),box-shadow var(--d2)}
+.tab:hover{background:color-mix(in oklab,var(--s2) 80%,transparent);color:var(--t1);border-color:var(--line)}
+.tab.on{background:var(--tab-on,var(--s2));color:var(--t1);border-color:var(--line-strong);box-shadow:0 1px 2px rgb(0 0 0/.18),inset 0 1px 0 rgba(255,255,255,.04)}
 .tab.in{animation:pop var(--d3) var(--sp) both}
 .tab.out{max-width:0!important;min-width:0!important;padding:0!important;opacity:0;transform:scale(.85);pointer-events:none}
-.tab.drag{z-index:2;background:var(--s2);box-shadow:var(--shadow);transition:none}
+.tab.drag{z-index:2;background:var(--s3);box-shadow:var(--shadow);transition:none}
 .tab.drag.torn{opacity:.45;box-shadow:none}
 .tt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .favslot{display:contents}
@@ -125,10 +133,10 @@ input,textarea,select{font:inherit;color:inherit}
    (скорость 0) дуга стоит на месте. */
 .tab.ld .fav{box-sizing:border-box;background:transparent;border:2px solid color-mix(in oklab,var(--acc) 24%,transparent);border-top-color:var(--acc);border-right-color:var(--acc);border-radius:50%;animation:spin calc(.75s*var(--k)) linear infinite}
 .tab.ld .fav>*{visibility:hidden}
-.tx{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;color:var(--t3);opacity:0;flex:none;transition:opacity var(--d1),background-color var(--d1),color var(--d1)}
+.tx{width:20px;height:20px;border-radius:6px;display:grid;place-items:center;color:var(--t3);opacity:0;flex:none;transition:opacity var(--d1),background-color var(--d1),color var(--d1),transform var(--d1)}
 .tx .i{width:12px;height:12px}
 .tab:hover .tx,.tab.on .tx{opacity:1}
-.tx:hover{background:var(--s3);color:var(--t1)}
+.tx:hover{background:var(--s4,var(--s3));color:var(--t1);transform:scale(1.04)}
 [data-layout=one] .tab:not(.on){max-width:36px}
 [data-layout=one] .tab:not(.on) .tx{display:none}
 .nt-btn{width:auto;min-width:28px;padding:0 6px;gap:7px;display:flex}
@@ -278,9 +286,9 @@ input,textarea,select{font:inherit;color:inherit}
 
 /* ---------- адресная строка ---------- */
 /* Ширина в целых пикселях (round): от дробной ширины строки значки и текст в ней сидели на полупикселе. */
-.omni{position:relative;display:flex;align-items:center;height:32px;padding:0 2px 0 10px;background:var(--omni-bg,var(--s1));border-radius:var(--r);color:var(--t2);min-width:0;flex:0 0 clamp(220px,30vw,440px);flex-basis:clamp(220px,round(30vw,1px),440px);transition:flex-basis var(--d3) var(--e),box-shadow var(--d2),background-color var(--d3)}
-.omni.focus{flex-basis:clamp(300px,44vw,640px);flex-basis:clamp(300px,round(44vw,1px),640px);box-shadow:0 0 0 1.5px color-mix(in oklab,var(--acc) 70%,transparent)}
-.omni.nf{box-shadow:0 0 0 1.5px #e5484d}
+.omni{position:relative;display:flex;align-items:center;height:34px;padding:0 4px 0 12px;background:var(--omni-bg,var(--s1));border:1px solid var(--line);border-radius:12px;color:var(--t2);min-width:0;flex:0 0 clamp(220px,30vw,460px);flex-basis:clamp(220px,round(30vw,1px),460px);box-shadow:inset 0 1px 0 rgba(255,255,255,.03);transition:flex-basis var(--d3) var(--e),box-shadow var(--d2),background-color var(--d3),border-color var(--d2)}
+.omni.focus{flex-basis:clamp(320px,46vw,680px);flex-basis:clamp(320px,round(46vw,1px),680px);border-color:var(--border-acc);box-shadow:0 0 0 3px rgba(139,92,246,.14),0 10px 28px -18px rgba(0,0,0,.6)}
+.omni.nf{border-color:rgba(251,113,133,.6);box-shadow:0 0 0 3px rgba(251,113,133,.12)}
 [data-layout=two] .omni{flex:1 1 auto;max-width:820px;margin:0 auto}
 [data-layout=side] .omni{flex:none}
 /* Узкое окно, вкладки в одну строку с адресной: её ширину ограничивает ui/barfit.js —
@@ -298,11 +306,11 @@ input,textarea,select{font:inherit;color:inherit}
 .omni.focus .omni-view,.omni.empty .omni-view,.omni.find .omni-view,.omni.draft .omni-view{display:none}
 .omni:not(.focus):not(.empty):not(.find):not(.draft) #omniInput{color:transparent}
 /* Сообщение: появляется быстро, держится около секунды и плавно гаснет (время — в app.js). */
-.omni-msg{position:absolute;inset:0;display:block;line-height:32px;text-align:center;background:var(--s1);color:var(--t1);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;visibility:hidden;transition:opacity calc(400ms*var(--k)) ease-in-out,visibility 0s calc(400ms*var(--k))}
+.omni-msg{position:absolute;inset:0;display:block;line-height:34px;text-align:center;background:var(--s1);color:var(--t1);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;visibility:hidden;transition:opacity calc(320ms*var(--k)) ease-in-out,visibility 0s calc(320ms*var(--k))}
 .omni-msg.on{opacity:1;visibility:visible;transition:opacity calc(120ms*var(--k)) var(--e)}
 /* Кнопки в строке: выключенные приглушены, включённые — в цвете акцента. */
-.omni .ib{color:var(--t3);border-radius:calc(var(--r) - 2px)}
-.omni .ib:hover{background:var(--s2);color:var(--t1)}
+.omni .ib{color:var(--t3);border-radius:8px}
+.omni .ib:hover{background:var(--s3);color:var(--t1)}
 .omni .ib.on{color:var(--acc)}
 .omni.find .ds{display:none}
 
@@ -327,7 +335,7 @@ input,textarea,select{font:inherit;color:inherit}
 .wc{position:relative;z-index:1;display:flex;align-self:stretch;flex:none}
 .wc button{width:46px;display:grid;place-items:center;color:var(--t2);transition:background-color var(--d1),color var(--d1)}
 .wc button:hover{background:var(--s1);color:var(--t1)}
-.wc .close:hover{background:#c42b1c;color:#fff}
+.wc .close:hover{background:#e5484d;color:#fff}
 .wc .i.cap{stroke-linecap:butt;stroke-linejoin:miter}
 .wc .i.cap>*{vector-effect:none}
 [data-layout=side] .wc{align-self:center}
@@ -343,10 +351,10 @@ input,textarea,select{font:inherit;color:inherit}
 [data-incognito] :is(#aiBtn,#dsBtn,#extensionActions,#chromeExtensionInstall,#extensionsBtn,#tiles,.nt-hist,.nt-help){display:none!important}
 
 /* ---------- подсказки ---------- */
-.sug{position:fixed;z-index:20;display:flex;flex-direction:column;padding:5px;background:var(--s1);border-radius:calc(var(--r) + 2px);box-shadow:var(--shadow);opacity:0;transform:translateY(-4px) scale(.985);transform-origin:top center;pointer-events:none;transition:opacity var(--d2) var(--e),transform var(--d2) var(--e)}
+.sug{position:fixed;z-index:20;display:flex;flex-direction:column;padding:6px;background:color-mix(in oklab,var(--s1) 94%,var(--bg));border:1px solid var(--line-strong);border-radius:14px;box-shadow:var(--shadow);backdrop-filter:blur(14px) saturate(1.1);-webkit-backdrop-filter:blur(14px) saturate(1.1);opacity:0;transform:translateY(-6px) scale(.985);transform-origin:top center;pointer-events:none;transition:opacity var(--d2) var(--e),transform var(--d2) var(--e)}
 .sug.up{transform:translateY(4px) scale(.985);transform-origin:bottom center}
 .sug.on{opacity:1;transform:none;pointer-events:auto}
-.si{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:calc(var(--r)*.75);color:var(--t2);min-width:0}
+.si{display:flex;align-items:center;gap:10px;height:36px;padding:0 10px;border-radius:9px;color:var(--t2);min-width:0;transition:background-color var(--d1),color var(--d1)}
 .si .i{color:var(--t3)}
 .st{color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;max-width:60%}
 .ss{color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1 1 0;min-width:0}
@@ -354,8 +362,8 @@ input,textarea,select{font:inherit;color:inherit}
 .si.q .st{color:var(--t2)}
 .si.q .st b{font-weight:650;color:var(--t1)}
 .si kbd{font:inherit;font-size:11px;color:var(--t3);flex:none}
-.si.on{background:var(--s2)}
-.si.on .i{color:var(--acc)}
+.si.on,.si:hover{background:var(--s2);color:var(--t1)}
+.si.on .i,.si:hover .i{color:var(--acc)}
 .sug.anim .si{animation:rise var(--d2) var(--e) both}
 .sug.anim .si:nth-child(2){animation-delay:calc(25ms*var(--k))}
 .sug.anim .si:nth-child(3){animation-delay:calc(50ms*var(--k))}
@@ -363,45 +371,58 @@ input,textarea,select{font:inherit;color:inherit}
 .sug.anim .si:nth-child(5){animation-delay:calc(100ms*var(--k))}
 .sug.anim .si:nth-child(n+6){animation-delay:calc(125ms*var(--k))}
 
-/* ---------- новая вкладка (ui/newtab.js) ---------- */
-/* Подложка плиток контрастна теме: на тёмной она светлая, и тёмные значки (GitHub, X, Vercel) видны.
-   Размеры — от области новой вкладки (контейнер nt): она бывает узкой рядом с панелью ИИ и низкой в маленьком окне. */
+/* ---------- ????? ??????? (ui/newtab.js) ---------- */
+/* NovaFox Obsidian Aurora: ???????? ???, ?????? ?????????? ??????, ??????????. */
 .newtab{
-  --nt-plate:oklch(.93 calc(var(--c)/2) var(--h));--nt-ring:0 1px 2px rgb(0 0 0/.3);--nt-lift:0 14px 24px -10px rgb(0 0 0/.65);
-  --nt-field:var(--omni-bg,var(--s1));--nt-field-sh:0 0 0 1px var(--line);--nt-glow:17%;
-  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:20px 20px calc(20px + 6vh);overflow:hidden auto;container:nt/size}
-/* OLED: свечение меньше и слабее — края остаются чёрными. */
-[data-mode=dark][data-oled=true] .newtab{--nt-plate:oklch(.9 0 0);--nt-glow:10%;--nt-glow-w:min(760px,120%)}
+  --nt-plate:rgba(255,255,255,.94);--nt-ring:0 1px 2px rgb(0 0 0/.28);--nt-lift:0 16px 28px -12px rgb(0 0 0/.6);
+  --nt-field:color-mix(in oklab,var(--s1) 92%,transparent);--nt-field-sh:0 0 0 1px var(--line),0 10px 30px -20px rgb(0 0 0/.5);
+  --nt-glow:18%;--nt-glow-w:min(1100px,160%);
+  position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:28px 24px calc(28px + 6vh);overflow:hidden auto;container:nt/size;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -5%, rgba(139,92,246,.16), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 75% 20%, rgba(167,139,250,.08), transparent 70%),
+    radial-gradient(ellipse 35% 25% at 25% 25%, rgba(124,58,237,.07), transparent 70%),
+    var(--pg)}
+[data-mode=dark][data-oled=true] .newtab{--nt-plate:rgba(245,243,255,.92);--nt-glow:10%;--nt-glow-w:min(760px,120%);background:var(--pg)}
 [data-mode=light] .newtab{
-  --nt-plate:#fff;--nt-ring:0 0 0 1px var(--line),0 2px 6px -2px rgb(0 0 0/.12);--nt-lift:0 0 0 1px var(--line),0 14px 22px -10px rgb(0 0 0/.25);
-  --nt-field:var(--omni-bg,#fff);--nt-field-sh:0 0 0 1px var(--line),0 8px 22px -14px rgb(0 0 0/.22);--nt-glow:12%}
+  --nt-plate:#fff;--nt-ring:0 0 0 1px var(--line),0 2px 6px -2px rgb(0 0 0/.12);--nt-lift:0 0 0 1px var(--line),0 16px 26px -12px rgb(0 0 0/.22);
+  --nt-field:#fff;--nt-field-sh:0 0 0 1px var(--line),0 10px 24px -16px rgb(0 0 0/.16);--nt-glow:10%;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -5%, rgba(139,92,246,.10), transparent 70%),
+    radial-gradient(ellipse 40% 30% at 75% 20%, rgba(167,139,250,.06), transparent 70%),
+    var(--pg)}
 .content.nt .newtab{display:flex;animation:fade var(--d3) var(--e) both}
 .newtab::-webkit-scrollbar{width:10px}
 .newtab::-webkit-scrollbar-thumb{background:var(--s3);border-radius:5px;border:3px solid transparent;background-clip:padding-box}
-/* Свечение акцентом, как на экране приветствия. Проявляется один раз при открытии и
-   чуть разгорается, пока печатают: без бесконечной анимации, окно не перерисовывается зря. */
-.nt-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;animation:fade calc(1600ms*var(--k)) var(--e) both}
+.nt-bg{position:absolute;inset:0;overflow:hidden;pointer-events:none;animation:fade calc(1400ms*var(--k)) var(--e) both}
 @keyframes ntGlow{from{transform:scale(.8)}}
-.nt-glow{position:absolute;left:50%;top:34%;width:var(--nt-glow-w,min(1100px,170%));aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in oklab,var(--acc) var(--nt-glow),transparent),transparent);opacity:.85;animation:ntGlow calc(1600ms*var(--k)) var(--e) both;transition:opacity var(--d3),scale calc(900ms*var(--k)) var(--e)}
+.nt-glow{position:absolute;left:50%;top:32%;width:var(--nt-glow-w,min(1100px,170%));aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,color-mix(in oklab,var(--acc) var(--nt-glow),transparent),transparent 72%);opacity:.9;filter:blur(10px);animation:ntGlow calc(1600ms*var(--k)) var(--e) both;transition:opacity var(--d3),scale calc(900ms*var(--k)) var(--e)}
 .newtab:has(#ntInput:focus) .nt-glow{opacity:1;scale:1.06}
 .nt-main{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;margin:auto 0}
-.clock{font-size:clamp(40px,min(max(10cqw,50px),14cqh),88px);font-weight:300;letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.08}
-.date{margin-top:2px;color:var(--t3)}
+/* NovaFox brand block */
+.nt-brand{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:6px;animation:rise var(--d3) var(--e) both}
+.nt-logo{width:72px;height:72px;display:grid;place-items:center;border-radius:22px;background:linear-gradient(180deg, rgba(139,92,246,.22), rgba(139,92,246,.06));box-shadow:0 0 0 1px rgba(167,139,250,.18),0 18px 40px -20px rgba(139,92,246,.55);color:var(--acc-bright)}
+.nt-logo svg{width:38px;height:38px;display:block}
+.nt-wordmark{font-family:var(--logo-font);font-size:28px;font-weight:700;letter-spacing:-.02em;color:var(--t1)}
+.nt-wordmark span{color:var(--acc-bright)}
+.nt-slogan{margin-top:-4px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--t3)}
+.clock{font-size:clamp(42px,min(max(10cqw,52px),14cqh),92px);font-weight:300;letter-spacing:-.05em;font-variant-numeric:tabular-nums;line-height:1.05;color:var(--t1);margin-top:10px}
+.date{margin-top:4px;color:var(--t3);font-size:13px}
 .date::first-letter{text-transform:uppercase}
-.nt-search{display:flex;align-items:center;gap:12px;width:min(600px,100%);height:50px;margin-top:clamp(16px,4.5cqh,32px);padding:0 18px 0 17px;border-radius:calc(var(--r) + 10px);background:var(--nt-field);box-shadow:var(--nt-field-sh);color:var(--t3);cursor:text;transition:box-shadow var(--d2),background-color var(--d3)}
-.nt-search:focus-within{box-shadow:0 0 0 1.5px color-mix(in oklab,var(--acc) 75%,transparent),0 14px 34px -18px color-mix(in oklab,var(--acc) 60%,transparent)}
+.nt-search{display:flex;align-items:center;gap:12px;width:min(640px,100%);height:52px;margin-top:clamp(18px,4.5cqh,34px);padding:0 20px 0 18px;border-radius:16px;background:var(--nt-field);box-shadow:var(--nt-field-sh);backdrop-filter:blur(10px) saturate(1.05);-webkit-backdrop-filter:blur(10px) saturate(1.05);color:var(--t3);cursor:text;transition:box-shadow var(--d2),background-color var(--d3),border-color var(--d2),transform var(--d2)}
+.nt-search:focus-within{box-shadow:0 0 0 2px rgba(139,92,246,.28),0 0 0 1px rgba(139,92,246,.55),0 18px 40px -20px rgba(0,0,0,.55);transform:translateY(-1px)}
 .nt-search .i{width:18px;height:18px;transition:color var(--d2)}
 .nt-search:focus-within .i{color:var(--acc)}
 #ntInput{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--t1);font-size:calc(var(--fs) + 2.5px);padding:0;user-select:text}
 #ntInput::placeholder{color:var(--t3)}
-.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 8px;width:min(100%,calc(4*var(--tw) + 3*8px));margin-top:clamp(14px,4.5cqh,34px);--tw:88px;--pw:60px}
+.tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 10px;width:min(100%,calc(4*var(--tw) + 3*10px));margin-top:clamp(18px,4.5cqh,36px);--tw:92px;--pw:60px}
 .tiles:empty{display:none}
-.tiles[data-size=small]{--tw:72px;--pw:46px}
+.tiles[data-size=small]{--tw:76px;--pw:48px}
 @container nt (min-height:431px) and (min-width:440px){
-  .tiles[data-size=large]{--tw:104px;--pw:76px}
+  .tiles[data-size=large]{--tw:108px;--pw:76px}
 }
-.nt-customize{position:absolute;right:14px;bottom:14px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;color:var(--t3);background:var(--nt-field);box-shadow:var(--nt-field-sh);transition:color var(--d1),background var(--d1)}
-.nt-customize:hover,.nt-customize:focus-visible{color:var(--t1);background:var(--s2)}
+.nt-customize{position:absolute;right:16px;bottom:16px;width:36px;height:36px;display:grid;place-items:center;border-radius:10px;color:var(--t3);background:var(--nt-field);box-shadow:var(--nt-field-sh);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:color var(--d1),background var(--d1),transform var(--d1)}
+.nt-customize:hover,.nt-customize:focus-visible{color:var(--t1);background:var(--s2);transform:translateY(-1px)}
 .nt-customize .i{width:15px;height:15px}
 @container nt (max-width:330px) or (max-height:300px){
   .nt-customize,.nt-help span,.nt-hist span{display:none}
@@ -410,7 +431,7 @@ input,textarea,select{font:inherit;color:inherit}
 .tile.in{animation:pop var(--d3) var(--sp) both}
 .tile.out{opacity:0;transform:scale(.8);pointer-events:none;transition:opacity var(--d2),transform var(--d2) var(--e)}
 .tile-go{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;padding:6px 0 5px;border-radius:var(--r);color:var(--t2);font-size:11.5px;outline:0}
-.plate{position:relative;display:grid;place-items:center;width:var(--pw);height:var(--pw);border-radius:calc(var(--r) + 8px);background:var(--nt-plate);box-shadow:var(--nt-ring);transition:transform var(--d2) var(--sp),box-shadow var(--d2)}
+.plate{position:relative;display:grid;place-items:center;width:var(--pw);height:var(--pw);border-radius:18px;background:var(--nt-plate);box-shadow:var(--nt-ring);transition:transform var(--d2) var(--sp),box-shadow var(--d2),background-color var(--d2)}
 .plate b{font-size:calc(var(--pw)*.4);font-weight:650;line-height:1;color:var(--f)}
 .plate img{position:absolute;width:calc(var(--pw)/2);height:calc(var(--pw)/2);object-fit:contain;opacity:0;transition:opacity var(--d2)}
 .plate.lo img{width:calc(var(--pw)*.4);height:calc(var(--pw)*.4)}
@@ -426,22 +447,19 @@ input,textarea,select{font:inherit;color:inherit}
 .tile-x .i{width:11px;height:11px;stroke-width:2.2}
 .tile:hover .tile-x,.tile-x:focus-visible{opacity:1;transform:translateY(-3px);pointer-events:auto}
 .tile-x:hover{background:var(--s3);color:var(--t1)}
-/* Закреплённая плитка: гвоздик в углу значка. Открыто меню плитки — она приподнята, как под курсором. */
 .tile-pin{position:absolute;right:-5px;bottom:-5px;display:none;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--s2);color:var(--acc);box-shadow:0 0 0 2px var(--pg)}
 .tile-pin .i{width:11px;height:11px;stroke-width:2.1}
 .tile.pinned .tile-pin{display:grid}
 .tile.ctx .plate{transform:translateY(-3px);box-shadow:var(--nt-lift)}
 .tile.ctx .tl{color:var(--t1)}
-/* Плитка «+»: пунктирная рамка вместо значка сайта. */
 .tile-add .plate{background:transparent;box-shadow:none;outline:1.5px dashed color-mix(in oklab,var(--t3) 60%,transparent);outline-offset:-1.5px;color:var(--t3);transition:transform var(--d2) var(--sp),outline-color var(--d2),color var(--d2),background-color var(--d2)}
 .tile-add .plate .i{width:22px;height:22px}
 .tile-add:hover .plate,.tile-add .tile-go:focus-visible .plate{outline-color:var(--acc);color:var(--acc);background:color-mix(in oklab,var(--acc) 8%,transparent);box-shadow:none}
 .tile-add .tl{color:var(--t3)}
-/* «Добавить сайт» и «Изменить…» у плитки. */
 .dlp.ntp{padding:12px 6px 10px}
 .dlp.ntp.up{transform-origin:bottom center}
 .ntp-f{display:flex;flex-direction:column;gap:5px;margin:10px 8px 0;color:var(--t2);font-size:calc(var(--fs) - 1px)}
-.ntp-f input[type=text]{height:34px;background:var(--bg);color:var(--t1);border:0;border-radius:calc(var(--r)*.75);padding:0 11px;outline:0;box-shadow:inset 0 0 0 1px var(--line);font-size:var(--fs);transition:box-shadow var(--d1);user-select:text;min-width:0}
+.ntp-f input[type=text]{height:36px;background:var(--bg);color:var(--t1);border:0;border-radius:10px;padding:0 12px;outline:0;box-shadow:inset 0 0 0 1px var(--line);font-size:var(--fs);transition:box-shadow var(--d1);user-select:text;min-width:0}
 .ntp-f input[type=text]:hover{box-shadow:inset 0 0 0 1px var(--s3)}
 .ntp-f input[type=text]:focus{box-shadow:inset 0 0 0 2px var(--acc)}
 .ntp-f input[type=text].bad{box-shadow:inset 0 0 0 2px #e5484d}
@@ -450,8 +468,8 @@ input,textarea,select{font:inherit;color:inherit}
 .ntp.on>*{animation:rise var(--d2) var(--e) both}
 .ntp.on>:nth-child(n+2){animation-delay:calc(30ms*var(--k))}
 .nt-empty{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:clamp(18px,5cqh,38px);animation:rise var(--d3) var(--e) both}
-.nt-imp{display:inline-flex;align-items:center;gap:9px;height:38px;padding:0 17px 0 14px;border-radius:999px;background:color-mix(in oklab,var(--acc) 14%,transparent);color:var(--acc);font-weight:550;transition:background-color var(--d1),transform var(--d1) var(--e),opacity var(--d1)}
-.nt-imp:hover{background:color-mix(in oklab,var(--acc) 22%,transparent)}
+.nt-imp{display:inline-flex;align-items:center;gap:9px;height:40px;padding:0 18px 0 14px;border-radius:12px;background:var(--acc-bg);color:var(--acc-bright);font-weight:600;box-shadow:inset 0 0 0 1px rgba(139,92,246,.18);transition:background-color var(--d1),transform var(--d1) var(--e),opacity var(--d1)}
+.nt-imp:hover{background:var(--acc-bg-hover)}
 .nt-imp:active{transform:scale(.97)}
 .nt-imp .i{width:16px;height:16px}
 .nt-imp.busy{opacity:.75;pointer-events:none}
@@ -463,33 +481,29 @@ input,textarea,select{font:inherit;color:inherit}
 .nt-keys span{display:inline-flex;align-items:center;gap:3px}
 .nt-keys kbd{margin:0;min-width:22px;height:20px;padding:0 5px;font-size:10.5px;color:var(--t2)}
 .nt-keys kbd+kbd{margin-right:5px}
-.nt-undo{position:absolute;left:50%;bottom:18px;display:flex;align-items:center;gap:8px;height:36px;padding:0 4px 0 14px;border-radius:999px;background:var(--s2);color:var(--t2);box-shadow:var(--shadow);white-space:nowrap;translate:-50% 0;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity var(--d2),transform var(--d2) var(--e)}
+.nt-undo{position:absolute;left:50%;bottom:18px;display:flex;align-items:center;gap:8px;height:38px;padding:0 6px 0 14px;border-radius:12px;background:var(--s2);color:var(--t2);box-shadow:var(--shadow);white-space:nowrap;translate:-50% 0;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity var(--d2),transform var(--d2) var(--e)}
 .nt-undo.on{opacity:1;transform:none;pointer-events:auto}
-.nt-undo button{height:28px;padding:0 12px;border-radius:999px;color:var(--acc);font-weight:600;transition:background-color var(--d1)}
-.nt-undo button:hover{background:color-mix(in oklab,var(--acc) 14%,transparent)}
-/* Новая вкладка инкогнито: вместо плиток — что здесь не сохраняется. */
-.nt-incog{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:470px;margin-top:clamp(18px,5cqh,38px);color:var(--t2);text-align:center;font-size:12.5px;line-height:1.5;animation:rise var(--d3) var(--e) both}
-.nt-incog-h{display:inline-flex;align-items:center;gap:8px;color:var(--t1);font-size:15px}
-.nt-incog-h .i{width:22px;height:22px;color:var(--acc)}
+.nt-undo button{height:28px;padding:0 12px;border-radius:8px;color:var(--acc-bright);font-weight:600;transition:background-color var(--d1)}
+.nt-undo button:hover{background:var(--acc-bg)}
+.nt-incog{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:500px;margin-top:clamp(22px,5cqh,42px);color:var(--t2);text-align:center;font-size:13px;line-height:1.6;animation:rise var(--d3) var(--e) both}
+.nt-incog-h{display:inline-flex;align-items:center;gap:10px;color:var(--t1);font-size:17px;font-weight:600}
+.nt-incog-h .i{width:22px;height:22px;color:var(--acc-bright)}
 .nt-incog p{margin:0}
-/* Низкое окно: плитки мельче, без подписей и в один ряд, если влезают. */
 @container nt (max-height:430px){
   .tiles{--tw:64px;--pw:52px;gap:6px;width:min(100%,calc(8*var(--tw) + 7*6px))}
   .tl{display:none}
   .tile-go{padding:5px 0 3px}
-  .nt-search{height:44px}
+  .nt-search{height:46px}
 }
-/* Совсем низкое: один ряд плиток, что не влезло — не показываем. */
 @container nt (max-height:300px){
   .tiles{max-height:72px;padding-top:6px;overflow:hidden;margin-top:4px}
   .nt-search{margin-top:12px}
 }
-/* Узко (рядом открыта панель ИИ): плитки чуть меньше, всё ещё по четыре в ряд. */
 @container nt (max-width:440px){
   .tiles{--tw:74px;--pw:54px}
-  .nt-search{height:46px;padding:0 14px}
+  .nt-search{height:48px;padding:0 14px}
 }
-.sleeping{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 24px 6vh;color:var(--t3);text-align:center}
+.sleeping{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px 24px 6vh;color:var(--t3);text-align:center;background:radial-gradient(ellipse 60% 40% at 50% 40%, rgba(139,92,246,.08), transparent 70%)}
 .content.zz .sleeping{display:flex;animation:fade var(--d3) both}
 .wk-fav .fav{width:44px;height:44px;border-radius:13px;font-size:18px}
 .wk-fav .fav .i{width:22px;height:22px}
@@ -498,12 +512,12 @@ input,textarea,select{font:inherit;color:inherit}
 
 /* ---------- панель ИИ ---------- */
 .resizer{width:var(--gap);min-width:6px;flex:none;cursor:col-resize;display:none;position:relative}
-.resizer::after{content:"";position:absolute;top:50%;left:50%;width:3px;height:36px;margin:-18px 0 0 -1.5px;border-radius:2px;background:var(--s3);opacity:0;transition:opacity var(--d1)}
-.resizer:hover::after,.resizer.drag::after{opacity:1}
+.resizer::after{content:"";position:absolute;top:50%;left:50%;width:4px;height:40px;margin:-20px 0 0 -2px;border-radius:3px;background:color-mix(in oklab,var(--acc) 35%,var(--s3));opacity:0;transition:opacity var(--d1),height var(--d1)}
+.resizer:hover::after,.resizer.drag::after{opacity:1;height:56px;margin-top:-28px}
 .app.ai-open .resizer{display:block}
-.ai{display:none;flex-direction:column;width:min(var(--ai-w),65vw);flex:none;background:var(--s1);border-radius:var(--r);overflow:hidden;min-height:0}
+.ai{display:none;flex-direction:column;width:min(var(--ai-w),65vw);flex:none;background:color-mix(in oklab,var(--s1) 96%,var(--bg));border:1px solid var(--line-strong);border-radius:18px;overflow:hidden;min-height:0;box-shadow:var(--shadow-sm)}
 .app.ai-open .ai{display:flex;animation:slide var(--d3) var(--e) both}
-.ai-head{display:flex;align-items:center;gap:7px;height:36px;padding:0 6px 0 12px;color:var(--t2);flex:none}
+.ai-head{display:flex;align-items:center;gap:8px;height:40px;padding:0 8px 0 14px;color:var(--t2);flex:none;border-bottom:1px solid var(--line)}
 .ai-title{display:flex;align-items:center;gap:7px;color:var(--t1)}
 .ai-title .i{color:var(--acc)}
 .pdot{width:6px;height:6px;border-radius:50%;background:var(--t3);transition:background-color var(--d2)}
@@ -524,10 +538,10 @@ input,textarea,select{font:inherit;color:inherit}
 .sl small,.ln small{color:var(--t3);font-size:12px;line-height:1.4}
 .sc{display:flex;align-items:center;gap:12px;flex:none}
 .inline{display:flex;gap:8px;flex:1}
-.sheet input[type=text],.onb input[type=text],.sheet textarea,.sheet select{height:36px;background:var(--bg);border:0;border-radius:calc(var(--r)*.75);padding:0 12px;outline:0;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow var(--d1);user-select:text;min-width:0}
+.sheet input[type=text],.onb input[type=text],.sheet textarea,.sheet select{height:38px;background:var(--bg);border:0;border-radius:10px;padding:0 12px;outline:0;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow var(--d1),background-color var(--d1);user-select:text;min-width:0}
 .sheet select{min-width:160px;padding:0 8px 0 12px}
 .sheet input[type=text]:hover,.onb input[type=text]:hover,.sheet textarea:hover,.sheet select:hover{box-shadow:inset 0 0 0 1px var(--s3)}
-.sheet input[type=text]:focus,.onb input[type=text]:focus,.sheet textarea:focus,.sheet select:focus{box-shadow:inset 0 0 0 2px var(--acc)}
+.sheet input[type=text]:focus,.onb input[type=text]:focus,.sheet textarea:focus,.sheet select:focus{box-shadow:inset 0 0 0 1px var(--border-acc),0 0 0 3px rgba(139,92,246,.12)}
 .sheet input[type=text].bad{box-shadow:inset 0 0 0 2px #e5484d}
 .inline input[type=text]{flex:1;width:100%}
 .sheet textarea{height:auto;padding:10px 12px;width:100%;min-height:110px;resize:vertical;font:12px/1.55 ui-monospace,"Cascadia Code",Consolas,monospace}
@@ -546,10 +560,10 @@ output{min-width:40px;text-align:right;color:var(--t2);font-variant-numeric:tabu
 .bub::after{content:"";position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:var(--acc)}
 .rng:hover .bub,.rng.drag .bub,.rng:has(input:focus-visible) .bub{opacity:1;transform:translateX(-50%)}
 /* Переключатель: выкл — контур и маленький серый кружок, вкл — заливка акцентом и контрастный кружок. */
-.tg{-webkit-appearance:none;appearance:none;position:relative;flex:none;margin:0;width:46px;height:28px;border-radius:14px;background:var(--s2);box-shadow:inset 0 0 0 2px var(--t3);outline:0;transition:background-color var(--d2),box-shadow var(--d2)}
-.tg::after{content:"";position:absolute;top:5px;left:5px;width:18px;height:18px;border-radius:50%;background:var(--t3);transform:scale(.72);transition:transform var(--d2) var(--sp),background-color var(--d2)}
+.tg{-webkit-appearance:none;appearance:none;position:relative;flex:none;margin:0;width:44px;height:26px;border-radius:14px;background:var(--s3);box-shadow:inset 0 0 0 1px var(--line-strong);outline:0;transition:background-color var(--d2),box-shadow var(--d2)}
+.tg::after{content:"";position:absolute;top:4px;left:4px;width:18px;height:18px;border-radius:50%;background:var(--t3);transform:scale(.78);transition:transform var(--d2) var(--sp),background-color var(--d2),box-shadow var(--d2)}
 .tg:hover::after{transform:scale(.84)}
-.tg:checked{background:var(--acc);box-shadow:inset 0 0 0 2px var(--acc)}
+.tg:checked{background:var(--acc);box-shadow:inset 0 0 0 1px rgba(139,92,246,.6)}
 .tg:checked::after{background:var(--acc-fg);transform:translateX(18px);box-shadow:0 1px 3px rgb(0 0 0/.25)}
 .tg:focus-visible,.seg button:focus-visible,.chip:focus-visible,.ssec .btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .seg{display:inline-flex;gap:2px;padding:3px;background:var(--bg);border-radius:calc(var(--r) + 1px);box-shadow:inset 0 0 0 1px var(--line)}
@@ -566,11 +580,11 @@ output{min-width:40px;text-align:right;color:var(--t2);font-variant-numeric:tabu
 .chip.on{background:var(--acc);color:var(--acc-fg);box-shadow:none}
 .chip.on .i{display:block}
 .ua-str{display:block;padding:8px 10px;border-radius:8px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font:11.5px/1.5 ui-monospace,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;color:var(--t2);word-break:break-all;user-select:all;cursor:text}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;padding:0 14px;border-radius:calc(var(--r)*.75);background:var(--s2);color:var(--t1);white-space:nowrap;transition:background-color var(--d1),transform var(--d1) var(--e),opacity var(--d1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:34px;padding:0 14px;border-radius:10px;background:var(--s2);color:var(--t1);white-space:nowrap;transition:background-color var(--d1),transform var(--d1) var(--e),opacity var(--d1),box-shadow var(--d1)}
 .btn:hover{background:var(--s3)}
 .btn:active{transform:scale(.97)}
-.btn.primary{background:var(--acc);color:var(--acc-fg)}
-.btn.primary:hover{background:color-mix(in oklab,var(--acc) 88%,var(--t1))}
+.btn.primary{background:var(--acc);color:var(--acc-fg);box-shadow:0 6px 18px -10px rgba(139,92,246,.8)}
+.btn.primary:hover{background:var(--acc-2)}
 .btn.ghost{background:transparent;color:var(--t2)}
 .btn.ghost:hover{background:var(--s2);color:var(--t1)}
 .btn.big{height:42px;padding:0 22px;font-size:14px;border-radius:var(--r)}
@@ -700,12 +714,12 @@ kbd{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 
 .app[data-bar=bottom]:not([data-layout=side]) .sheet{top:var(--gap);bottom:0}
 .sheet.on{display:block;animation:sheetIn var(--d3) var(--e) both}
 @keyframes sheetIn{from{opacity:0;transform:translateY(10px) scale(.985)}}
-.sheet-card{display:grid;grid-template-columns:232px minmax(0,1fr);height:100%;background:var(--s1);border-radius:calc(var(--r) + 4px);overflow:hidden;box-shadow:var(--shadow)}
-.snav{display:flex;flex-direction:column;gap:2px;padding:14px 10px;background:color-mix(in oklab,var(--s1) 55%,var(--bg));min-height:0;overflow-y:auto}
+.sheet-card{display:grid;grid-template-columns:240px minmax(0,1fr);height:100%;background:color-mix(in oklab,var(--s1) 96%,var(--bg));border:1px solid var(--line-strong);border-radius:20px;overflow:hidden;box-shadow:var(--shadow)}
+.snav{display:flex;flex-direction:column;gap:2px;padding:16px 12px;background:color-mix(in oklab,var(--s1) 72%,var(--bg));border-right:1px solid var(--line);min-height:0;overflow-y:auto}
 .snav-head{display:flex;align-items:center;gap:10px;padding:2px 6px 12px}
 .snav .snav-b{min-height:32px}
 .snav .sfind{min-height:36px}
-.ax-mark{display:block;width:30px;height:30px;background:transparent url("window-icons.png") var(--window-icon,0%) center/500% 100% no-repeat;flex:none}
+.ax-mark{display:block;width:30px;height:30px;background:transparent url("window-icons.png") var(--window-icon,0%) center/500% 100% no-repeat;flex:none;border-radius:8px}
 .fav.ax-mark{width:16px;height:16px;border-radius:0}
 .seg.ax-icons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(116px,100%),1fr));gap:6px;padding:0;box-shadow:none;background:none}
 .seg.ax-icons button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:86px;height:auto;padding:8px 2px;background:var(--s1);font-size:12px;border-radius:var(--r)}
@@ -722,9 +736,9 @@ kbd{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 
 .sfind:focus-within{box-shadow:inset 0 0 0 1.5px var(--acc)}
 .sfind .i{width:14px;height:14px}
 .sfind input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:0!important;box-shadow:none!important;color:var(--t1);user-select:text}
-.snav-b{display:flex;align-items:center;gap:11px;height:40px;padding:0 10px;font-size:calc(var(--fs) + 1px);border-radius:calc(var(--r)*.8);color:var(--t2);text-align:left;transition:background-color var(--d1),color var(--d1)}
+.snav-b{display:flex;align-items:center;gap:11px;height:40px;padding:0 12px;font-size:calc(var(--fs) + 1px);border-radius:10px;color:var(--t2);text-align:left;transition:background-color var(--d1),color var(--d1),box-shadow var(--d1)}
 .snav-b:hover{background:var(--s2);color:var(--t1)}
-.snav-b.on{background:var(--s2);color:var(--t1)}
+.snav-b.on{background:var(--acc-bg);color:var(--t1);box-shadow:inset 0 0 0 1px rgba(139,92,246,.14)}
 .snav-b.on .i{color:var(--acc)}
 .sheet.searching .snav-b.on{background:transparent;color:var(--t2)}
 .sheet.searching .snav-b.on .i{color:inherit}
@@ -741,7 +755,7 @@ kbd{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 
 .ssec-t{display:none;margin:22px 0 4px;font-size:15px;font-weight:600}
 .sheet.searching .ssec-t{display:block}
 .ssec h4{margin:26px 0 10px;font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
-.card{background:color-mix(in oklab,var(--bg) 50%,var(--s1));border-radius:calc(var(--r) + 2px);padding:2px 20px;margin:10px 0}
+.card{background:color-mix(in oklab,var(--bg) 45%,var(--s1));border:1px solid var(--line);border-radius:16px;padding:4px 20px;margin:10px 0}
 .card.pad{padding:14px}
 .miss{display:none!important}
 .nothing{padding:40px 0;color:var(--t3);text-align:center}
@@ -983,10 +997,10 @@ kbd{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 
 .tab.ctx:not(.on){background:color-mix(in oklab,var(--s1) 55%,transparent);color:var(--t1)}
 
 /* ---------- меню вкладки ---------- */
-.dlp.tabm{min-width:236px;max-height:calc(100vh - 16px);overflow-y:auto;transform-origin:top left}
+.dlp.tabm{min-width:240px;max-height:calc(100vh - 16px);overflow-y:auto;transform-origin:top left;padding:6px}
 .dlp.tabm.up{transform-origin:bottom left}
-.tm-i{display:flex;align-items:center;gap:10px;height:32px;padding:0 10px 0 9px;border-radius:calc(var(--r)*.7);color:var(--t1);text-align:left;white-space:nowrap;flex:none;transition:background-color var(--d1)}
-.tm-i.on{background:var(--s2)}
+.tm-i{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px 0 10px;border-radius:9px;color:var(--t1);text-align:left;white-space:nowrap;flex:none;transition:background-color var(--d1),color var(--d1)}
+.tm-i.on,.tm-i:hover:not(:disabled){background:var(--s2);color:var(--t1)}
 .tm-i:disabled{color:var(--t3)}
 .tm-ic{display:grid;place-items:center;width:16px;flex:none;color:var(--t2)}
 .tm-ic .i{width:15px;height:15px}
@@ -1182,7 +1196,7 @@ button.trp-row .i{width:15px;height:15px;color:var(--t2)}
 .dl.done::after{content:'';position:absolute;inset:2px;border-radius:50%;box-shadow:0 0 0 2px var(--acc);pointer-events:none;animation:dlDone calc(700ms*var(--k)) var(--e) both}
 @keyframes dlDone{from{opacity:1;transform:scale(.55)}to{opacity:0;transform:scale(1.2)}}
 
-.dlp{position:fixed;z-index:20;display:flex;flex-direction:column;max-height:min(480px,calc(100vh - 70px));padding:5px;background:var(--s1);border-radius:calc(var(--r) + 2px);box-shadow:var(--shadow);opacity:0;transform:translateY(-4px) scale(.985);transform-origin:top right;pointer-events:none;visibility:hidden;transition:opacity var(--d2) var(--e),transform var(--d2) var(--e),visibility 0s var(--d2)}
+.dlp{position:fixed;z-index:20;display:flex;flex-direction:column;max-height:min(520px,calc(100vh - 70px));padding:6px;background:color-mix(in oklab,var(--s1) 96%,var(--bg));border:1px solid var(--line-strong);border-radius:16px;box-shadow:var(--shadow);backdrop-filter:blur(16px) saturate(1.08);-webkit-backdrop-filter:blur(16px) saturate(1.08);opacity:0;transform:translateY(-6px) scale(.985);transform-origin:top right;pointer-events:none;visibility:hidden;transition:opacity var(--d2) var(--e),transform var(--d2) var(--e),visibility 0s var(--d2)}
 .dlp.up{transform:translateY(4px) scale(.985);transform-origin:bottom left}
 .dlp.on{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity var(--d2) var(--e),transform var(--d2) var(--e)}
 .dlp-head{display:flex;align-items:center;gap:2px;height:32px;padding:0 2px 0 10px;flex:none}
@@ -1468,10 +1482,10 @@ button.trp-row .i{width:15px;height:15px;color:var(--t2)}
 
 /* ---------- панель закладок (ui/bookmarks.js) ---------- */
 :root{--bm-h:30px}
-.bmbar{display:flex;align-items:center;gap:2px;height:var(--bm-h);padding:0 var(--gap) 2px;flex:none;min-width:0}
+.bmbar{display:flex;align-items:center;gap:4px;height:var(--bm-h);padding:0 var(--gap) 2px;flex:none;min-width:0}
 .app[data-bar=bottom]:not([data-layout=side]) .bmbar{padding:2px var(--gap) 0}
 .bm-list{flex:1;display:flex;align-items:center;gap:2px;min-width:0;height:100%;overflow:hidden}
-.bm{display:flex;align-items:center;gap:6px;height:24px;max-width:180px;padding:0 8px 0 6px;border-radius:calc(var(--r)*.6);color:var(--t2);flex:none;transition:background-color var(--d1),color var(--d1)}
+.bm{display:flex;align-items:center;gap:7px;height:26px;max-width:190px;padding:0 10px 0 7px;border-radius:8px;color:var(--t2);flex:none;transition:background-color var(--d1),color var(--d1)}
 .bm:hover,.bm.ctx{background:var(--s1);color:var(--t1)}
 .bm:active{background:var(--s2)}
 .bm.cut{visibility:hidden}

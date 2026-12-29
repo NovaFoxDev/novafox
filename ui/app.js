@@ -41,16 +41,16 @@
 
   // ---------- темы ----------
   const PRESETS = {
-    graphite: { name: 'Графит', mode: 'dark', hue: 265, tint: 0.012, accent: '#8b9cff', oled: false },
-    paper: { name: 'Бумага', mode: 'light', hue: 85, tint: 0.006, accent: '#2f6bff', oled: false },
-    moss: { name: 'Мох', mode: 'dark', hue: 155, tint: 0.03, accent: '#7fd1a0', oled: false },
-    sand: { name: 'Песок', mode: 'light', hue: 70, tint: 0.035, accent: '#c8553d', oled: false },
-    void: { name: 'Пустота', mode: 'dark', hue: 0, tint: 0, accent: '#ffffff', oled: true },
-    dusk: { name: 'Сумерки', mode: 'dark', hue: 305, tint: 0.04, accent: '#d7a6ff', oled: false },
+    graphite: { name: 'Obsidian', mode: 'dark', hue: 268, tint: 0.018, accent: '#8B5CF6', oled: false },
+    paper: { name: 'Paper', mode: 'light', hue: 260, tint: 0.008, accent: '#7C3AED', oled: false },
+    moss: { name: 'Aurora', mode: 'dark', hue: 190, tint: 0.03, accent: '#34D399', oled: false },
+    sand: { name: 'Dawn', mode: 'light', hue: 35, tint: 0.03, accent: '#F97316', oled: false },
+    void: { name: 'Void', mode: 'dark', hue: 265, tint: 0.0, accent: '#A78BFA', oled: true },
+    dusk: { name: 'Nebula', mode: 'dark', hue: 292, tint: 0.04, accent: '#C084FC', oled: false },
   };
-  const ACCENTS = ['#8b9cff', '#2f6bff', '#7fd1a0', '#c8553d', '#f0b429', '#ff7aa2', '#ffffff'];
+  const ACCENTS = ['#8B5CF6', '#A78BFA', '#7C3AED', '#60A5FA', '#34D399', '#F59E0B', '#FB7185', '#F5F3FF'];
   const FONTS = {
-    system: '"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,"Helvetica Neue",sans-serif',
+    system: '"Inter","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text",Roboto,"Helvetica Neue",sans-serif',
     rounded: 'ui-rounded,"Nunito","Varela Round","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif',
     mono: '"JetBrains Mono","Cascadia Code","Cascadia Mono",ui-monospace,"SF Mono",Consolas,monospace',
     serif: '"Iowan Old Style","Charter","Georgia",ui-serif,serif',
@@ -65,7 +65,7 @@
     document.head.append(glass);
   }
   const DEFAULTS = {
-    preset: 'graphite', mode: 'dark', hue: 265, tint: 0.012, oled: false, accent: '#8b9cff',
+    preset: 'graphite', mode: 'dark', hue: 268, tint: 0.018, oled: false, accent: '#8B5CF6',
     layout: 'one', barPos: 'top', radius: 10, gap: 6, font: 'system', customFont: '', fontSize: 12.5, speed: 1,
     showNav: true, showAiBtn: true, showNetBtn: true, bookmarksBar: true, fullUrl: false, customCss: '', aiWidth: 400, island: true, islandVideo: true, islandPip: true, islandCollapsed: false, islandSide: 'panel', islandCenter: false,
     // Фон окна: как в теме, свой цвет, градиент или своя картинка (bgImage — метка

@@ -111,16 +111,31 @@ const ICONS = {
 };
 
 /// Логотип: плоская тёмная плитка, белая «Λ» без перекладины и акцентная точка.
+/// ??????? NovaFox: obsidian-??????, ?????????? ?????? ? ???, ????????? ??????.
 function logoSvg(size, _id = 'l', animated = false) {
   const cls = animated ? ' class="logo-anim"' : '';
-  return `<svg${cls} width="${size}" height="${size}" viewBox="0 0 256 256" aria-hidden="true">
-    <rect class="lg-bg" width="256" height="256" rx="58" fill="#0f0f13"/>
-    <path class="lg-mk" pathLength="1" d="M78.1 183 L128 73 L177.9 183" fill="none" stroke="#f4f5fa" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle class="lg-dot" cx="128" cy="154.9" r="12" fill="#8b9cff"/>
+  const uid = `nf-${_id}-${Math.random().toString(36).slice(2, 7)}`;
+  return `<svg${cls} width="${size}" height="${size}" viewBox="0 0 256 256" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="${uid}-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#1A132B"/>
+        <stop offset="100%" stop-color="#0B0914"/>
+      </linearGradient>
+      <linearGradient id="${uid}-acc" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#C4B5FD"/>
+        <stop offset="100%" stop-color="#7C3AED"/>
+      </linearGradient>
+    </defs>
+    <rect class="lg-bg" width="256" height="256" rx="64" fill="url(#${uid}-bg)"/>
+    <circle cx="128" cy="128" r="76" fill="none" stroke="url(#${uid}-acc)" stroke-width="5" opacity=".35"/>
+    <path d="M172 78c10 10 18 30 18 50 0 36-28 66-62 66s-62-30-62-66c0-20 8-40 18-50" fill="none" stroke="#A78BFA" stroke-width="5" stroke-linecap="round"/>
+    <path class="lg-mk" d="M92 96l14-28 22 18 22-18 14 28c6 12 8 24 8 36 0 24-18 44-44 44s-44-20-44-44c0-12 2-24 8-36Z" fill="none" stroke="#F5F3FF" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M112 136l16 12 16-12" fill="none" stroke="#F5F3FF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="111" cy="124" r="5" fill="#F5F3FF"/>
+    <circle cx="145" cy="124" r="5" fill="#F5F3FF"/>
+    <path class="lg-dot" d="M184 72l4 9 9 4-9 4-4 9-4-9-9-4 9-4 4-9Z" fill="url(#${uid}-acc)"/>
   </svg>`;
-}
-
-function icon(name) {
+}function icon(name) {
   return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
 }
 
