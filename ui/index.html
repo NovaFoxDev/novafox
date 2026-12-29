@@ -15,7 +15,7 @@
 </head>
 <body>
 <div class="wall" id="wall" aria-hidden="true"></div>
-<div id="app" class="app" data-layout="one">
+<div id="app" class="app" data-layout="two">
   <header class="bar" id="row1" data-drag></header>
   <div class="bar row2" id="row2" data-drag></div>
   <nav class="bmbar" id="bmbar" aria-label="Панель закладок" data-drag hidden>
@@ -41,12 +41,7 @@
         <div class="nt-main">
           <div class="nt-brand" aria-label="NovaFox">
             <div class="nt-logo" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 3.2c1.7 0 3.2.7 4.3 1.8l2.4 2.4c.2.2.1.5-.2.6l-2.2.7-.8 2.6c-.2.7-.5 1.4-1 2l-1.3 1.6c-.6.8-1.8.8-2.4 0L9.5 13c-.5-.6-.8-1.3-1-2l-.8-2.6-2.2-.7c-.3-.1-.4-.4-.2-.6l2.4-2.4c1.1-1.1 2.6-1.8 4.3-1.8Z"/>
-                <path d="M9 10.2h.01M15 10.2h.01"/>
-                <path d="M10.5 13.2c.9.7 2.1.7 3 0"/>
-                <path d="M7.2 5.8 5.4 4M16.8 5.8 18.6 4"/>
-              </svg>
+              <img class="nt-logo-img" src="novafox-logo.png" alt="" draggable="false">
             </div>
             <div class="nt-wordmark">Nova<span>Fox</span></div>
             <div class="nt-slogan">Browse further</div>
@@ -145,6 +140,7 @@
     <button class="ib" data-act="back" title="Назад (Alt+←)" data-i="back"></button>
     <button class="ib" data-act="forward" title="Вперёд (Alt+→)" data-i="fwd"></button>
     <button class="ib" data-act="reload" title="Обновить (F5)" data-i="reload"></button>
+    <button class="ib" data-act="home" title="Домашняя страница" data-i="home"></button>
   </div>
   <div class="tabs" id="tabs" data-drag>
     <div class="tablist" id="tablist" role="tablist" data-drag></div>
