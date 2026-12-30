@@ -50,7 +50,7 @@ function createTabstrip(ax) {
   function onTabDragEnd() {}
   function updateTabStrip() { updateScrollButtons(); }
 
-  newTabBtn?.addEventListener('click', onNewTab);
+  // New tab button is wired by app.js (single owner) to avoid double-open.
   tabsBack?.addEventListener('click', () => scrollTabs(-1));
   tabsNext?.addEventListener('click', () => scrollTabs(1));
   tablist?.addEventListener('scroll', updateScrollButtons);

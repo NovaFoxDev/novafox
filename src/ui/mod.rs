@@ -76,6 +76,11 @@ const ASSETS: &[Asset] = &[
         bytes: include_bytes!("../../ui/window-icons.png"),
     },
     Asset {
+        path: "/novafox-logo.png",
+        mime: "image/png",
+        bytes: include_bytes!("../../ui/novafox-logo.png"),
+    },
+    Asset {
         path: "/index.html",
         mime: "text/html; charset=utf-8",
         bytes: include_bytes!("../../ui/index.html"),
@@ -199,6 +204,41 @@ const ASSETS: &[Asset] = &[
         path: "/barfit.js",
         mime: "text/javascript; charset=utf-8",
         bytes: include_bytes!("../../ui/barfit.js"),
+    },
+    Asset {
+        path: "/sidebar.js",
+        mime: "text/javascript; charset=utf-8",
+        bytes: include_bytes!("../../ui/sidebar.js"),
+    },
+    Asset {
+        path: "/tabstrip.js",
+        mime: "text/javascript; charset=utf-8",
+        bytes: include_bytes!("../../ui/tabstrip.js"),
+    },
+    Asset {
+        path: "/navbar.js",
+        mime: "text/javascript; charset=utf-8",
+        bytes: include_bytes!("../../ui/navbar.js"),
+    },
+    Asset {
+        path: "/omnibox.js",
+        mime: "text/javascript; charset=utf-8",
+        bytes: include_bytes!("../../ui/omnibox.js"),
+    },
+    Asset {
+        path: "/dialogs.js",
+        mime: "text/javascript; charset=utf-8",
+        bytes: include_bytes!("../../ui/dialogs.js"),
+    },
+    Asset {
+        path: "/contextmenus.js",
+        mime: "text/javascript; charset=utf-8",
+        bytes: include_bytes!("../../ui/contextmenus.js"),
+    },
+    Asset {
+        path: "/shortcuts.js",
+        mime: "text/javascript; charset=utf-8",
+        bytes: include_bytes!("../../ui/shortcuts.js"),
     },
     Asset {
         path: "/island.js",
