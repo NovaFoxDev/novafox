@@ -2202,13 +2202,12 @@
   (function watchScale() {
     matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { renderCaps(); watchScale(); }, { once: true });
   })();
-    $('#nav').addEventListener('click', (e) => {
+  $('#nav').addEventListener('click', (e) => {
     const b = e.target.closest('[data-act]');
     if (!b) return;
     const act = b.dataset.act;
     if (act === 'home') { goHome(); return; }
     send({ cmd: act });
-  });
   });
 
   // ---------- горячие клавиши (когда фокус в интерфейсе) ----------
