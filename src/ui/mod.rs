@@ -81,6 +81,11 @@ const ASSETS: &[Asset] = &[
         bytes: include_bytes!("../../ui/novafox-logo.png"),
     },
     Asset {
+        path: "/novafox-symbol.png",
+        mime: "image/png",
+        bytes: include_bytes!("../../ui/novafox-symbol.png"),
+    },
+    Asset {
         path: "/index.html",
         mime: "text/html; charset=utf-8",
         bytes: include_bytes!("../../ui/index.html"),
@@ -104,6 +109,16 @@ const ASSETS: &[Asset] = &[
         path: "/motion.js",
         mime: "text/javascript; charset=utf-8",
         bytes: include_bytes!("../../ui/motion.js"),
+    },
+    Asset {
+        path: "/palette.js",
+        mime: "text/javascript; charset=utf-8",
+        bytes: include_bytes!("../../ui/palette.js"),
+    },
+    Asset {
+        path: "/effects.js",
+        mime: "text/javascript; charset=utf-8",
+        bytes: include_bytes!("../../ui/effects.js"),
     },
     Asset {
         path: "/settings.js",

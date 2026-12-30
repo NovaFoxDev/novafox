@@ -24,6 +24,23 @@
   </nav>
 
   <div class="main" id="main">
+    <nav class="rail" id="rail" aria-label="Быстрый доступ NovaFox">
+      <button class="rail-logo" id="railLogo" title="NovaFox — новая вкладка" aria-label="NovaFox — новая вкладка"><img src="novafox-symbol.png" alt="" draggable="false"></button>
+      <div class="rail-group">
+        <button class="rail-btn" id="railHome" data-i="home" title="Новая вкладка" aria-label="Новая вкладка"></button>
+        <button class="rail-btn" id="railBookmarks" data-i="star" title="Закладки" aria-label="Закладки"></button>
+        <button class="rail-btn" id="railHistory" data-i="clock" title="История (Ctrl+H)" aria-label="История"></button>
+        <button class="rail-btn" id="railDownloads" data-i="download" title="Загрузки (Ctrl+J)" aria-label="Загрузки"></button>
+        <button class="rail-btn" id="railExtensions" data-i="puzzle" title="Расширения" aria-label="Расширения"></button>
+      </div>
+      <span class="rail-sep" aria-hidden="true"></span>
+      <div class="rail-group">
+        <button class="rail-btn" id="railPalette" data-i="search" title="Командная палитра (Ctrl+Shift+P)" aria-label="Командная палитра"></button>
+        <button class="rail-btn" id="railPrivate" data-i="incognito" title="Новое окно инкогнито (Ctrl+Shift+N)" aria-label="Новое окно инкогнито"></button>
+      </div>
+      <span class="grow"></span>
+      <button class="rail-btn" id="railSettings" data-i="sliders" title="Настройки (Ctrl+,)" aria-label="Настройки"></button>
+    </nav>
     <aside class="side" id="side" data-drag>
       <div class="side-top" id="sideTop" data-drag></div>
     </aside>
@@ -41,10 +58,10 @@
         <div class="nt-main">
           <div class="nt-brand" aria-label="NovaFox">
             <div class="nt-logo" aria-hidden="true">
-              <img class="nt-logo-img" src="novafox-logo.png" alt="" draggable="false">
+              <img class="nt-logo-img" src="novafox-symbol.png" alt="" draggable="false">
             </div>
             <div class="nt-wordmark">Nova<span>Fox</span></div>
-            <div class="nt-slogan">Browse further</div>
+            <div class="nt-slogan">Browse further.</div>
           </div>
           <div class="clock" id="clock"></div>
           <div class="date" id="date"></div>
@@ -211,6 +228,8 @@
 </dialog>
 <script src="icons.js"></script>
 <script src="motion.js"></script>
+<script src="palette.js"></script>
+<script src="effects.js"></script>
 <script src="agent.js"></script>
 <script src="helper.js"></script>
 <script src="settings.js"></script>

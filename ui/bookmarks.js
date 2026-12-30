@@ -24,6 +24,27 @@ function createBookmarks(ax) {
   menu.setAttribute('aria-label', 'Закладки');
   document.getElementById('app').append(menu);
 
+  // ---------- панель закладок (кнопка на боковой панели) ----------
+  const panel = document.createElement('div');
+  panel.className = 'dlp bmp';
+  panel.id = 'bmp';
+  panel.setAttribute('role', 'dialog');
+  panel.setAttribute('aria-label', 'Закладки');
+  panel.hidden = true;
+  panel.innerHTML = `<div class="bmp-head"><span class="bmp-title">${icon('star')}<b>Закладки</b><small id="bmpCount"></small></span><button class="ib sm" data-bmp="close" title="Закрыть (Esc)" aria-label="Закрыть">${icon('x')}</button></div>
+    <label class="bmp-find">${icon('search')}<input id="bmpFind" type="text" placeholder="Поиск по закладкам…" spellcheck="false" autocomplete="off" aria-label="Поиск по закладкам"></label>
+    <div class="bmp-chips" id="bmpChips" role="group" aria-label="Папки"></div>
+    <div class="bmp-list" id="bmpList"></div>
+    <div class="bmp-foot"><span>Нажмите на закладку, чтобы открыть</span><span class="bmp-foot-r"><kbd>Ctrl+D</kbd> добавить страницу</span></div>`;
+  document.getElementById('app').append(panel);
+  const bmpList = $('#bmpList', panel);
+  const bmpChips = $('#bmpChips', panel);
+  const bmpFind = $('#bmpFind', panel);
+  let panelShown = false;
+  let panelFolder = '';
+  let panelQuery = '';
+  let panelFocus = null;
+
   const BAR = 'Панель закладок';
   let items = [];
   let tree = { kids: [] };
@@ -623,6 +644,112 @@ function createBookmarks(ax) {
     else if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) close();
   }, true);
 
+  // ---------- панель закладок: поиск, папки, открытие и удаление ----------
+  const validBookmark = (b) => b && typeof b.url === 'string' && /^https?:\/\//i.test(b.url);
+  const folderRoot = (b) => {
+    const parts = String(b.folder || '').split(' / ').map((p) => p.trim()).filter(Boolean);
+    return parts[0] === BAR ? BAR : 'Другие закладки';
+  };
+  const panelRows = () => {
+    const q = panelQuery.trim().toLowerCase();
+    return items.map((b, i) => ({ ...b, i })).filter((b) => {
+      if (!validBookmark(b)) return false;
+      if (panelFolder && folderRoot(b) !== panelFolder) return false;
+      if (!q) return true;
+      return `${b.title || ''} ${b.url} ${b.folder || ''}`.toLowerCase().includes(q);
+    });
+  };
+  function renderPanel() {
+    if (!panelShown) return;
+    const all = items.filter(validBookmark);
+    const roots = [...new Set(all.map(folderRoot))];
+    if (panelFolder && !roots.includes(panelFolder)) panelFolder = '';
+    bmpChips.innerHTML = roots.length > 1
+      ? [['', 'Все'], ...roots.map((r) => [r, r])].map(([v, t]) => `<button class="bmp-chip${panelFolder === v ? ' on' : ''}" data-bmp-folder="${ax.esc(v)}" aria-pressed="${panelFolder === v}">${ax.esc(t)}</button>`).join('')
+      : '';
+    bmpChips.hidden = roots.length <= 1;
+    const rows = panelRows();
+    $('#bmpCount', panel).textContent = all.length ? `${rows.length}${rows.length === all.length ? '' : ` из ${all.length}`}` : '';
+    if (!rows.length) {
+      bmpList.innerHTML = all.length
+        ? `<div class="bmp-empty">${icon('search')}<b>Ничего не нашлось</b><span>Попробуйте изменить запрос или выбрать другую папку.</span></div>`
+        : `<div class="bmp-empty">${icon('star')}<b>Закладок пока нет</b><span>Откройте страницу и нажмите звёздочку в адресной строке или Ctrl+D.</span></div>`;
+      return;
+    }
+    bmpList.innerHTML = rows.map((b) => {
+      const host = (() => { try { return new URL(b.url).hostname.replace(/^www\./, ''); } catch { return b.url; } })();
+      const title = (b.title || '').trim() || host;
+      const folder = String(b.folder || '').trim();
+      return `<div class="bmp-row" data-url="${ax.esc(b.url)}">
+        <button class="bmp-open" data-bmp-open title="${ax.esc(`${title}\n${b.url}`)}">
+          ${ax.favHtml(b.url)}
+          <span class="bmp-t"><b>${ax.esc(title)}</b><small>${ax.esc(host)}${folder ? ` · ${ax.esc(folder)}` : ''}</small></span>
+        </button>
+        <button class="ib sm bmp-x" data-bmp-remove title="Удалить закладку" aria-label="Удалить закладку ${ax.esc(title)}">${icon('trash')}</button>
+      </div>`;
+    }).join('');
+  }
+  function openPanel() {
+    if (panelShown) { bmpFind.focus(); return; }
+    close();
+    panelShown = true;
+    panelFocus = document.activeElement;
+    ax.setOverlay('bmp', true);
+    panel.hidden = false;
+    panel.classList.add('on');
+    renderPanel();
+    requestAnimationFrame(() => { bmpFind.focus(); bmpFind.select(); });
+    ax.onPanel?.();
+  }
+  function closePanel() {
+    if (!panelShown) return;
+    panelShown = false;
+    panel.hidden = true;
+    panel.classList.remove('on');
+    panelFolder = '';
+    panelQuery = '';
+    bmpFind.value = '';
+    ax.setOverlay('bmp', false);
+    ax.onPanel?.();
+    if (panelFocus && document.contains(panelFocus) && typeof panelFocus.focus === 'function') {
+      try { panelFocus.focus(); } catch { /* элемент мог исчезнуть */ }
+    }
+    panelFocus = null;
+  }
+  const togglePanel = () => (panelShown ? closePanel() : openPanel());
+
+  bmpFind.addEventListener('input', () => { panelQuery = bmpFind.value; renderPanel(); });
+  panel.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-bmp-folder]');
+    if (chip) { panelFolder = chip.dataset.bmpFolder; renderPanel(); bmpFind.focus(); return; }
+    if (e.target.closest('[data-bmp="close"]')) { closePanel(); return; }
+    const x = e.target.closest('[data-bmp-remove]');
+    if (x) {
+      const row = x.closest('.bmp-row');
+      if (row) ax.send({ cmd: 'bookmark_remove', url: row.dataset.url });
+      return;
+    }
+    const open = e.target.closest('[data-bmp-open]');
+    if (open) {
+      const row = open.closest('.bmp-row');
+      if (!row) return;
+      const mode = how(e);
+      ax.send({ cmd: 'bookmark_open', url: row.dataset.url, how: mode });
+      if (mode !== 'background') closePanel();
+    }
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (!panelShown) return;
+    if (e.target.closest('#bmp, #railBookmarks')) return;
+    closePanel();
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (!panelShown || e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    closePanel();
+  }, true);
+
   return {
     // Список закладок из Rust.
     onList(m) {
@@ -631,6 +758,7 @@ function createBookmarks(ax) {
       tree = build(items);
       close();
       render();
+      renderPanel();
     },
     // Настройка «Панель закладок» (Ctrl+Shift+B).
     configure(on) {
@@ -642,5 +770,9 @@ function createBookmarks(ax) {
     count: () => items.length,
     isOpen,
     close,
+    togglePanel,
+    openPanel,
+    closePanel,
+    panelOpen: () => panelShown,
   };
 }

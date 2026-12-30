@@ -1,7 +1,7 @@
 # NovaFox Browser ? Complete UI/UX Redesign Plan
 
 ## Intent & Why
-Build a complete, production-ready NovaFox browser UI from scratch ? not a rebrand of Axiom. A proper modern desktop browser that rivals Firefox, Opera, Arc in visual quality and usability. The current codebase is a broken Axiom rebrand; we need a clean, deliberate design built for NovaFox identity.
+Build a complete, production-ready NovaFox browser UI from scratch ? not a rebrand of Novafox. A proper modern desktop browser that rivals Firefox, Opera, Arc in visual quality and usability. The current codebase is a broken Novafox rebrand; we need a clean, deliberate design built for NovaFox identity.
 
 ## Goals
 - Proper browser layout like Firefox/Opera: tabs on top, address bar below, optional sidebar

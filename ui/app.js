@@ -170,7 +170,7 @@
   // щелчок по нему и закрывает окно.
   // Открепленная боковая панель, выехавшая поверх страницы (side), — так же: страница
   // под ней живая, вырез идёт за панелью, пока она выезжает и уезжает.
-  const LIVE = { sug: '#sug', tabm: '#tabm', bmm: '#bmm', actm: '#actm', dl: '#dlp', side: '#side' };
+  const LIVE = { sug: '#sug', tabm: '#tabm', bmm: '#bmm', actm: '#actm', dl: '#dlp', side: '#side', palette: '#pal', about: '#aboutm', bmp: '#bmp' };
   const holes = (() => {
     const open = new Set();
     let last = '';
@@ -302,6 +302,7 @@
     // Панель появилась или пропала: страница под ней сдвигается.
     onToggle: () => queueLayout(),
     setShown: (on) => setBookmarksBar(on),
+    onPanel: () => renderRail(),
   });
   function setBookmarksBar(on) {
     setA('bookmarksBar', !!on);
@@ -2285,6 +2286,34 @@
       default: send({ cmd: 'hotkey', action: a });
     }
   }
+  // ---------- командная палитра, «О NovaFox», эффекты курсора и боковая панель ----------
+  const palette = createPalette({
+    esc, icon, send, setOverlay, hotkey,
+    openSettings: (s) => openSettings(s),
+    version: () => SYS.version || '1.0.0',
+    beforeOpen: () => { dl.close(); upd.close(); bm.closePanel(); tm.close(); },
+    onChange: (open) => $('#railPalette')?.classList.toggle('on', open),
+    bm,
+  });
+  createEffects();
+  function renderRail() {
+    const url = activeTab()?.url || '';
+    const set = (id, on) => $(id)?.classList.toggle('on', on);
+    set('#railHome', !url || url === NEWTAB);
+    set('#railHistory', url === HISTORY);
+    set('#railDownloads', dl.isOpen() || url === DOWNLOADS);
+    set('#railSettings', url === SETTINGS);
+    set('#railBookmarks', bm.panelOpen());
+  }
+  $('#railLogo').addEventListener('click', () => goHome());
+  $('#railHome').addEventListener('click', () => goHome());
+  $('#railBookmarks').addEventListener('click', () => bm.togglePanel());
+  $('#railHistory').addEventListener('click', () => openHistory());
+  $('#railDownloads').addEventListener('click', () => dl.toggle());
+  $('#railExtensions').addEventListener('click', () => openSettings('extensions'));
+  $('#railPalette').addEventListener('click', () => palette.toggle());
+  $('#railPrivate').addEventListener('click', () => send({ cmd: 'hotkey', action: 'new_incognito_window' }));
+  $('#railSettings').addEventListener('click', () => openSettings());
   $('#extensionsBtn').addEventListener('click', () => openSettings('extensions'));
   $('#setBtn').addEventListener('click', () => { dl.close(); upd.close(); openSettings(); });
 
@@ -2488,6 +2517,7 @@
     pw.render(activeTab());
     renderAi();
     renderSettings();
+    renderRail();
     snap.sync();
     tm.sync();
     isl.sync();
