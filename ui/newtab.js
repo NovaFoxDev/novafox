@@ -548,7 +548,7 @@ function createNewtab(ax) {
   // ---------- пустой профиль ----------
   // Плиток нет, потому что пуста история. Если частые сайты выключили сами, профиль
   // не новый: перенос закладок и подсказки клавиш не предлагаем.
-  const looksEmpty = () => !tilesEl.hidden && tileEls.size === 0 && ax.frequent();
+  const looksEmpty = () => !tilesEl.hidden && tileEls.size === 0;
   let importing = '';
   let importNote = '';
   let importedOk = false;

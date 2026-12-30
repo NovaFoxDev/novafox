@@ -67,7 +67,14 @@ pub fn browser_args(force_dark: bool) -> String {
     // всё равно показывает их отдельно, — а без него строки теряют значок и подпись NovaFox
     // и выглядят чужими («Обработчик», «Процесс графического процессора»). Проверено
     // в #145 вживую восемью вариантами флагов, профилей и AppUserModelID.
+    #[cfg(debug_assertions)]
     let mut disable = vec![
+        "msPdfOOUI".to_owned(),
+        "msSmartScreenProtection".to_owned(),
+        "AudioServiceOutOfProcess".to_owned(),
+    ];
+    #[cfg(not(debug_assertions))]
+    let disable = vec![
         "msPdfOOUI".to_owned(),
         "msSmartScreenProtection".to_owned(),
         "AudioServiceOutOfProcess".to_owned(),
