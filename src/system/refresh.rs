@@ -222,6 +222,6 @@ mod tests {
         assert!(result.is_ok());
         assert_eq!(installed, b"new");
         // Ни временной копии, ни `.old`.
-        assert_eq!(left, ["novafox.exe", "new.exe"]);
+        assert_eq!(left, ["new.exe", "novafox.exe"]);
     }
 }
