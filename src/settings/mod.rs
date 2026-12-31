@@ -192,7 +192,7 @@ impl Default for Settings {
             restore_tabs: true,
             start_maximized: false,
             download_dir: String::new(),
-            sleep_minutes: 5,
+            sleep_minutes: 2,
             live_tabs: 3,
             no_sleep_sites: Vec::new(),
             colors: ThemeColors::default(),

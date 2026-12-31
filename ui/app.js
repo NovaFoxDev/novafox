@@ -95,7 +95,7 @@
   const S = { tabs: [], groups: [], spaces: [], space: null, active: null, aiOpen: false, aiChat: false, canRestore: false, topSites: null, maximized: false, split: null };
   let A = { ...DEFAULTS };
   // no_sleep_sites: null — настройки ещё не пришли, Rust список не трогает.
-  let B = { double_search: true, proxy_mode: 'warp', proxy_custom: '', proxy_bypass: [], warp_ipv6: false, ai_new_chat: true, ai_google_header: false, newtab_frequent: true, newtab_single: true, restore_tabs: true, start_maximized: false, download_dir: '', sleep_minutes: 5, live_tabs: 3, no_sleep_sites: null, onboarded: true, check_updates: true, strip_tracking: true, crash_reports: true, usage_stats: true, adblock: true, adblock_updates: true, search_suggest: true, helper_ai: true, search_engine: 'duckduckgo', search_custom: '', user_agent: 'default', user_agent_custom: '', referer: 'default', referer_custom: '' };
+  let B = { double_search: true, proxy_mode: 'warp', proxy_custom: '', proxy_bypass: [], warp_ipv6: false, ai_new_chat: true, ai_google_header: false, newtab_frequent: true, newtab_single: true, restore_tabs: true, start_maximized: false, download_dir: '', sleep_minutes: 2, live_tabs: 3, no_sleep_sites: null, onboarded: true, check_updates: true, strip_tracking: true, crash_reports: true, usage_stats: true, adblock: true, adblock_updates: true, search_suggest: true, helper_ai: true, search_engine: 'duckduckgo', search_custom: '', user_agent: 'default', user_agent_custom: '', referer: 'default', referer_custom: '' };
   let SYS = { installed: false, default_browser: false, chrome_found: false, can_install: false, version: '' };
   let aiReady = false;
   let prevActive = null;
@@ -743,7 +743,7 @@
         home_page: B.home_page,
         restore_tabs: B.restore_tabs !== false,
         start_maximized: !!B.start_maximized,
-        sleep_minutes: Math.round(clamp(B.sleep_minutes, 0, 1440, 5)),
+        sleep_minutes: Math.round(clamp(B.sleep_minutes, 0, 1440, 2)),
         live_tabs: Math.round(clamp(B.live_tabs, 0, 30, 3)),
         no_sleep_sites: Array.isArray(B.no_sleep_sites) ? B.no_sleep_sites.map(String) : null,
         onboarded: !!B.onboarded,
@@ -2291,6 +2291,8 @@
     esc, icon, send, setOverlay, hotkey,
     openSettings: (s) => openSettings(s),
     version: () => SYS.version || '1.0.0',
+    tabs: () => S.tabs,
+    active: () => S.active,
     beforeOpen: () => { dl.close(); upd.close(); bm.closePanel(); tm.close(); },
     onChange: (open) => $('#railPalette')?.classList.toggle('on', open),
     bm,

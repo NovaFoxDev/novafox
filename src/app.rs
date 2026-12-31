@@ -3107,9 +3107,13 @@ impl App {
     /// Держит загруженными не больше `live_tabs` фоновых вкладок:
     /// лишние, которые открывали давнее всего, засыпают сразу.
     fn limit_live_tabs(&mut self) {
-        let keep = self.settings.live_tabs as usize;
+        let mut keep = self.settings.live_tabs as usize;
         if keep == 0 {
             return;
+        }
+        // При низкой памяти не держим в памяти ни одной фоновой вкладки.
+        if system::memory::is_low() {
+            keep = 0;
         }
         let candidates = self.sleep_candidates();
         // Вкладки, которые усыплять нельзя (черновик, звук, загрузка, «не усыплять»), всё

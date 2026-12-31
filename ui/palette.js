@@ -34,6 +34,9 @@ function createPalette(ax) {
     { id: 'ai', group: 'NovaFox', icon: 'sparkles', label: 'Помощник NovaFox', hint: 'Ctrl+K', kw: 'ai помощник ассистент', run: () => ax.hotkey('toggle_ai') },
     { id: 'extensions', group: 'NovaFox', icon: 'puzzle', label: 'Расширения', hint: '', kw: 'extensions расширения', run: () => ax.openSettings('extensions') },
     { id: 'tasks', group: 'NovaFox', icon: 'cpu', label: 'Менеджер задач', hint: 'Ctrl+Shift+Esc', kw: 'tasks task manager задачи процессы', run: () => ax.hotkey('task_manager') },
+    { id: 'sleep-all', group: 'NovaFox', icon: 'cup', label: 'Усыпить все неактивные', kw: 'усыпить неактивные сон вкладки память', run: () => ax.send({ cmd: 'tasks_sleep_all' }) },
+    { id: 'close-other', group: 'NovaFox', icon: 'x', label: 'Закрыть другие вкладки', kw: 'закрыть другие вкладки удалить', run: () => { const id = ax.active(); if (id != null) ax.send({ cmd: 'close_other_tabs', id }); } },
+    { id: 'copy-url', group: 'NovaFox', icon: 'copy', label: 'Копировать URL вкладки', kw: 'копировать ссылку адрес буфер обмена', run: () => { const t = ax.tabs().find(x => x.id === ax.active()); if (t && t.url) navigator.clipboard.writeText(t.url); } },
     { id: 'settings', group: 'NovaFox', icon: 'sliders', label: 'Настройки', hint: 'Ctrl+,', kw: 'settings настройки', run: () => ax.hotkey('settings') },
     { id: 'about', group: 'NovaFox', icon: 'spark', label: 'О NovaFox', hint: '', kw: 'about о браузере версия информация', run: () => openAbout() },
   ];
