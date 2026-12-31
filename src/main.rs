@@ -64,6 +64,37 @@ fn run() -> Result<()> {
         .skip(1)
         .map(|a| a.to_string_lossy().into_owned())
         .collect();
+    // Прямое управление (CDP) только по явному запросу, localhost:
+    // NovaFox.exe --remote-debugging-port=9222
+    // В release также нужен --remote-allow (или env NOVAFOX_REMOTE_DEBUG=1).
+    let mut remote_port: Option<u16> = None;
+    let mut remote_allow =
+        std::env::var_os("NOVAFOX_REMOTE_DEBUG") == Some(std::ffi::OsString::from("1"));
+    let mut it = args.iter().peekable();
+    while let Some(a) = it.next() {
+        if a == "--remote-allow" {
+            remote_allow = true;
+        } else if let Some(v) = a.strip_prefix("--remote-debugging-port=") {
+            remote_port = v.parse().ok();
+        } else if a == "--remote-debugging-port"
+            && let Some(v) = it.peek()
+        {
+            remote_port = v.parse().ok();
+        }
+    }
+    if let Some(port) = remote_port.filter(|p| *p != 0) {
+        // SAFETY: set before WebViews/threads start.
+        unsafe {
+            std::env::set_var("NOVAFOX_CDP_PORT", port.to_string());
+            if remote_allow || cfg!(debug_assertions) {
+                std::env::set_var("NOVAFOX_REMOTE_DEBUG", "1");
+            }
+        }
+    } else if remote_allow {
+        unsafe {
+            std::env::set_var("NOVAFOX_REMOTE_DEBUG", "1");
+        }
+    }
     // Служебные команды без окна — только первым аргументом. Windows подставляет
     // адрес ссылки в `"novafox.exe" "%1"` как есть, и ссылка с кавычкой внутри
     // (`https://x/" --uninstall "`) иначе добавила бы свои ключи.
@@ -76,16 +107,36 @@ fn run() -> Result<()> {
         println!("NovaFox установлен: {}", path.display());
         return Ok(());
     }
+    // `--check-import`: что будет перенесено из каждого найденного браузера, без записи.
     if command == Some("--check-import") {
         return check_import();
+    }
+    if command == Some("--remote-debug") {
+        let port = args
+            .iter()
+            .find_map(|a| {
+                a.strip_prefix("--remote-debugging-port=")
+                    .and_then(|v| v.parse::<u16>().ok())
+            })
+            .or(remote_port)
+            .unwrap_or(9222);
+        println!("NovaFox remote debug (CDP): http://127.0.0.1:{port}/json/version");
+        println!("Enable (release): --remote-allow --remote-debugging-port={port}");
+        println!("Env alternative: NOVAFOX_REMOTE_DEBUG=1 NOVAFOX_CDP_PORT={port}");
+        return Ok(());
     }
     OPENING_WINDOW.store(true, std::sync::atomic::Ordering::Relaxed);
     let updated = command == Some(update::UPDATED_FLAG);
     let relaunched = command == Some(RELAUNCH_FLAG);
     let handed_off = command == Some(system::handoff::FLAG);
     let urls: Vec<String> = args
-        .into_iter()
+        .iter()
         .filter(|a| !a.starts_with("--"))
+        .filter(|a| {
+            // значение порта после --remote-debugging-port — не URL
+            !(remote_port.is_some() && a.parse::<u16>().ok() == remote_port)
+        })
+        .cloned()
         .map(absolute_file)
         .collect();
 

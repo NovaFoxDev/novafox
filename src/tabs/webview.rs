@@ -74,7 +74,7 @@ pub fn browser_args(force_dark: bool) -> String {
         "AudioServiceOutOfProcess".to_owned(),
     ];
     #[cfg(not(debug_assertions))]
-    let disable = vec![
+    let mut disable = vec![
         "msPdfOOUI".to_owned(),
         "msSmartScreenProtection".to_owned(),
         "AudioServiceOutOfProcess".to_owned(),
@@ -86,22 +86,18 @@ pub fn browser_args(force_dark: bool) -> String {
     // друга по-прежнему в разных процессах, а профили (вкладки, интерфейс, ИИ,
     // инкогнито) процессов не делят никогда.
     let mut args: Vec<String> = vec!["--process-per-site".to_owned()];
-    // Отладка: тестовая копия стоит внизу стопки окон, под другими, и для Chromium она
-    // «не видна» — страницы не рисуют кадров и не грузят видео. Пусть живёт как видимая
-    // (только debug-сборка с DevTools-протоколом).
-    #[cfg(debug_assertions)]
-    if std::env::var("NOVAFOX_CDP_PORT").is_ok_and(|p| p.parse::<u16>().is_ok()) {
+    // Прямое управление (CDP) включается только явно: просим Chromium не считать
+    // фоновые WebView скрытыми, иначе автоматизация без фокуса не рисует кадры.
+    // Opt-in: NOVAFOX_REMOTE_DEBUG=1 и NOVAFOX_CDP_PORT=<port>; debug-сборке хватает порта.
+    if remote_debug_port().is_some() {
         disable.push("CalculateNativeWinOcclusion".to_owned());
         args.push("--disable-backgrounding-occluded-windows".to_owned());
     }
     if force_dark {
         enable.push("WebContentsForceDark".to_owned());
     }
-    // Отладка: DevTools-протокол для автотестов интерфейса (только debug-сборка).
-    #[cfg(debug_assertions)]
-    if let Ok(port) = std::env::var("NOVAFOX_CDP_PORT")
-        && port.parse::<u16>().is_ok()
-    {
+    // DevTools-протокол для прямого управления/автоматизации (только localhost, opt-in).
+    if let Some(port) = remote_debug_port() {
         args.push(format!("--remote-debugging-port={port}"));
     }
     // Отладка: поддельные микрофон и камера, чтобы автотест разрешений не включал настоящие.
@@ -143,10 +139,31 @@ pub fn browser_args(force_dark: bool) -> String {
     out
 }
 
-/// Режим автотестов (`NOVAFOX_CDP_PORT` в debug-сборке): открыт DevTools-порт, а окно
-/// никогда не забирает фокус, чтобы тестовая копия не перехватывала ввод пользователя.
+/// Порт удалённой отладки (CDP). Только явный opt-in, чтобы управление браузером
+/// не открылось случайно:
+/// - debug-сборка: NOVAFOX_CDP_PORT=<port>
+/// - release: NOVAFOX_REMOTE_DEBUG=1 и NOVAFOX_CDP_PORT=<port>
+pub fn remote_debug_port() -> Option<u16> {
+    let port = std::env::var("NOVAFOX_CDP_PORT")
+        .ok()?
+        .parse::<u16>()
+        .ok()?;
+    if port == 0 {
+        return None;
+    }
+    if cfg!(debug_assertions)
+        || std::env::var_os("NOVAFOX_REMOTE_DEBUG") == Some(std::ffi::OsString::from("1"))
+    {
+        Some(port)
+    } else {
+        None
+    }
+}
+
+/// Режим автотестов (CDP-порт в debug-сборке): окно не забирает фокус,
+/// чтобы тестовая копия не перехватывала ввод пользователя.
 pub fn test_mode() -> bool {
-    cfg!(debug_assertions) && std::env::var_os("NOVAFOX_CDP_PORT").is_some()
+    cfg!(debug_assertions) && remote_debug_port().is_some()
 }
 
 /// Меняет тему сайтов на лету (WebView2 хранит её в профиле, поэтому
