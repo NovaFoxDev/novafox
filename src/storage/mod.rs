@@ -356,7 +356,8 @@ mod tests {
 
     #[test]
     fn profile_is_created_with_parents() {
-        let base = std::env::temp_dir().join(format!("novafox-private-test-{}", std::process::id()));
+        let base =
+            std::env::temp_dir().join(format!("novafox-private-test-{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
         let root = base.join("nested").join("profile");
         let paths = Paths::open(root.clone());

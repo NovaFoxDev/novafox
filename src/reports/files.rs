@@ -408,7 +408,8 @@ mod tests {
     }
 
     fn temp(name: &str) -> PathBuf {
-        let root = std::env::temp_dir().join(format!("novafox-files-{name}-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("novafox-files-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         root
     }

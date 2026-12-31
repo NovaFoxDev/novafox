@@ -512,7 +512,8 @@ mod tests {
         let text = lines.join("\r\n");
         let mut bytes = vec![0xFF, 0xFE];
         bytes.extend(text.encode_utf16().flat_map(u16::to_le_bytes));
-        let path = std::env::temp_dir().join(format!("novafox-edge-log-{}.log", std::process::id()));
+        let path =
+            std::env::temp_dir().join(format!("novafox-edge-log-{}.log", std::process::id()));
         fs::write(&path, &bytes)?;
         // Весь файл и нечётный конец: середина символа UTF-16 не должна сбить чтение.
         let whole = log_since(&path, 0, 1 << 20);

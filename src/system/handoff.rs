@@ -287,7 +287,14 @@ mod tests {
         ] {
             assert!(expected_name(Path::new(&exe(name))), "{name}");
         }
-        for name in ["novafox-test", "cmd", "novafox ()", "novafox (1a)", "novafoxx", ""] {
+        for name in [
+            "novafox-test",
+            "cmd",
+            "novafox ()",
+            "novafox (1a)",
+            "novafoxx",
+            "",
+        ] {
             assert!(!expected_name(Path::new(&exe(name))), "{name}");
         }
         if cfg!(windows) {

@@ -68,7 +68,9 @@ mod tests {
     #[test]
     fn probe_quotes_the_url() {
         let js = probe(r#"https://e.example/?q="x"</script>"#);
-        assert!(js.contains(r#"window.__novafoxBackground("https://e.example/?q=\"x\"</script>")"#));
+        assert!(
+            js.contains(r#"window.__novafoxBackground("https://e.example/?q=\"x\"</script>")"#)
+        );
         assert!(answer("true\n"));
         assert!(!answer("false"));
         assert!(!answer("null"));

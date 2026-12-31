@@ -314,8 +314,9 @@ mod tests {
         assert!(prepend(&mut manifest, root.path(), &[&current_tab()])?);
         let worker = fs::read_to_string(root.path().join("sw.js"))?;
         assert!(
-            worker
-                .contains("import \"/novafox-current-tab.js\";\nimport \"/novafox-original-sw.js\";\n"),
+            worker.contains(
+                "import \"/novafox-current-tab.js\";\nimport \"/novafox-original-sw.js\";\n"
+            ),
             "{worker}"
         );
 

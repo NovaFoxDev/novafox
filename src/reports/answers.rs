@@ -704,8 +704,7 @@ mod tests {
         let heads: Vec<&str> = runs.iter().map(|r| r.header.as_str()).collect();
         // С журналом — последние строки запуска подряд; без — система и час отправки.
         let by_heads = format!("h|{}", heads[1..3].join("\n"));
-        let by_hour =
-            "a|NovaFox 0.6.1-beta.137 · Windows 11 (сборка 26200, 25H2) · WebView2 158|2026-11-26T19";
+        let by_hour = "a|NovaFox 0.6.1-beta.137 · Windows 11 (сборка 26200, 25H2) · WebView2 158|2026-11-26T19";
         let old = [
             entry(5, 2, &by_heads),
             entry(6, 0, by_hour),

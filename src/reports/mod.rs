@@ -1068,7 +1068,8 @@ mod tests {
 
     #[test]
     fn saved_report_keeps_its_files_until_it_is_gone() -> anyhow::Result<()> {
-        let root = std::env::temp_dir().join(format!("novafox-report-files-{}", std::process::id()));
+        let root =
+            std::env::temp_dir().join(format!("novafox-report-files-{}", std::process::id()));
         let _ = fs::remove_dir_all(&root);
         let sending = root.join("sending");
         fs::create_dir_all(&sending)?;

@@ -337,7 +337,9 @@ pub fn take_script(limit: usize) -> String {
 /// Перевод — странице. Простой текст в JSON: никакого HTML страница не разбирает.
 pub fn apply_script(items: &[(u64, String)]) -> Option<String> {
     let json = serde_json::to_string(items).ok()?;
-    Some(format!("window.__novafoxTr&&window.__novafoxTr.apply({json})"))
+    Some(format!(
+        "window.__novafoxTr&&window.__novafoxTr.apply({json})"
+    ))
 }
 
 /// Ограничения одной страницы: всего текста и запросов в минуту.

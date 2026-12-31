@@ -125,7 +125,9 @@ struct Release {
 fn release(addon: &Value, slug: &str) -> Result<Release> {
     match addon["type"].as_str().unwrap_or_default() {
         "extension" => {}
-        "statictheme" => bail!("Это тема оформления Firefox — в NovaFox ставятся только расширения"),
+        "statictheme" => {
+            bail!("Это тема оформления Firefox — в NovaFox ставятся только расширения")
+        }
         "dictionary" => bail!(
             "Это словарь для проверки орфографии Firefox — в NovaFox ставятся только расширения"
         ),
@@ -885,8 +887,9 @@ mod tests {
         );
         let worker = fs::read_to_string(root.path().join("sw.js"))?;
         assert!(
-            worker
-                .contains("import \"/novafox-current-tab.js\";\nimport \"/novafox-original-sw.js\";\n"),
+            worker.contains(
+                "import \"/novafox-current-tab.js\";\nimport \"/novafox-original-sw.js\";\n"
+            ),
             "{worker}"
         );
         assert!(root.path().join("novafox-current-tab.js").is_file());

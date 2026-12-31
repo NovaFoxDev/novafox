@@ -1358,7 +1358,10 @@ mod tests {
     #[test]
     fn old_file_sits_next_to_exe() {
         let exe = Path::new(r"C:\Programs\NovaFox\novafox.exe");
-        assert_eq!(old_path(exe), Path::new(r"C:\Programs\NovaFox\novafox.exe.old"));
+        assert_eq!(
+            old_path(exe),
+            Path::new(r"C:\Programs\NovaFox\novafox.exe.old")
+        );
     }
 
     #[cfg(windows)]

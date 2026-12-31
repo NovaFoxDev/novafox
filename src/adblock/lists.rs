@@ -296,7 +296,8 @@ curl: try 'curl --help' for more information"
 
     #[test]
     fn newer_copy_wins() {
-        let dir = std::env::temp_dir().join(format!("novafox-adblock-lists-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("novafox-adblock-lists-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(&dir).unwrap();
         let mut fresh = String::from(
