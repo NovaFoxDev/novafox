@@ -60,6 +60,10 @@ pub fn styled(builder: WebViewBuilder<'_>, look: Look) -> WebViewBuilder<'_> {
 /// такого сбоя NovaFox сам открывается снова с вкладками (`reports::engine_lost`).
 #[cfg_attr(not(windows), allow(dead_code))]
 pub fn browser_args(force_dark: bool) -> String {
+    browser_args_with(force_dark, remote_debug_port())
+}
+
+fn browser_args_with(force_dark: bool, cdp_port: Option<u16>) -> String {
     // Chromium берёт только последний `--enable-features` и `--disable-features`:
     // каждый список — одним аргументом.
     // `msWindowsTaskManager` не выключаем: собрать процессы движка в строку «NovaFox»
@@ -89,7 +93,7 @@ pub fn browser_args(force_dark: bool) -> String {
     // Прямое управление (CDP) включается только явно: просим Chromium не считать
     // фоновые WebView скрытыми, иначе автоматизация без фокуса не рисует кадры.
     // Opt-in: NOVAFOX_REMOTE_DEBUG=1 и NOVAFOX_CDP_PORT=<port>; debug-сборке хватает порта.
-    if remote_debug_port().is_some() {
+    if cdp_port.is_some() {
         disable.push("CalculateNativeWinOcclusion".to_owned());
         args.push("--disable-backgrounding-occluded-windows".to_owned());
     }
@@ -97,7 +101,7 @@ pub fn browser_args(force_dark: bool) -> String {
         enable.push("WebContentsForceDark".to_owned());
     }
     // DevTools-протокол для прямого управления/автоматизации (только localhost, opt-in).
-    if let Some(port) = remote_debug_port() {
+    if let Some(port) = cdp_port {
         args.push(format!("--remote-debugging-port={port}"));
     }
     // Отладка: поддельные микрофон и камера, чтобы автотест разрешений не включал настоящие.
@@ -144,20 +148,23 @@ pub fn browser_args(force_dark: bool) -> String {
 /// - debug-сборка: NOVAFOX_CDP_PORT=<port>
 /// - release: NOVAFOX_REMOTE_DEBUG=1 и NOVAFOX_CDP_PORT=<port>
 pub fn remote_debug_port() -> Option<u16> {
-    let port = std::env::var("NOVAFOX_CDP_PORT")
-        .ok()?
-        .parse::<u16>()
-        .ok()?;
+    let port = std::env::var("NOVAFOX_CDP_PORT").ok();
+    let remote_debug =
+        std::env::var_os("NOVAFOX_REMOTE_DEBUG") == Some(std::ffi::OsString::from("1"));
+    remote_debug_port_from(port.as_deref(), remote_debug, cfg!(debug_assertions))
+}
+
+/// Разбор opt-in без чтения окружения — чтобы правила проверялись тестами.
+fn remote_debug_port_from(
+    port: Option<&str>,
+    remote_debug: bool,
+    debug_build: bool,
+) -> Option<u16> {
+    let port = port?.parse::<u16>().ok()?;
     if port == 0 {
         return None;
     }
-    if cfg!(debug_assertions)
-        || std::env::var_os("NOVAFOX_REMOTE_DEBUG") == Some(std::ffi::OsString::from("1"))
-    {
-        Some(port)
-    } else {
-        None
-    }
+    (debug_build || remote_debug).then_some(port)
 }
 
 /// Режим автотестов (CDP-порт в debug-сборке): окно не забирает фокус,
@@ -1122,7 +1129,7 @@ pub fn is_playing_audio(_webview: &WebView) -> bool {
 
 #[cfg(test)]
 mod args_tests {
-    use super::browser_args;
+    use super::{browser_args, browser_args_with, remote_debug_port_from};
 
     #[test]
     fn feature_lists_go_in_one_switch_each() {
@@ -1145,6 +1152,44 @@ mod args_tests {
                 .split(' ')
                 .any(|arg| arg == "--process-per-site")
         );
+    }
+
+    #[test]
+    fn remote_debug_is_opt_in() {
+        // Без порта управление выключено в любой сборке.
+        assert_eq!(remote_debug_port_from(None, false, false), None);
+        assert_eq!(remote_debug_port_from(None, false, true), None);
+        // Release: один порт без явного разрешения игнорируется.
+        assert_eq!(remote_debug_port_from(Some("9222"), false, false), None);
+        // Release: разрешение + порт.
+        assert_eq!(
+            remote_debug_port_from(Some("9222"), true, false),
+            Some(9222)
+        );
+        // Debug-сборке хватает порта.
+        assert_eq!(
+            remote_debug_port_from(Some("9222"), false, true),
+            Some(9222)
+        );
+        // Ноль, мусор и выход за диапазон порта — выключено.
+        assert_eq!(remote_debug_port_from(Some("0"), true, true), None);
+        assert_eq!(remote_debug_port_from(Some("abc"), true, true), None);
+        assert_eq!(remote_debug_port_from(Some("70000"), true, false), None);
+    }
+
+    #[test]
+    fn cdp_switches_only_when_enabled() {
+        let off = browser_args_with(false, None);
+        assert!(!off.contains("--remote-debugging-port"));
+        assert!(!off.contains("CalculateNativeWinOcclusion"));
+        assert!(!off.contains("--disable-backgrounding-occluded-windows"));
+
+        let on = browser_args_with(false, Some(9222));
+        assert!(on.contains("--remote-debugging-port=9222"));
+        assert!(on.contains("CalculateNativeWinOcclusion"));
+        assert!(on.contains("--disable-backgrounding-occluded-windows"));
+        // Возможность движка должна остаться в единственном `--disable-features`.
+        assert_eq!(on.matches("--disable-features=").count(), 1);
     }
 }
 
