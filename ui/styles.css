@@ -1931,7 +1931,7 @@ button.trp-row .i{width:15px;height:15px;color:var(--t2)}
 }
 [data-preset="frost"]{
   --bg:#F7F9FF;--s1:#FFFFFF;--s2:#EEF3FF;--s3:#E4ECFD;--s4:#D9E4F8;
-  --t1:#121F33;--t2:#334A6B;--t3:#5B8CFF;--t4:#3B82F6;
+  --t1:#121F33;--t2:#334A6B;--t3:#5B6F92;--t4:#7A8EA9;
   --pg:#F4F8FF;--line:rgba(18,31,51,.1);--line-strong:rgba(18,31,51,.16);
   --shadow:0 18px 44px -18px rgba(91,140,255,.16),0 0 0 .5px rgba(91,140,255,.08);
   --shadow-sm:0 8px 24px -12px rgba(91,140,255,.12),0 0 0 .5px rgba(91,140,255,.06);
@@ -1946,26 +1946,26 @@ button.trp-row .i{width:15px;height:15px;color:var(--t2)}
 
 /* ---------- анимированный фон новой вкладки: только когда включён ---------- */
 .nt-wall{position:absolute;inset:0;z-index:0;opacity:0;transition:opacity var(--d3) var(--e)}
-[data-gx-anim="on"] .nt-wall{
+[data-gx-anim="on"] .nt-bg::after{
   background:
     radial-gradient(ellipse 60% 40% at 20% 30%,color-mix(in oklab,var(--acc) 20%,transparent),transparent 55%),
     radial-gradient(ellipse 50% 35% at 80% 70%,color-mix(in oklab,var(--acc) 14%,transparent),transparent 60%),
     radial-gradient(ellipse 45% 30% at 40% 15%,color-mix(in oklab,var(--acc-2) 16%,transparent),transparent 60%);
   opacity:1;
 }
-.nt-wall::after{content:"";position:absolute;inset:0;background:var(--pg);opacity:var(--nt-glow);mix-blend-mode:multiply}
-[data-mode=dark][data-gx-anim="on"] .nt-wall::after{opacity:.42}
-[data-mode=light][data-gx-anim="on"] .nt-wall::after{opacity:.22}
+.nt-bg::after{content:"";position:absolute;inset:-8%;background:transparent;opacity:0;transition:opacity var(--d3) var(--e);pointer-events:none}
+[data-mode=dark][data-gx-anim="on"] .nt-bg::after{opacity:.78}
+[data-mode=light][data-gx-anim="on"] .nt-bg::after{opacity:.52}
 @keyframes gxWander{0%,100%{transform:translate(0,0)}25%{transform:translate(12px,-16px)}50%{transform:translate(-8px,14px)}75%{transform:translate(16px,10px)}}
-[data-gx-anim="on"] .nt-wall{animation:gxWander 14s var(--e) infinite alternate}
-@media (prefers-reduced-motion:reduce){[data-gx-anim="on"] .nt-wall{animation:none}}
-[data-gx-anim="off"] .nt-wall{opacity:0}
+[data-gx-anim="on"] .nt-bg::after{animation:gxWander 14s var(--e) infinite alternate}
+@media (prefers-reduced-motion:reduce){[data-gx-anim="on"] .nt-bg::after{animation:none}}
+[data-gx-anim="off"] .nt-bg::after{opacity:0;animation:none}
+[data-gx-throttle] .nt-bg::after{animation:none}
 
 /* ---------- GX-док (ui/gx.js) ---------- */
-.gx-dock{position:fixed;inset:0;z-index:60;display:none;place-items:flex-start;justify-content:end;padding:16px 16px 24px}
-.gx-dock.on{display:grid}
+.gx-dock{position:fixed;top:16px;right:16px;bottom:24px;z-index:60;display:none;flex-direction:column;width:min(420px,calc(100vw - 32px));border-radius:22px;border:1px solid var(--line-strong);background:linear-gradient(180deg,color-mix(in oklab,var(--s2) 94%,transparent),color-mix(in oklab,var(--s1) 97%,var(--bg)));box-shadow:0 34px 90px -28px rgb(0 0 0/.82),0 0 0 1px rgba(255,255,255,.06);overflow:hidden;animation:palIn var(--d2) var(--e) both}
+.gx-dock.on{display:flex}
 .gx-dock>[data-pal="close"]{display:none}
-.gx-panel{position:relative;display:flex;flex-direction:column;width:min(420px,92vw);max-height:min(86vh,720px);border-radius:22px;border:1px solid var(--line-strong);background:linear-gradient(180deg,color-mix(in oklab,var(--s2) 92%,transparent),color-mix(in oklab,var(--s1) 97%,var(--bg)));box-shadow:0 34px 90px -28px rgb(0 0 0/.82),0 0 0 1px rgba(255,255,255,.06);overflow:hidden;animation:palIn var(--d2) var(--e) both}
 .gx-head{display:flex;align-items:center;gap:12px;height:56px;padding:0 18px;flex:none;border-bottom:1px solid var(--line);background:color-mix(in oklab,var(--s1) 85%,transparent)}
 .gx-brand{display:flex;align-items:center;gap:8px;flex:none;font-weight:700;color:var(--t1)}
 .gx-head-acts{margin-left:auto;display:flex;gap:6px}

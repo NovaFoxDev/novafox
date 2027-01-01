@@ -180,7 +180,7 @@
   // щелчок по нему и закрывает окно.
   // Открепленная боковая панель, выехавшая поверх страницы (side), — так же: страница
   // под ней живая, вырез идёт за панелью, пока она выезжает и уезжает.
-  const LIVE = { sug: '#sug', tabm: '#tabm', bmm: '#bmm', actm: '#actm', dl: '#dlp', side: '#side', palette: '#pal', about: '#aboutm', bmp: '#bmp', gx: '#gx' };
+  const LIVE = { sug: '#sug', tabm: '#tabm', bmm: '#bmm', actm: '#actm', dl: '#dlp', side: '#side', palette: '#pal', about: '#aboutm', bmp: '#bmp' };
   const holes = (() => {
     const open = new Set();
     let last = '';
@@ -1489,9 +1489,11 @@
   // ---------- диспетчер задач (ui/tasks.js) и память вкладки под курсором ----------
   const tk = createTasks({ esc, send, ms, speed, favHtml: (u) => favHtml(u), tabs: () => S.tabs, openSettings: (s) => openSettings(s) });
   const tmem = createTabMem({ send, tabs: () => S.tabs, last: () => tk.last() });
+  const gxHooks = { beforeOpen: () => {} };
   const gx = createGx({
     get A() { return A; },
     icon, esc, send, toast, setA, setOverlay,
+    beforeOpen: () => gxHooks.beforeOpen(),
     onChange: (on) => $('#railGx')?.classList.toggle('on', on),
   });
   // ---------- вкладка загрузок (ui/dlpage.js) ----------
@@ -2295,6 +2297,7 @@
     tm.close();
     bm.close();
     if (a !== 'palette' && palette.isOpen()) palette.close();
+    if (gx.isOpen()) gx.close();
     if (a !== 'downloads' && dl.isOpen()) dl.close();
     if (upd.isOpen()) upd.close();
     switch (a) {
@@ -2326,6 +2329,7 @@
     bm,
     gx,
   });
+  gxHooks.beforeOpen = () => { dl.close(); upd.close(); bm.closePanel(); tm.close(); palette.close(); };
   createEffects();
   function renderRail() {
     const url = activeTab()?.url || '';

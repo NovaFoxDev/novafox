@@ -256,10 +256,10 @@ function createGx(ax) {
   function open(which) {
     if (which) showTab(which);
     if (openFlag) return;
+    ax.beforeOpen?.();
     openFlag = true;
     root.hidden = false;
     root.classList.add('on');
-    ax.setOverlay('gx', true);
     configure();
     if (tab === 'control') ask();
     tone('open');
@@ -271,7 +271,6 @@ function createGx(ax) {
     openFlag = false;
     root.hidden = true;
     root.classList.remove('on');
-    ax.setOverlay('gx', false);
     tone('close');
     ax.onChange?.(false);
   }
@@ -308,6 +307,7 @@ function createGx(ax) {
 
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape' || !openFlag) return;
+    if (e.target?.closest?.('input, textarea, select, [contenteditable=\"true\"]')) return;
     e.preventDefault();
     e.stopPropagation();
     close();
