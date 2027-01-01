@@ -152,7 +152,8 @@ function createPanels(ax) {
   const KEYS = [
     ['Ctrl T', 'Новая вкладка'], ['Ctrl W', 'Закрыть вкладку'], ['Ctrl Shift T', 'Вернуть закрытую'],
     ['Ctrl Tab', 'Следующая вкладка'], ['Ctrl 1…9', 'Вкладка по номеру'], ['Ctrl Alt ← →', 'Соседнее рабочее пространство'], ['Ctrl L', 'Адресная строка'],
-    ['Ctrl K', 'Панель ИИ'], ['Ctrl Enter', 'Спросить ИИ из адресной строки'], ['Alt Enter', 'Открыть в новой вкладке'],
+    ['Ctrl Shift K', 'Панель ИИ'], ['Ctrl Enter', 'Спросить ИИ из адресной строки'], ['Alt Enter', 'Открыть в новой вкладке'],
+    ['Ctrl K', 'Командная палитра: вкладки, история, закладки, команды'], ['Ctrl Space', 'Командная палитра'], ['Ctrl Shift S', 'Разделённый вид: вкладка рядом'],
     ['Ctrl D', 'Закладка'], ['Ctrl H', 'История'], ['Ctrl J', 'Загрузки'], ['Ctrl F', 'Найти на странице'], ['F5', 'Обновить'], ['Alt ← →', 'Назад, вперёд'], ['Ctrl ,', 'Настройки'],
     ['Ctrl Shift R', 'Обновить без кэша'], ['Ctrl + −', 'Масштаб'], ['Ctrl 0', 'Обычный масштаб'], ['Ctrl M', 'Выключить звук вкладки'],
     ['Колесо', 'Громкость вкладки — над её значком звука'],
@@ -164,6 +165,9 @@ function createPanels(ax) {
   const onb = $('#onb');
   let built = false;
   let section = 'helper';
+  // Последнее ненулевое значение «Усыплять вкладки»: переключатель Tab Hibernation
+  // гасит его в 0 и возвращает прежнее, когда его снова включают.
+  let lastSleep = 2;
   // Помощник: вопрос обычными словами — ответ с самой настройкой (ui/helper.js).
   const helper = createHelper(ax, { sheet, sections: SECTIONS, show: (id) => show(id), open: (id) => ax.openSettings(id), sync: () => sync() });
   // Строка помощника в панели ИИ: ответы — копии строк листа, поэтому лист строится сразу.
@@ -312,7 +316,7 @@ function createPanels(ax) {
         </div>
         <h4>Элементы</h4><div class="card">
           ${row('Кнопки навигации', 'Назад, вперёд, обновить', toggle('data-key', 'showNav'))}
-          ${row('Кнопка ИИ', 'Панель открывается и по Ctrl+K', toggle('data-key', 'showAiBtn'))}
+          ${row('Кнопка ИИ', 'Панель открывается и по Ctrl+Shift+K', toggle('data-key', 'showAiBtn'))}
           ${row('Панель закладок', 'Под адресной строкой, видна, когда есть закладки. Ctrl+Shift+B', toggle('data-key', 'bookmarksBar'), 'data-kw="закладки избранное bookmarks панель закладок"')}
           ${row('Кнопка прокси', 'Щит рядом с кнопкой ИИ: виден при своём прокси и при включённом WARP. Выключили WARP щитом — щит остаётся', toggle('data-key', 'showNetBtn'), 'data-kw="прокси proxy warp vpn впн cloudflare щит обход блокировок"')}
           ${row('Островок', 'Чёлка сверху: видео на других вкладках и загрузки. Выключите — чёлки не будет совсем', toggle('data-key', 'island'), 'id="islRow" data-kw="островок чёлка челка вырез dynamic island notch"')}
@@ -383,6 +387,14 @@ function createPanels(ax) {
       security: ax.adblock.sectionHtml() + ax.perms.sectionHtml(),
       extensions: `
         <div class="card" id="extUnavailable" hidden><div class="srow">Магазин расширений доступен в NovaFox для Windows.</div></div>
+        <div class="card" id="extBuiltin">
+          <div class="srow"><span class="sl"><b>Встроенные</b><small>Возможности NovaFox: включаются и выключаются здесь же</small></span></div>
+          ${row('Ad Blocker', 'Режет рекламу и трекеры. Счётчик — на щите и на новой вкладке', toggle('data-bkey', 'adblock'), 'data-kw="adblock реклама блокировщик трекеры щит"')}
+          ${row('Forced Dark Mode', 'Тёмная тема для сайтов без своей. Применяется после перезапуска', toggle('data-bkey', 'force_dark'), 'data-kw="тёмная тема сайты forced dark"')}
+          ${row('PiP / Mini Player', 'Мини-плеер поверх страниц для видео и картинки в картинке', toggle('data-key', 'islandPip'), 'data-kw="pip мини плеер видео картинка в картинке"')}
+          ${row('Tab Hibernation', 'Спящие фоновые вкладки освобождают память', toggle('id', 'extHibernation'), 'data-kw="сон спящие вкладки гибернация память"')}
+          ${row('Speed Dial Pro', 'Виджет RAM и CPU на новой вкладке', toggle('data-key', 'gxWidget'), 'data-kw="speed dial виджет новая вкладка ram cpu память процессор"')}
+        </div>
         <div id="extWindows" hidden>
           <div class="ext-nav">
             <button type="button" class="btn primary" data-act="extension-store">${icon('puzzle')} Открыть Chrome Web Store</button>
@@ -665,6 +677,12 @@ function createPanels(ax) {
       if (el.type === 'checkbox') el.checked = !!v;
       else el.value = el.dataset.bkey === 'live_tabs' ? liveToRange(v) : v;
     });
+    const hib = $('#extHibernation', box);
+    if (hib) {
+      const m = +B.sleep_minutes;
+      hib.checked = m > 0;
+      if (m > 0) lastSleep = m;
+    }
     $$('input[type=range]', box).forEach(syncRange);
     $$('[data-out]', box).forEach((el) => {
       const k = el.dataset.out;
@@ -1149,6 +1167,13 @@ function createPanels(ax) {
     }
     if (el.dataset.extensionToggle) {
       requestExtensions({ cmd: 'extension_toggle', id: el.dataset.extensionToggle, on: el.checked });
+      return;
+    }
+    if (el.id === 'extHibernation') {
+      if (el.checked) ax.B.sleep_minutes = lastSleep || 2;
+      else { if (+ax.B.sleep_minutes > 0) lastSleep = +ax.B.sleep_minutes; ax.B.sleep_minutes = 0; }
+      ax.saveSettings();
+      ax.refresh();
       return;
     }
     if (el.id === 'setFind') { filter(el.value); return; }

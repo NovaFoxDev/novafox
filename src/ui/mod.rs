@@ -101,6 +101,11 @@ const ASSETS: &[Asset] = &[
         bytes: include_bytes!("../../ui/app.js"),
     },
     Asset {
+        path: "/gx.js",
+        mime: "text/javascript; charset=utf-8",
+        bytes: include_bytes!("../../ui/gx.js"),
+    },
+    Asset {
         path: "/icons.js",
         mime: "text/javascript; charset=utf-8",
         bytes: include_bytes!("../../ui/icons.js"),

@@ -35,7 +35,8 @@
       </div>
       <span class="rail-sep" aria-hidden="true"></span>
       <div class="rail-group">
-        <button class="rail-btn" id="railPalette" data-i="search" title="Командная палитра (Ctrl+Shift+P)" aria-label="Командная палитра"></button>
+        <button class="rail-btn" id="railGx" data-i="cpu" title="GX-док: память, заметки, чистка" aria-label="GX-док"></button>
+        <button class="rail-btn" id="railPalette" data-i="search" title="Командная палитра (Ctrl+K)" aria-label="Командная палитра"></button>
         <button class="rail-btn" id="railPrivate" data-i="incognito" title="Новое окно инкогнито (Ctrl+Shift+N)" aria-label="Новое окно инкогнито"></button>
       </div>
       <span class="grow"></span>
@@ -70,6 +71,7 @@
             <input id="ntInput" type="text" spellcheck="false" autocomplete="off" placeholder="Поиск или адрес" aria-label="Поиск или адрес">
           </div>
           <div class="tiles" id="tiles"></div>
+          <div class="gx-widget" id="gxWidget" hidden></div>
           <div class="nt-empty" id="ntEmpty" hidden></div>
         </div>
         <div class="nt-undo" id="ntUndo" role="status"></div>
@@ -260,6 +262,7 @@
 <script src="dialogs.js"></script>
 <script src="contextmenus.js"></script>
 <script src="shortcuts.js"></script>
+<script src="gx.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

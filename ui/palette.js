@@ -1,6 +1,7 @@
 'use strict';
-// NovaFox Command Center (Ctrl+Shift+P). Only real actions: each command calls an
-// existing hotkey, panel or page. No fake commands, no placeholder features.
+// NovaFox Command Center (Ctrl+K, Ctrl+Space, Ctrl+Shift+P): открытые вкладки,
+// история и закладки (через Rust, palette_find), затем команды. Каждая команда
+// зовёт настоящие горячие клавиши, панели или страницы.
 function createPalette(ax) {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
@@ -31,7 +32,8 @@ function createPalette(ax) {
     { id: 'bookmarks-panel', group: 'NovaFox', icon: 'star', label: 'Открыть закладки', hint: '', kw: 'bookmarks закладки панель список', run: () => ax.bm.togglePanel() },
     { id: 'history', group: 'NovaFox', icon: 'clock', label: 'История', hint: 'Ctrl+H', kw: 'history история', run: () => ax.hotkey('history') },
     { id: 'downloads', group: 'NovaFox', icon: 'download', label: 'Загрузки', hint: 'Ctrl+J', kw: 'downloads загрузки', run: () => ax.hotkey('downloads') },
-    { id: 'ai', group: 'NovaFox', icon: 'sparkles', label: 'Помощник NovaFox', hint: 'Ctrl+K', kw: 'ai помощник ассистент', run: () => ax.hotkey('toggle_ai') },
+    { id: 'ai', group: 'NovaFox', icon: 'sparkles', label: 'Помощник NovaFox', hint: 'Ctrl+Shift+K', kw: 'ai помощник ассистент', run: () => ax.hotkey('toggle_ai') },
+    { id: 'gx', group: 'NovaFox', icon: 'cpu', label: 'GX-док: память, заметки, чистка', hint: '', kw: 'gx док панель память заметки чистка звук cpu ram', run: () => ax.gx.toggle() },
     { id: 'extensions', group: 'NovaFox', icon: 'puzzle', label: 'Расширения', hint: '', kw: 'extensions расширения', run: () => ax.openSettings('extensions') },
     { id: 'tasks', group: 'NovaFox', icon: 'cpu', label: 'Менеджер задач', hint: 'Ctrl+Shift+Esc', kw: 'tasks task manager задачи процессы', run: () => ax.hotkey('task_manager') },
     { id: 'sleep-all', group: 'NovaFox', icon: 'cup', label: 'Усыпить все неактивные', kw: 'усыпить неактивные сон вкладки память', run: () => ax.send({ cmd: 'tasks_sleep_all' }) },
@@ -65,18 +67,75 @@ function createPalette(ax) {
   let items = [];
   let sel = 0;
   let lastFocus = null;
+  let remote = [];
+  let remoteQ = '';
+  let remoteTimer = 0;
+
+  const hostOf = (u) => {
+    try { return new URL(u).hostname.replace(/^www\./, ''); } catch { return ''; }
+  };
+
+  // Вкладки этого окна — сразу; история и закладки — ответом Rust на palette_find.
+  function dynamic(q, tokens) {
+    const out = [];
+    for (const t of ax.tabs() || []) {
+      const label = t.title || t.url || 'Новая вкладка';
+      const hay = `${label} ${t.url || ''} вкладка tab`.toLowerCase();
+      if (!tokens.every((x) => hay.includes(x))) continue;
+      out.push({
+        id: `tab-${t.id}`, group: 'Открытые вкладки', icon: 'monitor', label,
+        hint: '', kw: hay,
+        run: () => ax.send({ cmd: 'activate_tab', id: t.id }),
+      });
+    }
+    if (!q) return out;
+    for (const it of remote) {
+      if (!it || typeof it.url !== 'string') continue;
+      const label = it.title || it.url;
+      const bookmark = it.kind === 'bookmark';
+      out.push({
+        id: `url-${bookmark ? 'b' : 'h'}-${it.url}`,
+        group: bookmark ? 'Закладки' : 'История',
+        icon: bookmark ? 'star' : 'clock',
+        label, hint: hostOf(it.url), kw: `${label} ${it.url}`,
+        run: () => ax.send({ cmd: 'navigate', input: it.url }),
+      });
+    }
+    return out;
+  }
+
+  function searchRemote(q) {
+    clearTimeout(remoteTimer);
+    if (q !== remoteQ) remote = [];
+    if (!q) { remoteQ = ''; return; }
+    remoteTimer = setTimeout(() => {
+      remoteQ = q;
+      ax.send({ cmd: 'palette_find', q });
+    }, 90);
+  }
+
+  function onFind(m) {
+    if (!m || root.hidden || m.q !== remoteQ) return;
+    remote = Array.isArray(m.items) ? m.items : [];
+    render();
+    highlight();
+  }
 
   function render() {
     const q = input.value.trim().toLowerCase();
     const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
-    const found = commands.filter((c) => {
-      const hay = `${c.label} ${c.kw} ${c.group}`.toLowerCase();
-      return tokens.every((t) => hay.includes(t));
-    });
+    const found = [
+      ...dynamic(q, tokens),
+      ...commands.filter((c) => {
+        const hay = `${c.label} ${c.kw} ${c.group}`.toLowerCase();
+        return tokens.every((t) => hay.includes(t));
+      }),
+    ];
+    if (sel >= found.length) sel = Math.max(0, found.length - 1);
     items = found;
     if (!items.length) {
       sel = 0;
-      list.innerHTML = `<div class="pal-empty">${ax.icon('search')}<b>Ничего не нашлось</b><span>Попробуйте другое слово: «вкладка», «закладки», «настройки».</span></div>`;
+      list.innerHTML = `<div class="pal-empty">${ax.icon('search')}<b>Ничего не нашлось</b><span>Попробуйте другое слово: «вкладка», «история», «закладки», «настройки».</span></div>`;
       return;
     }
     let html = '';
@@ -122,6 +181,9 @@ function createPalette(ax) {
     ax.setOverlay('palette', true);
     input.value = '';
     sel = 0;
+    remote = [];
+    remoteQ = '';
+    clearTimeout(remoteTimer);
     root.hidden = false;
     root.classList.add('on');
     render();
@@ -132,6 +194,7 @@ function createPalette(ax) {
 
   function close() {
     if (root.hidden) return;
+    clearTimeout(remoteTimer);
     root.hidden = true;
     root.classList.remove('on');
     input.setAttribute('aria-activedescendant', '');
@@ -145,7 +208,7 @@ function createPalette(ax) {
 
   const toggle = () => (root.hidden ? open() : close());
 
-  input.addEventListener('input', () => { sel = 0; render(); highlight(); });
+  input.addEventListener('input', () => { sel = 0; searchRemote(input.value.trim().toLowerCase()); render(); highlight(); });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); if (items.length) { sel = (sel + 1) % items.length; highlight(); } }
     else if (e.key === 'ArrowUp') { e.preventDefault(); if (items.length) { sel = (sel - 1 + items.length) % items.length; highlight(); } }
@@ -221,9 +284,15 @@ function createPalette(ax) {
     } else if (a === 'settings') { closeAbout(); ax.openSettings('system'); }
   });
 
-  // Ctrl+Shift+P (Cmd+Shift+P) and Escape. Capture phase: the palette wins over other windows.
+  // Ctrl+K, Ctrl+Space, Ctrl+Shift+P и Escape. Capture phase: the palette wins over other windows.
   document.addEventListener('keydown', (e) => {
     const mod = (e.ctrlKey || e.metaKey) && !e.altKey && !e.getModifierState('AltGraph');
+    if (mod && !e.shiftKey && (e.code === 'KeyK' || e.code === 'Space')) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      toggle();
+      return;
+    }
     if (mod && e.shiftKey && e.code === 'KeyP') {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -242,5 +311,5 @@ function createPalette(ax) {
     }
   }, true);
 
-  return { open, close, toggle, openAbout, closeAbout, isOpen: () => !root.hidden, commands: () => commands.map((c) => c.id) };
+  return { open, close, toggle, openAbout, closeAbout, isOpen: () => !root.hidden, onFind, commands: () => commands.map((c) => c.id) };
 }

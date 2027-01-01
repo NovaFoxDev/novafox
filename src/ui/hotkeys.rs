@@ -31,6 +31,10 @@ pub enum Hotkey {
     Forward,
     FocusOmnibox,
     ToggleAi,
+    /// Ctrl+K, Ctrl+Space: командная палитра.
+    Palette,
+    /// Ctrl+Shift+S: разделённый вид активной вкладки (вкл/выкл).
+    SplitView,
     Find,
     Settings,
     /// Ctrl+H: вкладка истории.
@@ -78,6 +82,8 @@ impl Hotkey {
             "forward" => Self::Forward,
             "focus_omnibox" => Self::FocusOmnibox,
             "toggle_ai" => Self::ToggleAi,
+            "palette" => Self::Palette,
+            "split_view" => Self::SplitView,
             "find" => Self::Find,
             "settings" => Self::Settings,
             "history" => Self::History,
@@ -123,6 +129,8 @@ impl Hotkey {
             Self::Forward => "forward".into(),
             Self::FocusOmnibox => "focus_omnibox".into(),
             Self::ToggleAi => "toggle_ai".into(),
+            Self::Palette => "palette".into(),
+            Self::SplitView => "split_view".into(),
             Self::Find => "find".into(),
             Self::Settings => "settings".into(),
             Self::History => "history".into(),
@@ -149,6 +157,7 @@ impl Hotkey {
             self,
             Self::FocusOmnibox
                 | Self::ToggleAi
+                | Self::Palette
                 | Self::Find
                 | Self::Settings
                 | Self::History
@@ -196,6 +205,7 @@ impl Hotkey {
     #[cfg_attr(not(windows), allow(dead_code))]
     pub fn from_vk(vk: u32, ctrl: bool, shift: bool, alt: bool) -> Option<Self> {
         const VK_TAB: u32 = 0x09;
+        const VK_SPACE: u32 = 0x20;
         const VK_ESCAPE: u32 = 0x1B;
         const VK_LEFT: u32 = 0x25;
         const VK_RIGHT: u32 = 0x27;
@@ -230,7 +240,10 @@ impl Hotkey {
             (VK_TAB, true, false, false) => Self::NextTab,
             (VK_TAB, true, true, false) => Self::PrevTab,
             (v, true, false, false) if v == key(b'L') => Self::FocusOmnibox,
-            (v, true, false, false) if v == key(b'K') => Self::ToggleAi,
+            (v, true, true, false) if v == key(b'K') => Self::ToggleAi,
+            (v, true, false, false) if v == key(b'K') => Self::Palette,
+            (VK_SPACE, true, false, false) => Self::Palette,
+            (v, true, true, false) if v == key(b'S') => Self::SplitView,
             (v, true, false, false) if v == key(b'F') => Self::Find,
             (v, true, false, false) if v == key(b'R') => Self::Reload,
             (VK_F5, false, false, false) => Self::Reload,
@@ -527,6 +540,9 @@ mod tests {
             Hotkey::Downloads,
             Hotkey::BookmarksBar,
             Hotkey::Fullscreen,
+            Hotkey::Palette,
+            Hotkey::ToggleAi,
+            Hotkey::SplitView,
         ] {
             assert_eq!(Hotkey::parse(&h.name()), Some(h));
         }
@@ -617,6 +633,26 @@ mod tests {
             Hotkey::parse(&Hotkey::PrevSpace.name()),
             Some(Hotkey::PrevSpace)
         );
+        // Ctrl+K и Ctrl+Space — командная палитра, Ctrl+Shift+K — панель ИИ.
+        assert_eq!(
+            Hotkey::from_vk(u32::from(b'K'), true, false, false),
+            Some(Hotkey::Palette)
+        );
+        assert_eq!(
+            Hotkey::from_vk(0x20, true, false, false),
+            Some(Hotkey::Palette)
+        );
+        assert!(Hotkey::Palette.is_ui());
+        assert_eq!(
+            Hotkey::from_vk(u32::from(b'K'), true, true, false),
+            Some(Hotkey::ToggleAi)
+        );
+        // Ctrl+Shift+S — разделённый вид.
+        assert_eq!(
+            Hotkey::from_vk(u32::from(b'S'), true, true, false),
+            Some(Hotkey::SplitView)
+        );
+        assert!(!Hotkey::SplitView.is_ui());
     }
 
     #[test]

@@ -2,8 +2,10 @@
 
 pub mod app_links;
 pub mod bookmarks;
+pub mod clean;
 pub mod history;
 pub mod import;
+pub mod notes;
 pub mod passwords;
 pub mod permissions;
 pub mod pinned;

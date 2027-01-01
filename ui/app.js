@@ -47,6 +47,13 @@
     sand: { name: 'Dawn', mode: 'light', hue: 35, tint: 0.03, accent: '#F97316', oled: false },
     void: { name: 'Void', mode: 'dark', hue: 265, tint: 0.0, accent: '#A78BFA', oled: true },
     dusk: { name: 'Nebula', mode: 'dark', hue: 292, tint: 0.04, accent: '#C084FC', oled: false },
+    // Каталог с фиксированной OKLCH-палитрой (ui/styles.css, html[data-preset]): hue/tint
+    // остаются для превью карточки, а цвета поверхностей и текста задаёт палитра.
+    gx: { name: 'GX Cyber', mode: 'dark', hue: 328, tint: 0.03, accent: '#FF2E88', oled: false, palette: true },
+    uv: { name: 'Void Ultraviolet', mode: 'dark', hue: 282, tint: 0.05, accent: '#A855F7', oled: true, palette: true },
+    lime: { name: 'Acid Lime', mode: 'dark', hue: 128, tint: 0.035, accent: '#A3E635', oled: false, palette: true },
+    frost: { name: 'Zen Frost', mode: 'light', hue: 235, tint: 0.016, accent: '#5B8CFF', oled: false, palette: true },
+    ember: { name: 'Solar Ember', mode: 'dark', hue: 44, tint: 0.03, accent: '#FF7A1A', oled: false, palette: true },
   };
   const ACCENTS = ['#8B5CF6', '#A78BFA', '#7C3AED', '#60A5FA', '#34D399', '#F59E0B', '#FB7185', '#F5F3FF'];
   const FONTS = {
@@ -81,6 +88,9 @@
     // Рабочие пространства (переключатель) и открепляемая боковая панель: sideFree —
     // панель откреплена, sideFold — что от неё остаётся: 'icons' — значки, 'hide' — ничего.
     spaces: true, sideFree: false, sideFold: 'icons',
+    // GX: звуки интерфейса, анимированный фон новой вкладки, RAM/CPU-виджет и лимиты
+    // GX Control (0 — без лимита; gxMemLimit в МБ, gxCpuLimit в % всех ядер).
+    sfx: true, gxAnim: true, gxWidget: true, gxMemLimit: 0, gxCpuLimit: 0,
   };
   const BAR_PARTS = DEFAULTS.barOrder;
   const ACT_PARTS = DEFAULTS.actsOrder;
@@ -170,7 +180,7 @@
   // щелчок по нему и закрывает окно.
   // Открепленная боковая панель, выехавшая поверх страницы (side), — так же: страница
   // под ней живая, вырез идёт за панелью, пока она выезжает и уезжает.
-  const LIVE = { sug: '#sug', tabm: '#tabm', bmm: '#bmm', actm: '#actm', dl: '#dlp', side: '#side', palette: '#pal', about: '#aboutm', bmp: '#bmp' };
+  const LIVE = { sug: '#sug', tabm: '#tabm', bmm: '#bmm', actm: '#actm', dl: '#dlp', side: '#side', palette: '#pal', about: '#aboutm', bmp: '#bmp', gx: '#gx' };
   const holes = (() => {
     const open = new Set();
     let last = '';
@@ -604,6 +614,10 @@
     const mode =A.mode === 'system' ? (darkScheme.matches ? 'dark' : 'light') : (A.mode === 'light' ? 'light' : 'dark');
     root.dataset.mode = mode;
     root.dataset.oled = String(!!A.oled && mode === 'dark');
+    // Тема из каталога с OKLCH-палитрой: палитра в styles.css включается по data-preset.
+    if (PRESETS[A.preset]?.palette) root.dataset.preset = A.preset;
+    else root.removeAttribute('data-preset');
+    root.dataset.gxAnim = A.gxAnim === false || !speed() ? 'off' : 'on';
     const st = root.style;
     const accent = hex(A.accent, DEFAULTS.accent);
     st.setProperty('--h', clamp(A.hue, 0, 360, 265));
@@ -621,6 +635,7 @@
     const iconIndex = Object.keys(WINDOW_ICONS).indexOf(A.windowIcon);
     st.setProperty('--window-icon', Math.max(0, iconIndex) * 25 + '%');
     newtab.configure(A, S.topSites);
+    gx.configure();
     root.toggleAttribute('data-liquid', betaBuild && A.liquidGlass === true);
     if (INCOGNITO) incognitoLook(st);
     app.classList.toggle('no-nav', !A.showNav);
@@ -647,6 +662,7 @@
   function incognitoLook(st) {
     root.dataset.mode = 'dark';
     root.dataset.oled = 'false';
+    root.removeAttribute('data-preset');
     st.setProperty('--h', 290);
     st.setProperty('--c', 0.02);
     st.setProperty('--acc', INCOGNITO_ACCENT);
@@ -773,7 +789,10 @@
     A[key] = value;
     // Открепить можно только боковую панель: открепили при вкладках сверху — они уходят вбок.
     if (key === 'sideFree' && value === true) A.layout = 'side';
-    if (['hue', 'tint', 'accent', 'mode', 'oled'].includes(key)) A.preset = 'custom';
+    // У темы с OKLCH-палитрой акцент меняется поверх неё — палитра остаётся.
+    if (key === 'accent') {
+      if (!PRESETS[A.preset]?.palette) A.preset = 'custom';
+    } else if (['hue', 'tint', 'mode', 'oled'].includes(key)) A.preset = 'custom';
     applyAppearance();
     saveSettings();
   }
@@ -1470,6 +1489,11 @@
   // ---------- диспетчер задач (ui/tasks.js) и память вкладки под курсором ----------
   const tk = createTasks({ esc, send, ms, speed, favHtml: (u) => favHtml(u), tabs: () => S.tabs, openSettings: (s) => openSettings(s) });
   const tmem = createTabMem({ send, tabs: () => S.tabs, last: () => tk.last() });
+  const gx = createGx({
+    get A() { return A; },
+    icon, esc, send, toast, setA, setOverlay,
+    onChange: (on) => $('#railGx')?.classList.toggle('on', on),
+  });
   // ---------- вкладка загрузок (ui/dlpage.js) ----------
   const dp = createDlPage({ esc, send, toast: (t) => toast(t), copyText: (t) => copyText(t), dl });
   function renderContent() {
@@ -1483,6 +1507,7 @@
     c.classList.toggle('zz', zz);
     if (zz) renderWaking(t);
     newtab.render(nt, S.topSites);
+    gx.render(nt);
     const hs = isHistory(t);
     c.classList.toggle('hs', hs);
     hist.render(hs, t?.id);
@@ -2060,7 +2085,7 @@
     if (S.aiOpen) chatOnly = false;
     const open = panelOpen();
     $('#aiBtn').classList.toggle('on', open);
-    $('#aiBtn').title = open ? 'Закрыть панель ИИ (Ctrl+K)' : 'ИИ: спросить или попросить сделать (Ctrl+K)';
+    $('#aiBtn').title = open ? 'Закрыть панель ИИ (Ctrl+Shift+K)' : 'ИИ: спросить или попросить сделать (Ctrl+Shift+K)';
     const help = $('#ntHelp');
     if (help) {
       help.classList.toggle('on', open);
@@ -2114,7 +2139,7 @@
     if (!panelOpen()) { chatOnly = true; renderAi(); }
     chatView().opened();
   }
-  // Просьба или вопрос из адресной строки, поиска новой вкладки или Ctrl+K.
+  // Просьба или вопрос из адресной строки, поиска новой вкладки или Ctrl+Shift+K.
   function askChat(q) {
     if (INCOGNITO) { askGoogle(q); return; }
     const c = chatView();
@@ -2224,10 +2249,11 @@
     if (mod && c === 'KeyW') return 'close_tab';
     if (mod && c === 'Tab') return e.shiftKey ? 'prev_tab' : 'next_tab';
     if (mod && c === 'KeyL') return 'focus_omnibox';
-    if (mod && c === 'KeyK') return 'toggle_ai';
+    if (mod && e.shiftKey && c === 'KeyK') return 'toggle_ai';
     if (mod && c === 'KeyF') return 'find';
     if (mod && c === 'KeyD') return 'bookmark';
     if (mod && e.shiftKey && c === 'KeyB') return 'bookmarks_bar';
+    if (mod && e.shiftKey && c === 'KeyS') return 'split_view';
     if (mod && c === 'KeyJ') return 'downloads';
     if (mod && !e.shiftKey && c === 'KeyH') return 'history';
     if ((mod && e.shiftKey && c === 'KeyR') || (c === 'F5' && (mod || e.shiftKey))) return 'hard_reload';
@@ -2268,11 +2294,13 @@
   function hotkey(a) {
     tm.close();
     bm.close();
+    if (a !== 'palette' && palette.isOpen()) palette.close();
     if (a !== 'downloads' && dl.isOpen()) dl.close();
     if (upd.isOpen()) upd.close();
     switch (a) {
       case 'focus_omnibox': if (mode === 'find') exitFind(); revealSide(); inp.focus(); inp.select(); break;
       case 'toggle_ai': toggleAi(); break;
+      case 'palette': if (!overlayReasons.has('onb')) palette.toggle(); break;
       // На вкладке истории Ctrl+F ищет в самой истории.
       case 'find':
         if (isHistory(activeTab())) hist.focus();
@@ -2293,9 +2321,10 @@
     version: () => SYS.version || '1.0.0',
     tabs: () => S.tabs,
     active: () => S.active,
-    beforeOpen: () => { dl.close(); upd.close(); bm.closePanel(); tm.close(); },
+    beforeOpen: () => { dl.close(); upd.close(); bm.closePanel(); tm.close(); gx.close(); },
     onChange: (open) => $('#railPalette')?.classList.toggle('on', open),
     bm,
+    gx,
   });
   createEffects();
   function renderRail() {
@@ -2313,6 +2342,7 @@
   $('#railHistory').addEventListener('click', () => openHistory());
   $('#railDownloads').addEventListener('click', () => dl.toggle());
   $('#railExtensions').addEventListener('click', () => openSettings('extensions'));
+  $('#railGx').addEventListener('click', () => gx.toggle());
   $('#railPalette').addEventListener('click', () => palette.toggle());
   $('#railPrivate').addEventListener('click', () => send({ cmd: 'hotkey', action: 'new_incognito_window' }));
   $('#railSettings').addEventListener('click', () => openSettings());
@@ -2624,6 +2654,9 @@
     proxy(m) { wp.onState(m); panels.onProxy(m); },
     warp_log(m) { wp.onLog(m); },
     hotkey(m) { hotkey(m.action); },
+    notes(m) { gx.onNotes(m); },
+    gx_clean(m) { gx.onClean(m); },
+    palette_find(m) { palette.onFind(m); },
     find(m) { omni.classList.toggle('nf', !m.found); },
     toast(m) { toast(m.text); },
     window(m) {
@@ -2667,7 +2700,7 @@
     report_file(m) { panels.onReportFile(m); },
     wallpaper(m) { panels.onWallpaper(m); },
     history(m) { hist.onPage(m); },
-    tasks(m) { tk.onData(m); tmem.onData(m); },
+    tasks(m) { tk.onData(m); tmem.onData(m); gx.onTasks(m); },
     history_count(m) { hist.onCount(m); },
     bookmarks(m) { bm.onList(m); },
     // Вкладку из другого окна отпустили над этим окном: её место в полосе — по точке.

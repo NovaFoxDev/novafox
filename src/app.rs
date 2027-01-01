@@ -1263,6 +1263,32 @@ impl App {
                 });
             }
             UiCmd::WallpaperClear => crate::ui::wallpaper::clear(),
+            UiCmd::NotesGet => self.send(&ToUi::Notes {
+                text: crate::storage::notes::load(&self.paths),
+            }),
+            UiCmd::NotesSave { text } => {
+                crate::storage::notes::save(&self.paths, &text);
+                self.send(&ToUi::Notes { text });
+            }
+            UiCmd::GxClean => {
+                let got = crate::storage::clean::sweep(&self.paths);
+                self.send(&ToUi::GxClean {
+                    bytes: got.bytes,
+                    files: got.files,
+                });
+            }
+            UiCmd::PaletteFind { q } => {
+                let mut items = self.bookmarks.search(&q, 4);
+                for hit in self.history.search(&q, 8) {
+                    if items.len() >= 8 {
+                        break;
+                    }
+                    if !items.iter().any(|s| s.url == hit.url) {
+                        items.push(hit);
+                    }
+                }
+                self.send(&ToUi::PaletteFind { q: &q, items });
+            }
         }
         Ok(Flow::Continue)
     }
@@ -1330,6 +1356,7 @@ impl App {
             Hotkey::Bookmark => self.toggle_bookmark(),
             Hotkey::Fullscreen => self.toggle_fullscreen(),
             Hotkey::TaskManager => self.toggle_tasks(),
+            Hotkey::SplitView => self.split_toggle(),
             Hotkey::Escape => {
                 if self.win().fullscreen.leaves_on_escape() {
                     self.leave_fullscreen();

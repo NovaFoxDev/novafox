@@ -107,6 +107,28 @@ impl App {
         self.split_changed();
     }
 
+    /// Ctrl+Shift+S: разделить активную вкладку с соседней, а если пара уже стоит —
+    /// разъединить.
+    pub(super) fn split_toggle(&mut self) {
+        let Some(active) = self.active() else {
+            return;
+        };
+        if self.tabs.shown_split(self.cur).is_some() {
+            self.unsplit(active);
+            return;
+        }
+        let other = self
+            .tabs
+            .neighbor(active, 1)
+            .or_else(|| self.tabs.neighbor(active, -1));
+        match other {
+            Some(id) => self.split_with_active(id),
+            None => self.send(&ToUi::Toast {
+                text: "Для разделённого вида нужна ещё одна вкладка",
+            }),
+        }
+    }
+
     /// «Поменять местами»: левая половина уходит направо, правая — налево.
     pub(super) fn split_swap(&mut self, id: TabId) {
         let Some(win) = self.tabs.win_of(id) else {

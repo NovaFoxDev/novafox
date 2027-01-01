@@ -13,6 +13,8 @@ use crate::storage::passwords::Secret;
 const MAX_MESSAGE: usize = 256 * 1024;
 /// Максимальная длина ввода адресной строки.
 pub const MAX_INPUT: usize = 8 * 1024;
+/// Максимальный размер текста заметок GX-дока (байт).
+pub const MAX_NOTES: usize = 64 * 1024;
 /// Максимальный размер настроек внешнего вида (включая свой CSS).
 const MAX_APPEARANCE: usize = 96 * 1024;
 /// Больше записей истории за один запрос интерфейс не получит.
@@ -918,6 +920,18 @@ pub enum UiCmd {
     WallpaperCommit,
     /// Картинку фона убрали.
     WallpaperClear,
+    /// GX-док: прислать текст заметок с диска → `ToUi::Notes`.
+    NotesGet,
+    /// GX-док: сохранить текст заметок на диск.
+    NotesSave {
+        text: String,
+    },
+    /// GX Cleaner: очистить кэш движка в профиле → `ToUi::GxClean`.
+    GxClean,
+    /// Командная палитра: поиск по истории и закладкам → `ToUi::PaletteFind`.
+    PaletteFind {
+        q: String,
+    },
 }
 
 /// Где открыть закладку: в этой вкладке, в новой или в новой фоновой
@@ -1057,6 +1071,8 @@ fn validate(cmd: &UiCmd) -> Result<(), IpcError> {
             }
         }
         UiCmd::Hotkey { action } => short(action, 32, "hotkey")?,
+        UiCmd::NotesSave { text } => short(text, MAX_NOTES, "notes")?,
+        UiCmd::PaletteFind { q } => short(q, 2048, "query")?,
         UiCmd::SplitRatio { ratio, .. } => {
             if !(ratio.is_finite() && (0.0..=1.0).contains(ratio)) {
                 return Err(IpcError::Invalid("split_ratio"));
@@ -1774,6 +1790,20 @@ pub enum ToUi<'a> {
     Extensions {
         items: &'a [crate::app::extensions::Entry],
         error: Option<&'a str>,
+    },
+    /// Текст заметок GX-дока (ответ на `notes_get`).
+    Notes {
+        text: String,
+    },
+    /// Итог GX Cleaner: сколько байт и файлов кэша удалось удалить.
+    GxClean {
+        bytes: u64,
+        files: usize,
+    },
+    /// Совпадения командной палитры в истории и закладках.
+    PaletteFind {
+        q: &'a str,
+        items: Vec<Suggestion>,
     },
 }
 
@@ -2896,6 +2926,28 @@ mod tests {
             save(r#","proxy":"socks5://a:1","ai_proxy":"""#),
             Ok(UiCmd::SaveSettings { .. })
         ));
+    }
+
+    #[test]
+    fn parses_gx_commands() {
+        assert!(matches!(
+            parse(r#"{"cmd":"notes_get"}"#),
+            Ok(UiCmd::NotesGet)
+        ));
+        assert!(matches!(
+            parse(r#"{"cmd":"notes_save","text":"привет"}"#),
+            Ok(UiCmd::NotesSave { text }) if text == "привет"
+        ));
+        assert!(matches!(parse(r#"{"cmd":"gx_clean"}"#), Ok(UiCmd::GxClean)));
+        assert!(matches!(
+            parse(r#"{"cmd":"palette_find","q":"nova"}"#),
+            Ok(UiCmd::PaletteFind { q }) if q == "nova"
+        ));
+        // Без текста и сверх лимита — отказ.
+        assert!(parse(r#"{"cmd":"notes_save"}"#).is_err());
+        let huge = "a".repeat(MAX_NOTES + 1);
+        let raw = serde_json::json!({"cmd": "notes_save", "text": huge}).to_string();
+        assert!(parse(&raw).is_err());
     }
 
     #[test]
